@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+<meta name="theme-color" content="#293133">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOBEL АСБ">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>NOBEL — приложение (прототип АСБ + ИИ-помощник)</title>
+<style>
+:root{
+  --bg:#f4efe7;--panel:#fffdf9;--panel2:#faf6ef;--ink:#293133;--text:#293133;--mute:#857f75;--line:#e9e1d4;
+  --gold:#b8894c;--gold-soft:#e0b580;--gold-wash:#f6ead8;--on-gold:#293133;
+  --ok:#3f7d5c;--ok-wash:#e3f0e8;--warn:#a8701f;--warn-wash:#f8ecd6;--bad:#b0453a;--bad-wash:#f7e2df;
+  --glass:rgba(255,253,249,.58);--glass-hi:rgba(255,255,255,.88);--glass-bd:rgba(255,255,255,.75);--glass-in:rgba(255,255,255,.9);
+  --shadow:0 1px 2px rgba(41,49,51,.06),0 10px 30px rgba(41,49,51,.08);
+  --r:18px;--logo:url(static/logo.svg);
+  --blob1:rgba(224,181,128,.45);--blob2:rgba(63,125,92,.16);--blob3:rgba(184,137,76,.22);
+  --free-bg:#e3f0e8;--free-tx:#3f7d5c;--res-bg:#f8ecd6;--res-tx:#a8701f;--sold-bg:#ece7de;--sold-tx:#9b958b;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1c2224;--panel:#252d2f;--panel2:#2b3436;--ink:#efe9df;--text:#efe9df;--mute:#9da29f;--line:#354042;
+  --gold:#e0b580;--gold-soft:#e0b580;--gold-wash:#3a3a32;--on-gold:#293133;
+  --ok:#7cc59b;--ok-wash:#253a30;--warn:#e7b464;--warn-wash:#3c3325;--bad:#ef8b80;--bad-wash:#43292a;
+  --glass:rgba(37,45,47,.55);--glass-hi:rgba(70,80,82,.6);--glass-bd:rgba(255,255,255,.09);--glass-in:rgba(255,255,255,.08);
+  --shadow:0 1px 2px rgba(0,0,0,.2),0 10px 30px rgba(0,0,0,.25);--logo:url(static/logo-white.svg);
+  --blob1:rgba(224,181,128,.16);--blob2:rgba(124,197,155,.08);--blob3:rgba(224,181,128,.08);
+  --free-bg:#253a30;--free-tx:#9fdcb9;--res-bg:#3c3325;--res-tx:#f0c77f;--sold-bg:#2b3436;--sold-tx:#7f8785;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 600px at 8% -5%,var(--blob1),transparent 60%),radial-gradient(800px 600px at 105% 10%,var(--blob2),transparent 60%),radial-gradient(900px 700px at 50% 120%,var(--blob3),transparent 60%),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:var(--gold)}
+a.btn{text-decoration:none}
+/* glass */
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--glass-bd);box-shadow:inset 0 1px 0 var(--glass-in),var(--shadow)}
+.ic{display:inline-block;width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+svg.s{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gi{width:32px;height:32px;border-radius:11px;display:inline-grid;place-items:center;flex:none;color:var(--gold);
+  background:linear-gradient(145deg,var(--glass-hi),var(--glass));border:1px solid var(--glass-bd);box-shadow:inset 0 1px 0 var(--glass-in),0 4px 12px rgba(41,49,51,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.gi .ic,.gi svg.s{width:18px;height:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:14px;font-weight:600;font-size:14px;color:var(--ink);
+  background:var(--glass);border:1px solid var(--glass-bd);box-shadow:inset 0 1px 0 var(--glass-in),0 2px 8px rgba(41,49,51,.06);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .15s,box-shadow .2s}
+.btn:hover{box-shadow:inset 0 1px 0 var(--glass-in),0 6px 18px rgba(41,49,51,.12)}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(145deg,#e7c08e,#c99a5c);color:var(--on-gold);border-color:rgba(255,255,255,.5)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:12px}
+.btn .ic,.btn svg.s{width:17px;height:17px}
+.mute{color:var(--mute)}.gold-t{color:var(--gold)}.bad-t{color:var(--bad)}.ok-t{color:var(--ok)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* login */
+#login{position:fixed;inset:0;display:grid;place-items:center;padding:24px;z-index:50}
+.lcard{width:min(380px,100%);border-radius:28px;padding:30px 28px;text-align:center}
+.logo-big{width:80px;height:136px;margin:0 auto 14px;background:var(--logo) center/contain no-repeat}
+.lsub{color:var(--mute);margin:0 0 18px}
+.field{display:block;margin:12px 0;text-align:left}
+.field span{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 5px 4px}
+.field input,.field select{width:100%;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);outline:none}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.code input{text-align:center;font-size:22px;letter-spacing:8px;font-weight:700}
+.tg{background:var(--gold-wash);border-radius:14px;padding:11px 13px;font-size:13.5px;margin-top:10px;text-align:left}
+.lnote{color:var(--mute);font-size:12.5px;margin-top:12px}
+/* shell */
+#app{display:none;height:100dvh;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;margin:calc(10px + env(safe-area-inset-top)) 12px 0;border-radius:20px;position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:15px;white-space:nowrap}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand small{font-weight:500;letter-spacing:.02em;color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:16px;margin-left:6px;overflow:auto;scrollbar-width:none}
+.tabs button{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:12px;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s;border:1px solid transparent}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);background:var(--glass-hi);border-color:var(--glass-bd);box-shadow:inset 0 1px 0 var(--glass-in),0 4px 14px rgba(41,49,51,.1)}
+.tabs button.on .gi{color:var(--on-gold);background:linear-gradient(145deg,#efd0a6,#c99a5c);border-color:rgba(255,255,255,.6)}
+.tabs .gi{width:28px;height:28px;border-radius:9px}
+.bd{background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 7px;font-weight:700;line-height:18px}
+.sp{flex:1}
+.link{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-wash)}
+.who{display:flex;align-items:center;gap:8px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:var(--on-gold);background:var(--gold-soft);font-size:13px}
+main{flex:1;overflow:auto;padding:22px 24px 120px;min-width:0}
+.wrapc{max-width:1240px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:16px;margin:24px 0 10px;display:flex;align-items:center;gap:10px}
+.sub{color:var(--mute);margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{border-radius:var(--r);padding:14px 16px}
+.tile .l{font-size:12.5px;font-weight:600;color:var(--mute)}
+.tile .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .d{font-size:12px;margin-top:2px}
+.card{border-radius:var(--r);padding:16px}
+.seg{display:inline-flex;padding:3px;border-radius:12px}
+.seg button{padding:6px 14px;border-radius:9px;color:var(--mute);font-weight:600;font-size:13.5px;border:1px solid transparent}
+.seg button.on{background:var(--glass-hi);color:var(--ink);border-color:var(--glass-bd);box-shadow:inset 0 1px 0 var(--glass-in),0 2px 8px rgba(41,49,51,.08)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--gold-wash)}
+.tbl{border-radius:var(--r);overflow:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--panel2);color:var(--mute);white-space:nowrap}
+.pill.free,.pill.ok{color:var(--ok);background:var(--ok-wash)}
+.pill.reserved{color:var(--warn);background:var(--warn-wash)}
+.pill.sold{color:var(--mute);background:var(--panel2)}
+.pill.bad{color:var(--bad);background:var(--bad-wash)}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-soft),var(--gold));border-radius:4px}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;font-size:14px}
+.kv>div:nth-child(odd){color:var(--mute)}
+.doc{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;margin-top:8px;background:var(--panel2)}
+.doc .dt{font-weight:600}
+.lock{font-size:12px;font-weight:600;color:var(--ok);display:inline-flex;align-items:center;gap:5px}
+.search{padding:11px 16px;border:1px solid var(--glass-bd);border-radius:14px;background:var(--glass);outline:none;min-width:280px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.search:focus{border-color:var(--gold)}
+/* chess */
+.chess{display:flex;flex-wrap:wrap;gap:16px;padding:16px;border-radius:var(--r)}
+.sec h3{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:700}
+.fl{display:flex;gap:3px;margin-bottom:3px;align-items:center}
+.fl .fn{width:22px;font-size:11px;color:var(--mute);text-align:right;margin-right:4px}
+.ap{width:31px;height:25px;border-radius:7px;font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid transparent;transition:transform .1s}
+.ap:hover{transform:scale(1.12);box-shadow:0 4px 12px rgba(41,49,51,.18)}
+.ap.free{background:var(--free-bg);color:var(--free-tx)}
+.ap.reserved{background:var(--res-bg);color:var(--res-tx)}
+.ap.sold{background:var(--sold-bg);color:var(--sold-tx)}
+.ap.mine{border-color:var(--gold)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:8px 0 14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(28,34,36,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.ov.on{display:flex}
+.modal{width:min(640px,100%);max-height:90vh;overflow:auto;border-radius:24px;padding:22px;background:var(--panel)}
+.paper{background:#fffdf9;color:#1b1b1b;border-radius:12px;padding:26px 30px;font:13px/1.55 "Times New Roman",serif;border:1px solid #e9e1d4}
+.paper h3{text-align:center;margin:0 0 4px;font-size:15px}
+.paper .c{text-align:center;margin-bottom:12px}
+/* AI */
+#aiBtn{position:fixed;right:22px;bottom:22px;z-index:30;display:none;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:99px;font-weight:700;color:var(--ink)}
+#aiBtn .gi{color:var(--on-gold);background:linear-gradient(145deg,#efd0a6,#c99a5c);border-radius:50%}
+#ai{position:fixed;right:22px;bottom:22px;width:410px;height:min(660px,calc(100dvh - 110px));z-index:35;border-radius:26px;display:none;flex-direction:column;overflow:hidden}
+#ai.on{display:flex}
+.aih{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.aih b{flex:1}.aih small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 13px;border-radius:18px;white-space:pre-wrap;font-size:14.5px}
+.m.u{align-self:flex-end;background:var(--gold-wash);border-bottom-right-radius:6px}
+.m.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.sys{align-self:center;font-size:12.5px;color:var(--mute);background:none;padding:2px;text-align:center}
+.prop{background:var(--panel2);border-radius:14px;padding:10px 12px;margin-top:6px;white-space:normal}
+.prop .kv{grid-template-columns:100px 1fr;font-size:13.5px}
+.prop input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px;width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.chip{font-size:12.5px;font-weight:600;border-radius:99px;padding:5px 12px;color:var(--ink);background:var(--glass);border:1px solid var(--glass-bd);box-shadow:inset 0 1px 0 var(--glass-in)}
+.aif{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:flex-end}
+.aif textarea{flex:1;resize:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;height:44px;max-height:120px;outline:none}
+.aif textarea:focus{border-color:var(--gold)}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--gold);background:linear-gradient(145deg,var(--glass-hi),var(--glass));border:1px solid var(--glass-bd);box-shadow:inset 0 1px 0 var(--glass-in),0 3px 10px rgba(41,49,51,.08)}
+.ib.gold{color:var(--on-gold);background:linear-gradient(145deg,#efd0a6,#c99a5c)}
+.typing{display:inline-flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--ok-wash);color:var(--ok);font-weight:600;padding:11px 18px;border-radius:14px;z-index:60;display:none;box-shadow:var(--shadow)}
+.lead{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);margin-bottom:8px}
+.src{font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--ok-wash);color:var(--ok)}
+.src.ig{background:#f5e1ee;color:#a1477f}
+/* mobile */
+.mnav{display:none}
+@media (max-width:1560px){.top .link .t{display:none}}
+@media (max-width:1380px){#meRole{display:none}.brand small{display:none}}
+#meName{white-space:nowrap}
+@media (max-width:820px){
+  .top{margin:8px 8px 0;padding:8px 10px;gap:8px}
+  .tabs,.hide-m{display:none!important}
+  main{padding:16px 12px 120px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile{padding:12px}.tile .gi{display:none}.tile .v{font-size:20px}
+  .grid2{grid-template-columns:1fr}
+  .mnav{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:22px;padding:6px;z-index:20}
+  .mnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--mute);gap:3px;padding:4px 0;border-radius:16px;border:1px solid transparent}
+  .mnav button .gi{width:30px;height:30px}
+  .mnav button.on{color:var(--ink);background:var(--glass-hi);border-color:var(--glass-bd)}
+  .mnav button.on .gi{color:var(--on-gold);background:linear-gradient(145deg,#efd0a6,#c99a5c)}
+  #aiBtn{bottom:92px;right:12px}
+  #ai{inset:0;width:auto;height:auto;border-radius:0;right:0;bottom:0}
+  .search{min-width:0;flex:1}
+  .kv{grid-template-columns:118px 1fr}
+}
+.i-chat{--i:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAPgUlEQVR42u2de5BcRRXGf3eym5AQ8iSEJGAwmuCWIgKCRojFQ1REEQtUooKAQFE+QUstRUVFEV+UoKglKoUPVHxFC1QENAiIYBDkZXiICubBhhAgm4Qsu/P5R58rbdt9753Zye7sMl11K5nZuXO7zzl9zunvPCaTRGeM3Kh1SNBhQIcBndFhQIcBnTEyo2uEnptF/q8G7vM/qw4DqhMuM4I1S0Alvjvz/qYOA/5fykPidAE7ADOAHYGJwEy7xke+axDYADwEPGH/fxjos9cqee7TigExNTEemAs8E3gu8BxgAbAzMMv+vh0wKWGXZITeDAwA640ZDwL3AncA9wGrgMeaVG8jo4tbeBIOFzvOiLwfcACwNzDfpLzVjH8UWA2sBG4E/gjc7jGjbRnRCgaEi9sBeCFwGHAIsDuwfUSiFVEZNGgPssj9dWPGDcDlwHLgX+3KiKEyIAsIfyDwRuAgUzkhwbMEIZQwrESMdpkH5f99M3AL8GNgWcAIjWYG+AvvBpYAxwOvNJ1OiWFMSW+jo17AVP+9ftsRFwG/NCPeFoxohgH+pBcBJwBvAp4RECBG9NDA9hsx1gO9Zlj7gTXm5XQDO5nd2B7Y1bymmbbjYi5qVvDeRuAy4CtmJ0acCY0yIJ9sF3A48AFgcbCIrIQoa4G/AX8F7jTvZa0Z0sfN5ewPjHm3XTONAfPNm9oH6DHmTyh4bvj6buA84Pv2zBFjQiMMyCc5FTgFOB2YExjEFAE2mC5eDlxnDOg1FdKIOxuOacBuwL5mdxbbayrMq88Y8AUTghFhQlUG1IxYs4GPmtqZZO/VCgj/APBb2/Y3mWopOsWWqRT/dci87YE9zA69BtjTdk9qZ+avf2NrWjEiTJBUdmX27xxJ35Q0IDfq+t/hv14j6euSlkiaGHxfzb4zq/DsKnMLvyuTtLukD0m6MzG//HX+3nWSFgfrHZarKvF3knRhBeI/KelXkl4VED4bhoXFGLG3pK9KWl+BCddK2tMTkhFnQL6YiZI+a8QtIv5aSZ+QNG+YCV80dyRNkrRU0orEbvCZ8AtJuw3nTqgiUSdJ2lBC/FskHS2pe4QJX8SIvSX9PLGL6951gaQpw8WEsom/VNI9JcS/0tOftAnhU6ppnqmkrQkmSNLjkk4ZLiEqIv4sST8rIf4vJfW0mdSnrlyvz5T0RUlPFDDhdtsx21ygiqTmVEmbAh3pT/Jqj/i1NiZ8jAnTJX1ZUn/B+i4w+7FNBSsl/fMlXV8gIX+V9JJRRvyQCXMSOzz//2pJLytwd1typYLyhwB7RUKHmeE25xiWUis5zbbjyA+Pa4BPGyQSQimyU/6JdrJWi0HEaFZE/uDpwBEWJgxPkHXgewbtZqM4IJ6jqDcD50fwoHzNrzO44iyD2ndoOSMiW3OJpFXBdvSN0x5t6u0066JOk3RpwtnwxypJl0g6UtLUVnl9MRxnL8N8QtUzCPwUuGuUS3+4rkeBS4BHEuvKX88FlgLfBL4GHGqx7CHthlqgfiYEIJb/pfdbMGOQsTeutVhyGSorg8SXWnDnbAu5KkKvpjLjplrmQgwGvsFg5LE0fMdiuWcbyvKPBMwD3meMONriFQ0zIWTAjhaB8ndFBjxpDNgyRtRPTML/DKwrYJQSjFhsEbYP4vKcGmJCLZjEFAtyhGOdRa9opQvWRrsA4O9e0F4l0h++Nxv4CPAZz23NmtkBWSLA8rAXTBmrJTUbLIAUxom3An/CJYHFAki+/TwZ+BIu8UxVkp+rZkev9jIJxurYZOskkjjwFeBY4OcJNey/fq2FORcGWRtDYsBmk4SxPFRgfDcC1wCnAmeYusoKvKXDgTNNNRWqo6oMmGMn5LE8JuFyVWNqtmZXr6mYk4HflWRhvB44LYEoJBmgANvJb5ptHtJYHjM9Fzy2C+p2PgL4PfB24Ie4ZOEYjDEelz1yZJHdrAUcfDSh62fbgWMsekH5ehbwVHKZv8atpoLDBLO7gfcbNjaYSOGZAbzb7EFUFYU74BHzePxDinApHy8yCaiPMSbkwvdi7wwU0mR18NkcUf236fpfFMAY++IyB8fFdkLIgI24HPuYpO+Py0gba9IvXD7rgUYPBcRcZbqfBKz9gBnm5QlVNA54A/C8GF1rgbRvwRU7xKR8D+AVY1T/H2g7PKaabjeoggImrAQ+ZXhZLLbwHLMFtXAX1CIP/Iv3QF8atgOOMT2pMaCGMg9ce4shAAogmM0G0g0UQDC5sP4e+Cqukif0pGrAq720ySzGgPyGOxOgm0xPHjOGylszHLJ5SIK49+BSKqkY5LkE+ENCOHsiuyzKgDXAlYnc+/HASbiSI41iRuSqYAnwLq+CJ8wfvQr4RwUIJt8xa4wJfcFOyh2ZxbjM8v9qkFrC373M3Cwi+myhGZ0FkeTc0UL8us3/DFyNg4JDVGbGdZmnfqqOK02NxzytnhDsrCU+eIc9vJ7g9qE2+Z1GGRP8LO8zbR2pzOxluIzpRt3ZNQZbxEqy5gXRxijhMuP6d42TWQSCxcCpTxpMMRqYkBN/LvAJs2Wx8qYMuA34th3CGol/5J+9wc4Poeqahgt6kVJB/iT+hqsi2ZCYRDfwNuBzAfLXbt5R5qnWZ+OQypOCeK6/7j7zZm4fQvDpbuKxhfEeA0rBuAz4GfAt76itSKnSW4ALzKCpzeIFfhBlCS6YvjQS8/ZPuN81jGco61jnxRb8MZGnQE0VMUAeDH0+LhifFSzuUOBC2xGT2kTi83XsgKvo+TrwsoIAemYG9PMMvW6s374jVlY7joqtCvJJPogr4ZkKHJywB3UD686yrXfVCMSOfVWTQwD7GCJ5tM1fBdWb1wAfMrezFXNXK3pF5BO+Exd0/rwd21NbfbpXuDecRPdTB8cZbHKUYTCLSgr2cuK/F1dI2Arij8fF14ueW7lZR/4FK4B3mpQfEW4lT/pUoXtKqu44FRBPqT7f5kw3wOtwm19PSf1w/j2/AT7cQuKDi53sGnluPy702XC3FH8nnGag3dIEgQYiaS1FW1INbmUFC11kEMlLTeXsUrFMdTMu7/OcCIg21PEs4sjxVs89zQB1NajTcvj1ZmNAOOnH+N/Atv/3SeaJ9HjvrzOduxoHhfclYs8T7Sg/FRc2nG/fs49J/dxgRypijH1hud+ci4txQahWEj8zzGdm5G99ts6m+gXlKmai6VhfwvMzwD89acJzVfcD3mqqwQ9UP2ESsdbOGw96EuI/d5YReYbdPy3ibSnhBfmE3wJcYeebayLYfytc3p1xReO1CH1W21r/O7euJmOnixKSthIXUZOHgx9rp84FEb0+0Y7n81rgZZQ161gBfAeXWtK7DftE7G87Mza3u72IY1M7QLh4wDMier4O3GpSPcs8kBNwjZqyCmhiWbxZkf5zsZY3YbuaFbh2NZd7yGbW4kOj7wUek4gtbMVB2/0+PbqakLieROw0P/29Epc/83IvJaMVAZyqLW+etLPIn3BtEq4JMt62ZXbfkbbu2PinzampnnGZZ4SfG+AovgSeYhI/u6SrVVUXtcrnB82QrjIv7XoDw1Z62QzbkvA5yLcX8B7z/2MCd7UH8TfdtG8W8PwEMWbj2pTRYDuyPO1jfIXPbjFPa5PBvvfbou7BZautCvzsbS3xOfGfCXwcV1sRA/hWAz+JoauN7oBdzMctO1ClTn6xw9BWcweXG8Ja1Ji1z1TdRvOaHvPOHcPdttKPLXwc16ElpWqX2a5sum1lvpCFXkuyqr1Cy07AU+wg9aOYjmwQjhiO7G0fc9oF+Jh3KE3B+heZc5IVZUWUSX8GvCARPy3qaLgOV1d1ecGOeLGhlYcFqGEtcWUB4evDBIX7z+sBzsWVsnYnVN4mHFT/l6Qn2EA14XRJl1nF4GCiktCvMuy3avqjJE2QtJekWxP35/etlHScfd7vLdRO1ZXjJB1m7W3Kuq9c6FVUZs30C/Jv3EXSTQUErHt/u1nS6ZJ2Db7rjVaBXtR/4mFJZwf3tksfijmSzpD0QEE5a06bKyQtLCtlbZQBNxqhBoIWL/m4X9KnvR4SYZl/l6R3eu1vBgsaP/3aGj9NGGFG+H2Tzi3pm5S/9ztJz69SR9woA/6ceHivpIusyLuroINVvpCPStpYwoS8OPo8Sft5vYi2ae+GgvXPkHSVzWugYM5Xm7qtVMTdyAS2l3S+pD5Jm63dy6OSlkk6QtLkCtXj+fuTrafb+gKb4i/qHpO+g62yPfzOWhNMybx7/SsrYMAVNq/YfAesIVRDnQQa7Rs61zyWHGJ4HJc72dvAwcfPNT3OIm0LKra/XGMn3d8arvJ3OxsU/V4BBW30q7TMzLzY8sW4/hFhGk4fLib+RTsMVgb5GmXAUHp8plzbQ4wJBwfZw0WM2GrYyi0mALfZqXi9uX71iiVJswxYnG1noscs1tGbYMQ5uGa1IdB2r8Wdb2u0g0zXEDIOyorbqkTY8vzL+3B1V8d7Tb+L8P0JuCSA3XG1WOsNcHvQgLi1dvzvDeY+1aDvGQYfLLTXU4xwT+DaFnwDl+28hacC/IO4jMEtpgHCyNx8XC7RiP1+wFAPN922G042RHFywcFNFYC8LV6qeP65biNe2QF0La4xycW2I/KAyguBS3mqGNuf/xm4Qu2GYgztwIAQR5ppuMqbzd5MLsGVVLBjyqCVFHbjB1AuBX5gkMKO9vogzw7k33EpLi+qbyRswLawI3PNLrwKl9a9ayTu28pCkZTNkUEJ3zZQ7T0JO3CXqcO7RisDUoyYbDGI/XFB/T2NOROGkhBVETxUYPh/bRL+eu/58oq5TzTYubIhbkcGFOn7abgE2xdYAGSReTH57wl0NZilPWC2YiDM2SxgRH/Bcz6JS3un3X/IrREIPAt+rGeFXd3GkJ1tR8wx72Y3TzprAaEGPTSz1zyldRbGPAqXtTE9QnRfpYwvKNbrMbR4U1U11M47oEoqYipQUksY5LpH3LC4eop5XyeYkW0knp1/5lZTT/eNVQaUnXbVhA0If49gZzvtnmhuZ5XgUs6AR3BpOL+qagdqY6C7Sd27FARrii6C+/P31+LqCI4DPmsHu6xEojMvP3XvxA9MPG1+TVUVr9R9mRdK/IippB94NQMU3J+Zu9xVNSmh83O2xYwYMEjiHbimGzcEjf1U8cflOgwY4i/1bTBY4nhzNVcmahOySNp+hwEt2g0ZLv/oLINJvmz2IvN67W01+GKg6qFwNHtBI41ZbWfu6gEeOnovLvn3oaeDG9oujMCruqyPRjh6tJ9DNJRUyK4OHVtSBdl0DmqHAa1nBh0viNHVuqUzOgzoMKAzRmj8ByuJGsUNKWYUAAAAAElFTkSuQmCC)}
+.i-leads{--i:url(data:image/png;base64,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)}
+.i-coins{--i:url(data:image/png;base64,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)}
+.i-bot{--i:url(data:image/png;base64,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)}
+.i-mic{--i:url(data:image/png;base64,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)}
+.i-send{--i:url(data:image/png;base64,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)}
+.i-download{--i:url(data:image/png;base64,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)}
+
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 14px}
+.cgrid .field input,.cgrid .field select{padding:10px 13px}
+#printSheet{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff!important}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:flex!important;flex-direction:column;height:276mm;overflow:hidden;color:#1d1b18;font:11px/1.4 Manrope,"Segoe UI",Arial,sans-serif}
+  .ps-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #b8894c;padding-bottom:3mm;margin-bottom:4mm}
+  .ps-head img{height:22mm}
+  .ps-doc{text-align:right;font-size:12px;color:#6b665e;font-weight:600}
+  .ps-info{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 24px;font-size:13px;margin-bottom:4mm}
+  .ps-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:5mm}
+  .ps-sum div{border:1px solid #d9d3c7;border-radius:6px;padding:2mm 3mm;background:#faf6ef;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ps-sum span{display:block;font-size:10px;color:#6b665e}.ps-sum b{font-size:15px}
+  .ps-tables{display:grid;gap:10px;align-items:start}
+  .ps-tables table{width:100%;border-collapse:collapse;font-size:var(--fs,11px)}
+  .ps-tables th,.ps-tables td{border:1px solid #d9d3c7;padding:0 5px;height:var(--rh,6mm);text-align:right}
+  .ps-tables th{background:#efe9de;font-weight:700;text-transform:none;letter-spacing:0;color:#1d1b18;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ps-tables td:nth-child(-n+3),.ps-tables th:nth-child(-n+3){text-align:left}
+  .ps-tables tr.big td{background:#f3ead8;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ps-total{margin-top:4mm;padding:2.5mm 3mm;background:#efe9de;border-radius:6px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ps-note{font-size:10px;color:#6b665e;margin-top:2mm}
+  .ps-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:auto;padding-top:10mm;font-size:12px;color:#6b665e}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ ВХОД ============ -->
+<div id="login">
+  <div class="lcard glass">
+    <div class="logo-big"></div>
+    <p class="lsub">Продажи · клиенты · рассрочки · ассистенты</p>
+    <div id="l1">
+      <label class="field"><span>Кто входит</span><select id="lwho"></select></label>
+      <label class="field"><span>Пароль</span><input type="password" value="••••••••" readonly></label>
+      <button class="btn gold" style="width:100%;justify-content:center;padding:12px" onclick="step2()">Войти</button>
+      <div class="lnote">Пароли хранятся только в зашифрованном виде. 5 неверных попыток — вход блокируется на 15 минут.</div>
+    </div>
+    <div id="l2" style="display:none">
+      <div>Код подтверждения отправлен в Telegram</div>
+      <div class="tg"><b>NOBEL · вход</b><br>Код для входа: <b id="tgcode"></b><br><span class="mute">Если это не вы — нажмите «Это не я».</span></div>
+      <label class="field code"><span>Код из Telegram</span><input id="lcode" maxlength="4" inputmode="numeric"></label>
+      <button class="btn gold" style="width:100%;justify-content:center;padding:12px" onclick="enter()">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ПРИЛОЖЕНИЕ ============ -->
+<div id="app">
+  <div class="top glass">
+    <div class="brand"><img src="static/favicon.svg" alt=""><span>NOBEL <small>АСБ</small></span></div>
+    <nav class="tabs" id="nav"></nav>
+    <div class="sp"></div>
+    <div class="link" title="Офисный сервер подключён по зашифрованному каналу"><i class="dot"></i><span class="t">Офис на связи · данные в офисе</span></div>
+    <button class="btn sm hide-m" onclick="resetDemo()" title="Вернуть демо-данные"><x-i k="reset"></x-i>Демо</button>
+    <div class="who"><div class="av" id="meAv"></div><div class="hide-m"><div id="meName" style="font-weight:600;font-size:14px"></div><div class="mute" style="font-size:12px" id="meRole"></div></div></div>
+    <button class="btn sm" onclick="logout()" title="Выйти"><x-i k="logout"></x-i><span class="hide-m">Выйти</span></button>
+  </div>
+  <main id="main"></main>
+  <div class="mnav glass" id="mnav"></div>
+</div>
+
+<button id="aiBtn" class="glass" onclick="openAI()"><span class="gi"><x-i k="bot"></x-i></span>ИИ-помощник</button>
+<div id="ai" class="glass">
+  <div class="aih"><span class="gi"><x-i k="bot"></x-i></span><b>ИИ-помощник NOBEL<small>данные из офисного сервера</small></b><button class="ib" style="width:36px;height:36px" onclick="closeAI()"><x-i k="close"></x-i></button></div>
+  <div id="msgs"></div>
+  <div class="chips" id="chips"></div>
+  <div class="aif">
+    <button class="ib" title="Фото паспорта" onclick="scanPassport()"><x-i k="camera"></x-i></button>
+    <textarea id="aiIn" placeholder="Напишите или надиктуйте: «Темирбеков Эмир, кв 54, рассрочка 24 мес, взнос 30%»"></textarea>
+    <button class="ib" title="Голосом" onclick="voice()"><x-i k="mic"></x-i></button>
+    <button class="ib gold" title="Отправить" onclick="send()"><x-i k="send"></x-i></button>
+  </div>
+</div>
+
+<div class="ov" id="ov" onclick="if(event.target===this)closeM()"><div class="modal glass" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+/* =================== иконки (как в ассистенте NOBEL + линейные SVG) =================== */
+const SVG={
+ dash:'<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>',
+ alert:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+ chess:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+ clients:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3.5"/>',
+ logins:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+ today:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+ phone:'<path d="M5 3.5h3.2l1.6 4.2-2.2 1.4a11 11 0 0 0 5.3 5.3l1.4-2.2 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5C9.6 19 5 14.4 4.5 6.2A2.5 2.5 0 0 1 5 3.5z"/>',
+ doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 3.5v5h5"/>',
+ logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+ close:'<path d="M6 6l12 12M18 6 6 18"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ id:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M7 11h2"/><circle cx="16" cy="11" r="2"/>'
+};
+const PNG={chat:1,leads:1,coins:1,bot:1,mic:1,send:1,download:1};
+const I = k => PNG[k]?`<i class="ic i-${k}"></i>`:`<svg class="s" viewBox="0 0 24 24">${SVG[k]||''}</svg>`;
+const GI = k => `<span class="gi">${I(k)}</span>`;
+document.querySelectorAll('x-i').forEach(el=>{el.outerHTML=I(el.getAttribute('k'))});
+
+/* =================== базовые данные =================== */
+const PRICE_M2 = 105000;
+const TODAY = new Date(2026,10,28);
+const DAY = 864e5;
+const MANAGERS = ['Айжан Токтосунова','Нурлан Асанов','Бектур Жумабаев','Эльмира Садыкова','Тимур Исаков','Гульназ Абдыкадырова','Азамат Мамытов','Динара Осмонова','Улан Бакиров','Мээрим Шаршеева'];
+const FIRST = ['Нурбек','Айгерим','Бакыт','Жылдыз','Эрлан','Чолпон','Максат','Асель','Данияр','Каныкей','Руслан','Айпери','Самат','Нургуль','Адилет','Бермет','Талант','Акылай','Марат','Элиза','Канат','Салтанат','Ислам','Айдай'];
+const LAST = ['Асанов','Алиева','Абдыкеримов','Токтогулова','Мамбетов','Иманалиева','Кадыров','Сыдыкова','Омуралиев','Жээнбекова','Бейшеналиев','Турдубаева','Эсенов','Касымова','Акматов','Усенова','Рысбаев','Орозова','Байышев','Капарова'];
+
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ');
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dstr = d => new Date(d).toLocaleDateString('ru-RU');
+const tstr = d => new Date(d).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function rnd(seed){let s=seed>>>0||1;return()=>((s=Math.imul(s^(s>>>15),2246822507)^Math.imul(s^(s>>>13),3266489909),(s^=s>>>16)>>>0)/4294967296)}
+function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const initials = n => n.split(' ').map(x=>x[0]).slice(0,2).join('');
+
+const sortedA = [...APTS].sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[3]-b[3]);
+const APT = sortedA.map((x,i)=>({id:x[0],sec:x[1],floor:x[2],n:x[3],rooms:x[4],area:x[5],num:i+1}));
+const aptByNum = n => APT.find(a=>a.num===+n);
+const ar = x => String(x).replace('.',',');
+const FREE = r => APT.find(a=>a.rooms===r&&a.floor>6&&aptStatus(a.num)==='free').num;
+const priceOf = a => Math.round(a.area*PRICE_M2/1000)*1000;
+
+/* =================== демо-база (как будто из офисного сервера) =================== */
+function genDB(){
+  const r = rnd(20261128), db={clients:[],log:[],leads:[],nextId:1};
+  APT.forEach(a=>{
+    const h=hash(a.id)%100; if(h>=46) return;
+    const st = h<38?'sold':'reserved';
+    const m = Math.floor(r()*10);
+    const name = LAST[Math.floor(r()*LAST.length)]+' '+FIRST[Math.floor(r()*FIRST.length)];
+    const fem = /а$/.test(name.split(' ')[0]);
+    const nm = fem? name.replace(/(Нурбек|Бакыт|Эрлан|Максат|Данияр|Руслан|Самат|Адилет|Талант|Марат|Канат|Ислам)$/,'Айгерим') : name.replace(/(Айгерим|Жылдыз|Чолпон|Асель|Каныкей|Айпери|Нургуль|Бермет|Акылай|Элиза|Салтанат|Айдай)$/,'Нурбек');
+    const P = priceOf(a), down=[20,30,40,50][Math.floor(r()*4)], months=[12,18,24,36][Math.floor(r()*4)];
+    const deal = new Date(TODAY - Math.floor(r()*540+3)*DAY);
+    const bad = r()<0.22 ? 1+Math.floor(r()*3) : 0;
+    db.clients.push(mkClient({name:nm,phone:'+996 '+(500+Math.floor(r()*299))+' '+String(Math.floor(r()*1e6)).padStart(6,'0').replace(/(\d{3})(\d{3})/,'$1 $2'),
+      pin:(fem?'1':'2')+String(Math.floor(r()*1e13)).padStart(13,'0'),passport:'ID'+String(Math.floor(r()*1e7)).padStart(7,'0'),
+      apt:a.num,status:st,mgr:m,P,down,months,deal,bad,src:['Офис','WhatsApp','Instagram','Звонок'][Math.floor(r()*4)]},db));
+  });
+  const devs=['ПК · офис','iPhone · вне офиса','Android · вне офиса','ПК · офис','iPhone · офис'];
+  for(let i=0;i<60;i++){const m=Math.floor(r()*10);db.log.push({t:+TODAY+9*36e5-Math.floor(r()*6*DAY),who:MANAGERS[m],dev:devs[Math.floor(r()*devs.length)],ok:r()>0.06})}
+  db.log.sort((a,b)=>b.t-a.t);
+  const ln=[['Жылдыз','+996 555 210 344','wa','Интересует 2-комн. до 80 м², рассрочка на 2 года, первый взнос около 30%.'],['Эрлан','+996 700 118 902','ig','Спросил про 1-комн. на высоком этаже, хочет посмотреть в субботу.'],['Акылай','+996 772 450 019','wa','Нужна 3-комн. в BELES, готова оформить сразу, рассрочка 12 мес.'],['Самат','+996 551 903 271','wa','Хочет квартиру №212, уточнял ежемесячный платёж на 36 мес.']];
+  ln.forEach((l,i)=>db.leads.push({id:'L'+i,name:l[0],phone:l[1],src:l[2],text:l[3],mgr:i%3,t:+TODAY+10*36e5-i*5400000}));
+  return db;
+}
+function mkClient(o,db){
+  const down=Math.round(o.P*o.down/100), m=Math.round((o.P-down)/o.months), sched=[];
+  for(let i=1;i<=o.months;i++){const d=new Date(o.deal);d.setMonth(d.getMonth()+i);sched.push({n:i,due:+d,sum:i===o.months?o.P-down-m*(o.months-1):m,paid:0,paidAt:null})}
+  const dueNow = sched.filter(s=>s.due<=+TODAY);
+  dueNow.forEach((s,i)=>{ if(i < dueNow.length-(o.bad||0)){s.paid=s.sum;s.paidAt=s.due+((hash(o.name+i)%5)-2)*DAY} });
+  return {id:db.nextId++,name:o.name,phone:o.phone,pin:o.pin||'',passport:o.passport||'',apt:o.apt,status:o.status,mgr:o.mgr,P:o.P,down:o.down,downSum:down,months:o.months,deal:+o.deal,sched,src:o.src||'Офис',contract:o.status==='sold'?'BL-'+String(1000+db.nextId):null,docs:o.docs||['Паспорт (скан)'].concat(o.status==='sold'?['Договор','График платежей']:[])};
+}
+const KEY='nobel_asb_proto_v1';
+let DB; try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!DB||!DB.clients) DB=genDB();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));
+function resetDemo(){DB=genDB();save();go(view.name);toast('Демо-данные восстановлены')}
+
+/* ===== расчёты ===== */
+const paidSum = c => c.sched.reduce((s,x)=>s+x.paid,0)+c.downSum;
+const debtOf = c => c.sched.filter(s=>s.due<=+TODAY&&s.paid<s.sum).reduce((s,x)=>s+x.sum-x.paid,0);
+const overdueDays = c => {const f=c.sched.find(s=>s.due<=+TODAY&&s.paid<s.sum);return f?Math.floor((+TODAY-f.due)/DAY):0};
+const nextDue = c => c.sched.find(s=>s.paid<s.sum);
+const aptStatus = n => {const c=DB.clients.find(c=>c.apt===n);return c?c.status:'free'};
+const mine = () => me.role==='dir'?DB.clients:DB.clients.filter(c=>c.mgr===me.m);
+function periodStart(p){return p==='day'?+TODAY:p==='week'?+TODAY-6*DAY:p==='month'?+new Date(2026,10,1):+new Date(2026,0,1)}
+function mgrStats(m,p){
+  const from=periodStart(p), cl=DB.clients.filter(c=>c.mgr===m);
+  const deals=cl.filter(c=>c.deal>=from);
+  let coll=0; cl.forEach(c=>{if(c.deal>=from)coll+=c.downSum;c.sched.forEach(s=>{if(s.paidAt&&s.paidAt>=from&&s.paidAt<=+TODAY+DAY)coll+=s.paid})});
+  const debtors=cl.filter(c=>debtOf(c)>0);
+  const acts = p==='day'?8+hash(m+'d')%30 : p==='week'?60+hash(m+'w')%140 : p==='month'?240+hash(m+'m')%500 : 2400+hash(m+'y')%3000;
+  const last = DB.log.find(l=>l.who===MANAGERS[m]);
+  return {m,clients:cl.length,newC:deals.length,sold:deals.filter(c=>c.status==='sold').length,res:deals.filter(c=>c.status==='reserved').length,
+    sum:deals.reduce((s,c)=>s+c.P,0),coll,debt:debtors.reduce((s,c)=>s+debtOf(c),0),debtors:debtors.length,acts,last:last?last.t:null};
+}
+
+/* =================== вход =================== */
+let me=null, code='';
+const lwho=document.getElementById('lwho');
+lwho.innerHTML='<option value="dir">Директор — Алмаз Темиров</option>'+MANAGERS.map((m,i)=>`<option value="${i}">Менеджер — ${m}</option>`).join('');
+function step2(){code=String(1000+Math.floor(Math.random()*9000));document.getElementById('tgcode').textContent=code;document.getElementById('l1').style.display='none';document.getElementById('l2').style.display='block';const i=document.getElementById('lcode');i.value='';i.focus();setTimeout(()=>{i.value=code},900)}
+function enter(){
+  if(document.getElementById('lcode').value!==code){toast('Неверный код');return}
+  const v=lwho.value; me = v==='dir'?{role:'dir',name:'Алмаз Темиров'}:{role:'mgr',m:+v,name:MANAGERS[+v]};
+  DB.log.unshift({t:Date.now(),who:me.role==='dir'?'Директор':me.name,dev:/Mobi/.test(navigator.userAgent)?'Телефон · сейчас':'ПК · сейчас',ok:true});save();
+  document.getElementById('login').style.display='none';document.getElementById('app').style.display='flex';document.getElementById('aiBtn').style.display='flex';
+  document.getElementById('meAv').textContent=me.role==='dir'?'АТ':initials(me.name);document.getElementById('meName').textContent=me.name;document.getElementById('meRole').textContent=me.role==='dir'?'Директор · видит всех':'Менеджер · видит только своих';
+  buildNav(); go(me.role==='dir'?'dash':'today'); resetAI();
+}
+function logout(){me=null;closeAI();document.getElementById('app').style.display='none';document.getElementById('aiBtn').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('l1').style.display='block';document.getElementById('l2').style.display='none'}
+
+/* =================== навигация =================== */
+const NAV_DIR=[['dash','dash','Сводка'],['debt','coins','Должники'],['chess','chess','Шахматка'],['clients','clients','Клиенты'],['calc','calc','Рассрочка'],['logins','logins','Входы']];
+const NAV_MGR=[['today','today','Сегодня'],['clients','clients','Мои клиенты'],['chess','chess','Шахматка'],['calc','calc','Рассрочка'],['leads','chat','Заявки'],['debt','coins','Должники']];
+let view={name:'dash'};
+function buildNav(){
+  const L=me.role==='dir'?NAV_DIR:NAV_MGR;
+  const leads=DB.leads.filter(l=>me.role==='dir'||l.mgr===me.m).length, debts=mine().filter(c=>debtOf(c)>0).length;
+  const badge=k=>k==='leads'&&leads?`<span class="bd">${leads}</span>`:k==='debt'&&debts?`<span class="bd">${debts}</span>`:'';
+  document.getElementById('nav').innerHTML=L.map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t}${badge(k)}</button>`).join('');
+  document.getElementById('mnav').innerHTML=L.slice(0,5).map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t==='Мои клиенты'?'Клиенты':t}</button>`).join('');
+}
+function go(name,arg){
+  view={name,arg};
+  document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===name));
+  const f={dash,mgrs,mgr:mgrPage,debt,chess,clients,client:clientPage,logins,today,leads,calc}[name];
+  document.getElementById('main').innerHTML='<div class="wrapc">'+f(arg)+'</div>'; document.getElementById('main').scrollTop=0;
+}
+let period='month';
+const segP = () => `<div class="seg glass">${[['day','Сегодня'],['week','Неделя'],['month','Месяц'],['year','Год']].map(([k,t])=>`<button class="${period===k?'on':''}" onclick="period='${k}';go(view.name,view.arg)">${t}</button>`).join('')}</div>`;
+
+/* =================== ДИРЕКТОР =================== */
+function dash(){
+  const S=MANAGERS.map((_,i)=>mgrStats(i,period));
+  const t=k=>S.reduce((s,x)=>s+x[k],0);
+  const top=[...S].sort((a,b)=>b.coll-a.coll);
+  const maxc=Math.max(...S.map(s=>s.coll),1);
+  return `<h1>Сводка по отделу продаж</h1><div class="sub">10 менеджеров · данные из офисного сервера, обновлено только что</div>
+  <div class="row" style="margin-bottom:14px">${segP()}</div>
+  <div class="tiles">
+    <div class="tile glass"><div class="l">Продано и в брони</div><div class="v">${t('newC')}</div><div class="d mute">${t('sold')} продаж · ${t('res')} броней</div></div>
+    <div class="tile glass"><div class="l">Сумма сделок, сом</div><div class="v">${fmt(t('sum'))}</div></div>
+    <div class="tile glass"><div class="l">Собрано платежей, сом</div><div class="v ok-t">${fmt(t('coll'))}</div></div>
+    <div class="tile glass"><div class="l">Долг клиентов, сом</div><div class="v bad-t">${fmt(t('debt'))}</div><div class="d mute">${t('debtors')} должников</div></div>
+  </div>
+  <h2>Рейтинг менеджеров по сборам</h2>
+  <div class="tbl glass"><table><thead><tr><th>#</th><th>Менеджер</th><th class="num">Сделки</th><th class="num">Сумма</th><th>Собрано</th><th class="num">Долг</th><th class="num hide-m">Действий</th><th class="hide-m">Последний вход</th></tr></thead><tbody>
+  ${top.map((s,i)=>`<tr class="click" onclick="go('mgr',${s.m})"><td>${i+1}</td><td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="av" style="width:28px;height:28px;font-size:11px">${initials(MANAGERS[s.m])}</div>${MANAGERS[s.m]}</div></td>
+    <td class="num">${s.newC}</td><td class="num">${fmt(s.sum)}</td><td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${s.coll/maxc*100}%"></i></div><span class="num">${fmt(s.coll)}</span></div></td>
+    <td class="num ${s.debt?'bad-t':''}">${fmt(s.debt)}</td><td class="num hide-m">${s.acts}</td><td class="hide-m mute">${s.last?tstr(s.last):'—'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="mute" style="margin-top:10px;font-size:12px">Нажмите на менеджера — его клиенты, сделки, должники и действия.</div>`;
+}
+function mgrs(){return dash()}
+function mgrPage(m){
+  const s=mgrStats(m,period), cl=DB.clients.filter(c=>c.mgr===m).sort((a,b)=>b.deal-a.deal);
+  const logs=DB.log.filter(l=>l.who===MANAGERS[m]).slice(0,6);
+  return `<button class="btn sm" onclick="go('dash')">${I('back')}Сводка</button>
+  <div class="row" style="margin:14px 0 4px"><div class="av" style="width:44px;height:44px">${initials(MANAGERS[m])}</div><div><h1 style="margin:0">${MANAGERS[m]}</h1><div class="mute">Менеджер · ${s.clients} клиентов всего</div></div></div>
+  <div class="row" style="margin:12px 0">${segP()}</div>
+  <div class="tiles"><div class="tile glass"><div class="l">Сделки за период</div><div class="v">${s.newC}</div><div class="d mute">${s.sold} продаж · ${s.res} броней</div></div>
+  <div class="tile glass"><div class="l">Сумма сделок</div><div class="v">${fmt(s.sum)}</div></div><div class="tile glass"><div class="l">Собрано</div><div class="v ok-t">${fmt(s.coll)}</div></div>
+  <div class="tile glass"><div class="l">Долг его клиентов</div><div class="v bad-t">${fmt(s.debt)}</div><div class="d mute">${s.debtors} должников</div></div></div>
+  <div class="grid2" style="margin-top:4px"><div><h2>Клиенты</h2>${clientTable(cl.slice(0,12))}</div>
+  <div><h2>Входы и активность</h2><div class="card glass">${logs.map(l=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #202327"><span>${l.dev}</span><span class="mute">${tstr(l.t)}</span></div>`).join('')||'<span class="mute">Нет входов</span>'}
+  <div style="margin-top:10px">Действий в АСБ за период: <b>${s.acts}</b></div></div></div></div>`;
+}
+function logins(){
+  return `<h1>Журнал входов</h1><div class="sub">Кто, когда и откуда заходил. Вход — по паролю и коду из Telegram.</div>
+  <div class="tbl glass"><table><thead><tr><th>Время</th><th>Сотрудник</th><th>Устройство · место</th><th>Результат</th></tr></thead><tbody>
+  ${DB.log.slice(0,40).map(l=>`<tr><td class="mute">${tstr(l.t)}</td><td>${esc(l.who)}</td><td>${l.dev}</td><td>${l.ok?'<span class="pill ok">вошёл</span>':'<span class="pill bad">неверный код</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* =================== МЕНЕДЖЕР =================== */
+function today(){
+  const cl=mine(), due=cl.filter(c=>{const n=nextDue(c);return n&&n.due<=+TODAY+3*DAY}).sort((a,b)=>overdueDays(b)-overdueDays(a));
+  const leads=DB.leads.filter(l=>l.mgr===me.m);
+  const s=mgrStats(me.m,'month');
+  return `<h1>Доброе утро, ${me.name.split(' ')[0]}</h1><div class="sub">${TODAY.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</div>
+  <div class="tiles"><div class="tile glass"><div class="l">Мои клиенты</div><div class="v">${cl.length}</div></div><div class="tile glass"><div class="l">Сделки за месяц</div><div class="v">${s.newC}</div></div>
+  <div class="tile glass"><div class="l">Собрал за месяц</div><div class="v ok-t">${fmt(s.coll)}</div></div><div class="tile glass"><div class="l">Долг моих клиентов</div><div class="v bad-t">${fmt(s.debt)}</div></div></div>
+  <h2>${GI('phone')}Кому позвонить сегодня <span class="mute" style="font-weight:400">— список составлен автоматически</span></h2>
+  <div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Квартира</th><th>Причина</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
+  ${due.slice(0,10).map(c=>{const n=nextDue(c),od=overdueDays(c);return `<tr class="click" onclick="go('client',${c.id})"><td>${esc(c.name)}<div class="mute" style="font-size:12px">${c.phone}</div></td><td>№${c.apt}</td>
+   <td>${od?`<span class="pill bad">просрочка ${od} дн.</span>`:`<span class="pill reserved">платёж ${dstr(n.due)}</span>`}</td><td class="num">${fmt(od?debtOf(c):n.sum)}</td><td><a class="btn sm" href="tel:${c.phone.replace(/\s/g,'')}" onclick="event.stopPropagation()">Позвонить</a></td></tr>`}).join('')||'<tr><td colspan=5 class="mute">Сегодня звонить некому 🎉</td></tr>'}</tbody></table></div>
+  <h2>${GI('chat')}Новые заявки от ассистента</h2>${leadsList(leads)}`;
+}
+function leadsList(L){return L.length?L.map(l=>`<div class="lead glass"><div class="av">${l.name[0]}</div><div style="flex:1"><div class="row" style="gap:8px"><b>${esc(l.name)}</b><span class="src ${l.src}">${l.src==='wa'?'WhatsApp':'Instagram'}</span><span class="mute" style="font-size:12px">${tstr(l.t)}</span></div>
+  <div class="mute" style="font-size:12px">${l.phone}${me.role==='dir'?' · '+MANAGERS[l.mgr]:''}</div><div style="margin-top:4px">${esc(l.text)}</div></div>
+  <button class="btn gold sm" onclick="fromLead('${l.id}')">Оформить с ИИ</button></div>`).join(''):'<div class="mute">Новых заявок нет</div>'}
+function leads(){return `<h1>Заявки ассистента</h1><div class="sub">WhatsApp и Instagram. Ассистент уже собрал, что хочет клиент — оформление в один шаг.</div>${leadsList(DB.leads.filter(l=>me.role==='dir'||l.mgr===me.m))}`}
+
+/* =================== общие разделы =================== */
+let q='';
+function clientTable(cl){return `<div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Кв.</th><th>Статус</th><th class="num hide-m">Оплачено</th><th class="num">Долг</th>${me.role==='dir'?'<th class="hide-m">Менеджер</th>':''}</tr></thead><tbody>
+  ${cl.map(c=>`<tr class="click" onclick="go('client',${c.id})"><td>${esc(c.name)}<div class="mute" style="font-size:12px">${c.phone}</div></td><td>№${c.apt}</td><td><span class="pill ${c.status}">${c.status==='sold'?'Договор':'Бронь'}</span></td>
+  <td class="num hide-m">${Math.round(paidSum(c)/c.P*100)}%</td><td class="num ${debtOf(c)?'bad-t':'mute'}">${debtOf(c)?fmt(debtOf(c)):'—'}</td>${me.role==='dir'?`<td class="hide-m mute">${MANAGERS[c.mgr].split(' ')[0]}</td>`:''}</tr>`).join('')||'<tr><td colspan=6 class="mute">Ничего не найдено</td></tr>'}</tbody></table></div>`}
+function clients(){
+  const ql=q.toLowerCase(), cl=mine().filter(c=>!q||c.name.toLowerCase().includes(ql)||c.phone.replace(/\s/g,'').includes(q.replace(/\s/g,''))||String(c.apt)===q).sort((a,b)=>b.deal-a.deal);
+  return `<h1>${me.role==='dir'?'Все клиенты':'Мои клиенты'}</h1><div class="sub">${cl.length} клиентов${me.role==='mgr'?' · вы видите только своих':''}</div>
+  <div class="row" style="margin-bottom:12px"><input class="search" placeholder="Поиск: ФИО, телефон или № квартиры" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{go('clients');const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)},250)">
+  <button class="btn gold" onclick="openAI('Новый клиент: ')">${I('bot')}Новый клиент через ИИ</button></div>${clientTable(cl.slice(0,60))}`;
+}
+function debt(){
+  const cl=mine().filter(c=>debtOf(c)>0).sort((a,b)=>overdueDays(b)-overdueDays(a));
+  return `<h1>Должники</h1><div class="sub">${cl.length} клиентов · долг ${fmt(cl.reduce((s,c)=>s+debtOf(c),0))} сом · напоминания в WhatsApp уходят автоматически за 3 дня и в день платежа</div>
+  <div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Кв.</th><th class="num">Долг</th><th>Просрочка</th>${me.role==='dir'?'<th class="hide-m">Менеджер</th>':''}<th class="hide-m">Напоминание</th></tr></thead><tbody>
+  ${cl.map(c=>{const od=overdueDays(c);return `<tr class="click" onclick="go('client',${c.id})"><td>${esc(c.name)}</td><td>№${c.apt}</td><td class="num bad-t">${fmt(debtOf(c))}</td><td><span class="pill ${od>30?'bad':'reserved'}">${od} дн.</span></td>${me.role==='dir'?`<td class="hide-m mute">${MANAGERS[c.mgr]}</td>`:''}<td class="hide-m mute">WhatsApp · ${dstr(+TODAY-(od%3)*DAY)}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function chess(){
+  const secs=[...new Set(APT.map(a=>a.sec))];
+  const cnt={free:0,reserved:0,sold:0}; APT.forEach(a=>cnt[aptStatus(a.num)]++);
+  return `<h1>Шахматка BELES</h1><div class="sub">606 квартир · свободно ${cnt.free} · бронь ${cnt.reserved} · продано ${cnt.sold}</div>
+  <div class="legend"><span><i style="background:#173a2a"></i>Свободна</span><span><i style="background:#4a3712"></i>Бронь</span><span><i style="background:#2b2e33"></i>Продана</span>${me.role==='mgr'?'<span><i style="border:1px solid var(--gold)"></i>Мой клиент</span>':''}</div>
+  <div class="chess glass">${secs.map(s=>{const A=APT.filter(a=>a.sec===s),F=[...new Set(A.map(a=>a.floor))].sort((a,b)=>b-a);
+   return `<div class="sec"><h3>Секция ${s}</h3>${F.map(f=>`<div class="fl"><span class="fn">${f}</span>${A.filter(a=>a.floor===f).sort((a,b)=>a.n-b.n).map(a=>{const st=aptStatus(a.num),c=DB.clients.find(c=>c.apt===a.num);
+     return `<div class="ap ${st} ${c&&me.role==='mgr'&&c.mgr===me.m?'mine':''}" title="№${a.num} · ${a.rooms}-комн. · ${ar(a.area)} м² · ${fmt(priceOf(a))} сом" onclick="aptClick(${a.num})">${a.num}</div>`}).join('')}</div>`).join('')}</div>`}).join('')}</div>`;
+}
+function aptClick(n){
+  const a=aptByNum(n),c=DB.clients.find(c=>c.apt===n);
+  if(c&&(me.role==='dir'||c.mgr===me.m)) return go('client',c.id);
+  modal(`<h2 style="margin-top:0">Квартира №${n}</h2><div class="kv"><div>Секция / этаж</div><div>${a.sec} / ${a.floor}</div><div>Комнат</div><div>${a.rooms}</div><div>Площадь</div><div>${ar(a.area)} м²</div><div>Цена</div><div>${fmt(priceOf(a))} сом <span class="mute">(демо-цена)</span></div><div>Статус</div><div><span class="pill ${aptStatus(n)}">${{free:'Свободна',reserved:'Бронь',sold:'Продана'}[aptStatus(n)]}</span>${c?` <span class="mute">· клиент другого менеджера</span>`:''}</div></div>
+   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Закрыть</button><button class="btn" onclick="closeM();go('calc',{apt:${n}})">${I('calc')}Рассчитать рассрочку</button>${c?'':`<button class="btn gold" onclick="closeM();openAI('Оформить квартиру №${n}: ')">Оформить через ИИ</button>`}</div>`);
+}
+function clientPage(id){
+  const c=DB.clients.find(x=>x.id===id); if(!c) return '<div class="mute">Клиент не найден</div>';
+  if(me.role==='mgr'&&c.mgr!==me.m) return '<div class="card glass">'+I('lock')+' Это клиент другого менеджера. Доступа нет.</div>';
+  const a=aptByNum(c.apt), monthly=c.sched[0].sum;
+  return `<button class="btn sm" onclick="history.length;go(me.role==='dir'?'clients':'clients')">${I('back')}Клиенты</button>
+  <div class="row" style="margin:14px 0 14px;justify-content:space-between"><div class="row"><div class="av" style="width:44px;height:44px">${initials(c.name)}</div><div><h1 style="margin:0">${esc(c.name)}</h1><div class="mute">${c.phone} · источник: ${c.src} · менеджер: ${MANAGERS[c.mgr]}</div></div></div>
+  <div class="row"><button class="btn" onclick="go('calc',{apt:${c.apt},client:DB.clients.find(x=>x.id===${c.id})})">${I('print')}График на печать</button><button class="btn" onclick="payModal(${c.id})">${I('coins')}Принять платёж</button><button class="btn gold" onclick="contract(${c.id})">${I('doc')}Договор в один клик</button></div></div>
+  <div class="grid2"><div class="card glass"><div class="kv">
+    <div>Квартира</div><div>№${c.apt} · секция ${a.sec}, этаж ${a.floor} · ${a.rooms}-комн., ${ar(a.area)} м²</div>
+    <div>Статус</div><div><span class="pill ${c.status}">${c.status==='sold'?'Договор':'Бронь'}</span> с ${dstr(c.deal)}</div>
+    <div>Стоимость</div><div>${fmt(c.P)} сом</div><div>Первый взнос</div><div>${c.down}% · ${fmt(c.downSum)} сом</div>
+    <div>Рассрочка</div><div>${c.months} мес. по ${fmt(monthly)} сом</div>
+    <div>Оплачено</div><div class="ok-t">${fmt(paidSum(c))} сом (${Math.round(paidSum(c)/c.P*100)}%)</div>
+    <div>Долг</div><div class="${debtOf(c)?'bad-t':''}">${debtOf(c)?fmt(debtOf(c))+' сом · '+overdueDays(c)+' дн.':'нет'}</div>
+    <div>ПИН</div><div>${c.pin}</div><div>Паспорт</div><div>${c.passport}</div></div></div>
+  <div class="card glass"><b>Документы</b> <span class="lock">${I('lock')}хранятся на сервере в офисе</span>
+    ${c.docs.map(d=>`<div class="doc">${GI(/Паспорт/.test(d)?'id':'doc')}<div style="flex:1"><div class="dt">${d}</div><div class="mute" style="font-size:12px">открывается через защищённый канал</div></div><button class="btn sm" onclick="toast('Файл открыт с офисного сервера (демо)')">Открыть</button></div>`).join('')}
+  </div></div>
+  <h2>График платежей</h2><div class="tbl glass"><table><thead><tr><th>№</th><th>Дата</th><th class="num">Сумма</th><th>Статус</th></tr></thead><tbody>
+  <tr><td>—</td><td>${dstr(c.deal)}</td><td class="num">${fmt(c.downSum)}</td><td><span class="pill ok">первый взнос оплачен</span></td></tr>
+  ${c.sched.map(s=>`<tr><td>${s.n}</td><td>${dstr(s.due)}</td><td class="num">${fmt(s.sum)}</td><td>${s.paid>=s.sum?`<span class="pill ok">оплачен ${dstr(s.paidAt)}</span>`:s.due<=+TODAY?`<span class="pill bad">просрочен</span>`:'<span class="mute">ожидается</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function payModal(id){const c=DB.clients.find(x=>x.id===id),d=debtOf(c),n=nextDue(c);
+  modal(`<h2 style="margin-top:0">Принять платёж — ${esc(c.name)}</h2><label class="field"><span>Сумма, сом</span><input id="paySum" value="${d||(n?n.sum:0)}"></label><div class="mute">Платёж разнесётся по графику автоматически: сначала долг, потом ближайшие месяцы. Клиенту уйдёт чек в WhatsApp.</div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Отмена</button><button class="btn gold" onclick="pay(${id})">Провести</button></div>`)}
+function pay(id){const c=DB.clients.find(x=>x.id===id);let v=+String(document.getElementById('paySum').value).replace(/\D/g,'');const v0=v;
+  for(const s of c.sched){if(v<=0)break;const need=s.sum-s.paid;if(need<=0)continue;const p=Math.min(need,v);s.paid+=p;v-=p;if(s.paid>=s.sum)s.paidAt=Date.now()}
+  save();closeM();go('client',id);buildNav();toast('Платёж '+fmt(v0)+' сом проведён, чек отправлен в WhatsApp')}
+
+/* ===== договор ===== */
+function words(n){
+  const u=['','один','два','три','четыре','пять','шесть','семь','восемь','девять'],uf=['','одна','две'],t10=['десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'],
+  t=['','','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'],h=['','сто','двести','триста','четыреста','пятьсот','шестьсот','семьсот','восемьсот','девятьсот'];
+  const pl=(n,f)=>{n%=100;if(n>10&&n<20)return f[2];n%=10;return n===1?f[0]:n>=2&&n<=4?f[1]:f[2]};
+  const tri=(n,fem)=>{const r=[h[Math.floor(n/100)]];const d=n%100;if(d>=10&&d<20)r.push(t10[d-10]);else{r.push(t[Math.floor(d/10)]);const e=d%10;r.push(fem&&e<3?uf[e]||'':u[e])}return r.filter(Boolean).join(' ')};
+  if(!n)return 'ноль';const out=[];const mil=Math.floor(n/1e6),th=Math.floor(n%1e6/1000),r=n%1000;
+  if(mil)out.push(tri(mil),pl(mil,['миллион','миллиона','миллионов']));if(th)out.push(tri(th,true),pl(th,['тысяча','тысячи','тысяч']));if(r)out.push(tri(r));return out.join(' ');
+}
+function contract(id){const c=DB.clients.find(x=>x.id===id),a=aptByNum(c.apt);if(!c.contract){c.contract='BL-'+(1000+c.id);save()}
+  modal(`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row">${GI('doc')}<b>Договор собран автоматически</b></div><span class="mute" style="font-size:12px">шаблон NOBEL · данные из карточки</span></div>
+  <div class="paper"><h3>ДОГОВОР № ${c.contract}</h3><div class="c">о долевом участии в строительстве · г. Бишкек, ${TODAY.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}</div>
+  <p>Строительная компания «NOBEL», именуемая в дальнейшем «Застройщик», и гражданин(ка) <b>${esc(c.name)}</b>, ПИН ${c.pin}, паспорт ${c.passport}, именуемый(ая) в дальнейшем «Дольщик», заключили настоящий договор о нижеследующем.</p>
+  <p>1. Застройщик передаёт Дольщику квартиру <b>№${c.apt}</b> в ЖК «BELES», секция ${a.sec}, этаж ${a.floor}, количество комнат — ${a.rooms}, проектная площадь — ${ar(a.area)} м².</p>
+  <p>2. Стоимость квартиры составляет <b>${fmt(c.P)} (${words(c.P)}) сом</b>.</p>
+  <p>3. Первоначальный взнос — ${fmt(c.downSum)} (${words(c.downSum)}) сом. Остаток оплачивается в рассрочку на ${c.months} мес. ежемесячными платежами по ${fmt(c.sched[0].sum)} сом согласно Приложению № 1 (график платежей).</p>
+  <p class="mute" style="color:#777">… остальные пункты — из шаблона договора NOBEL …</p></div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Закрыть</button><button class="btn" onclick="toast('Word сохранён в карточку клиента (демо)')">${I('download')}Word</button><button class="btn gold" onclick="toast('PDF отправлен на печать (демо)')">${I('print')}PDF / печать</button></div>`)}
+
+
+/* =================== КАЛЬКУЛЯТОР ГИБКОЙ РАССРОЧКИ (из vrleeter-bot.github.io/rassrochka) =================== */
+SVG.calc='<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/>';
+SVG.print=SVG.print||'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>';
+let CP=null;
+function calcDefaults(){return {client:'',phone:'',apt:'',price:6000000,area:'',down:0,term:36,base:100000,every:3,mode:'add',start:new Date(TODAY.getTime()+3*DAY).toISOString().slice(0,10),round:1000}}
+function addMonthsC(d,m){const r=new Date(d.getFullYear(),d.getMonth()+m,1);const last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),last));return r}
+function planCalc(p){
+  const price=+p.price||0,down=+p.down||0,term=Math.max(1,Math.floor(+p.term||1)),base=+p.base||0,every=+p.every,mode=p.mode,R=+p.round||1;
+  const start=p.start?new Date(p.start+'T00:00'):new Date(TODAY);
+  const warn=[];const debt=price-down;
+  const bigIdx=[];for(let i=1;i<=term;i++)if(every&&i%every===0)bigIdx.push(i);
+  if(!bigIdx.length)bigIdx.push(term);
+  const regular=mode==='add'?term:term-bigIdx.length;
+  const rest=debt-base*regular;
+  const share=Math.floor(rest/bigIdx.length/R)*R;
+  if(rest<0)warn.push(`Ежемесячные платежи (${fmt(base*regular)} сом) уже больше долга — уменьшите срок или ежемесячный платёж.`);
+  const sched=[];for(let i=1;i<=term;i++){const big=bigIdx.includes(i);sched.push({i,big,amt:big?(mode==='add'?base:0)+Math.max(share,0):base,date:addMonthsC(start,i-1)})}
+  const paid=sched.reduce((s,r)=>s+r.amt,0);sched[sched.length-1].amt+=debt-paid;
+  if(sched[sched.length-1].amt<0)warn.push('Последний платёж получился отрицательным — проверьте параметры.');
+  let bal=debt;sched.forEach(r=>{bal-=r.amt;r.bal=Math.max(bal,0)});
+  return {price,down,debt,term,base,every,mode,share,bigAmt:(mode==='add'?base:0)+Math.max(share,0),sched,warn};
+}
+function calc(arg){
+  if(!CP){try{CP=JSON.parse(localStorage.getItem('nobel_calc_v1'))}catch(e){} if(!CP)CP=calcDefaults()}
+  if(arg&&arg.apt){const a=aptByNum(arg.apt);Object.assign(CP,{apt:a.num,area:ar(a.area),price:priceOf(a)});if(arg.client){const c=arg.client;Object.assign(CP,{client:c.name,phone:c.phone,down:c.downSum,term:c.months,base:c.sched[0].sum,every:0,mode:'add'})}}
+  const f=(k,l,t='number',x='')=>`<label class="field" style="margin:0"><span>${l}</span><input data-c="${k}" type="${t}" value="${esc(CP[k])}" ${x} oninput="calcSet(this)"></label>`;
+  const sel=(k,l,o)=>`<label class="field" style="margin:0"><span>${l}</span><select data-c="${k}" onchange="calcSet(this)">${o.map(([v,t])=>`<option value="${v}" ${String(CP[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  return `<h1>Калькулятор рассрочки</h1><div class="sub">Гибкий график: ежемесячный платёж + крупный платёж каждые 2, 3 или 6 месяцев. Печать на A4 для клиента.</div>
+  <div class="card glass"><div class="cgrid">
+    ${f('client','ФИО клиента','text','placeholder="Иванов Иван"')}${f('phone','Телефон','text','placeholder="+996 …"')}
+    <label class="field" style="margin:0"><span>Квартира № (BELES)</span><div class="row" style="flex-wrap:nowrap;gap:6px"><input data-c="apt" type="number" value="${esc(CP.apt)}" oninput="calcApt(this)" style="flex:1"><button class="btn sm" onclick="go('chess')" title="Выбрать в шахматке">${I('chess')}</button></div></label>
+    ${f('area','Площадь, м²','text')}${f('price','Стоимость, сом')}${f('down','Первый взнос, сом')}${f('term','Срок, месяцев','number','min="1"')}${f('base','Ежемесячный платёж, сом')}
+    ${sel('every','Крупный платёж',[[0,'нет — равные платежи'],[2,'каждый 2-й месяц'],[3,'каждый 3-й месяц'],[6,'каждый 6-й месяц']])}
+    ${sel('mode','В месяц крупного платежа',[['add','ежемесячный + доля остатка'],['replace','только доля остатка']])}
+    ${f('start','Дата первого платежа','date')}
+    ${sel('round','Округлять до, сом',[[1,'1'],[100,'100'],[1000,'1 000'],[10000,'10 000']])}
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn sm" onclick="calcEqual()">Равные платежи на весь срок</button>
+  <div class="sp"></div><button class="btn" onclick="CP=calcDefaults();go('calc')">${I('reset')}Очистить</button>${me.role==='mgr'?`<button class="btn" onclick="calcToAI()">${I('bot')}Оформить клиента</button>`:''}<button class="btn gold" onclick="calcPrint()">${I('print')}Печать / PDF</button></div></div>
+  <div id="calcOut">${calcOut()}</div>`;
+}
+function calcSet(el){CP[el.dataset.c]=el.value;try{localStorage.setItem('nobel_calc_v1',JSON.stringify(CP))}catch(e){}document.getElementById('calcOut').innerHTML=calcOut()}
+function calcApt(el){const a=aptByNum(el.value);CP.apt=el.value;if(a){CP.area=ar(a.area);CP.price=priceOf(a);document.querySelector('[data-c=area]').value=CP.area;document.querySelector('[data-c=price]').value=CP.price}calcSet(el)}
+function calcEqual(){const P=calcPlan0();CP.every=0;CP.base=Math.ceil((P.price-P.down)/P.term/(+CP.round||1))*(+CP.round||1);go('calc')}
+const calcPlan0=()=>({price:+CP.price||0,down:+CP.down||0,term:Math.max(1,+CP.term||1)});
+function calcOut(){
+  const p=planCalc(CP),st=CP.apt&&aptByNum(CP.apt)?aptStatus(+CP.apt):null;
+  return `${p.warn.length?`<div class="card glass bad-t" style="margin-top:12px">${p.warn.join('<br>')}</div>`:''}
+  ${st&&st!=='free'?`<div class="card glass" style="margin-top:12px;color:var(--warn)">Квартира №${CP.apt} сейчас ${st==='sold'?'продана':'в брони'} — для нового клиента выберите свободную в шахматке.</div>`:''}
+  <div class="tiles" style="margin-top:12px">
+    <div class="tile glass"><div class="l">Стоимость</div><div class="v">${fmt(p.price)}</div></div>
+    <div class="tile glass"><div class="l">Первый взнос</div><div class="v">${fmt(p.down)}</div><div class="d mute">${p.price?Math.round(p.down/p.price*100):0}%</div></div>
+    <div class="tile glass"><div class="l">Ежемесячно</div><div class="v">${fmt(p.base)}</div><div class="d mute">${p.term} мес.</div></div>
+    <div class="tile glass"><div class="l">${+CP.every?'Каждый '+CP.every+'-й месяц':'Последний платёж'}</div><div class="v gold-t">${fmt(+CP.every?p.bigAmt:p.sched[p.sched.length-1].amt)}</div></div>
+  </div>
+  <h2>${GI('calc')}График платежей</h2>
+  <div class="tbl glass"><table><thead><tr><th>№</th><th>Дата</th><th>Вид</th><th class="num">Сумма</th><th class="num">Остаток</th></tr></thead><tbody>
+  ${p.down>0?`<tr><td>0</td><td>${dstr(TODAY)}</td><td><span class="pill ok">Взнос</span></td><td class="num">${fmt(p.down)}</td><td class="num">${fmt(p.debt)}</td></tr>`:''}
+  ${p.sched.map(r=>`<tr ${r.big&&+CP.every?'style="background:var(--gold-wash)"':''}><td>${r.i}</td><td>${dstr(r.date)}</td><td>${r.big&&+CP.every?'<span class="pill reserved">Крупный</span>':'<span class="mute">Ежемес.</span>'}</td><td class="num">${fmt(r.amt)}</td><td class="num">${fmt(r.bal)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="mute" style="margin-top:8px;font-size:13px">Итого к оплате: <b>${fmt(p.price)} сом</b> · платежей: ${p.sched.length}${p.down>0?' + первый взнос':''} · срок ${p.term} мес.</div>`;
+}
+function calcPrint(){
+  const p=planCalc(CP),a=CP.apt&&aptByNum(CP.apt);
+  const rows=[];if(p.down>0)rows.push(`<tr class="big"><td>0</td><td>${dstr(TODAY)}</td><td>Взнос</td><td>${fmt(p.down)}</td><td>${fmt(p.debt)}</td></tr>`);
+  p.sched.forEach(r=>rows.push(`<tr class="${r.big&&+CP.every?'big':''}"><td>${r.i}</td><td>${dstr(r.date)}</td><td>${r.big&&+CP.every?'Крупный':'Ежемес.'}</td><td>${fmt(r.amt)}</td><td>${fmt(r.bal)}</td></tr>`));
+  const cols=rows.length>48?3:2,per=Math.ceil(rows.length/cols),head='<thead><tr><th>№</th><th>Дата</th><th>Вид</th><th>Сумма</th><th>Остаток</th></tr></thead>';
+  let t='';for(let c=0;c<cols;c++)t+=`<table>${head}<tbody>${rows.slice(c*per,(c+1)*per).join('')}</tbody></table>`;
+  const rh=Math.min(9.6,Math.max(3.6,165/(per+1)));
+  let el=document.getElementById('printSheet');if(!el){el=document.createElement('div');el.id='printSheet';document.body.appendChild(el)}
+  el.style.setProperty('--rh',rh.toFixed(2)+'mm');el.style.setProperty('--fs',Math.min(13,Math.max(8,rh*1.65)).toFixed(1)+'px');
+  el.innerHTML=`<div class="ps-head"><img src="static/logo.svg" alt="NOBEL"><div class="ps-doc">ГРАФИК ПЛАТЕЖЕЙ ПО РАССРОЧКЕ<br>от ${dstr(TODAY)}</div></div>
+  <div class="ps-info"><div>Клиент: <b>${esc(CP.client||'—')}</b></div><div>Телефон: <b>${esc(CP.phone||'—')}</b></div><div>Объект: <b>ЖК BELES</b></div><div>Квартира №: <b>${esc(CP.apt||'—')}</b> ${CP.area?'('+esc(CP.area)+' м²)':''}${a?', секция '+a.sec+', этаж '+a.floor:''}</div></div>
+  <div class="ps-sum"><div><span>Стоимость</span><b>${fmt(p.price)} с</b></div><div><span>Первый взнос</span><b>${fmt(p.down)} с</b></div><div><span>Ежемесячно</span><b>${fmt(p.base)} с</b></div><div><span>${+CP.every?'Каждый '+CP.every+'-й месяц':'Срок'}</span><b>${+CP.every?fmt(p.bigAmt)+' с':p.term+' мес.'}</b></div></div>
+  <div class="ps-tables" style="grid-template-columns:repeat(${cols},1fr)">${t}</div>
+  <div class="ps-total">ИТОГО к оплате: <b>${fmt(p.price)} сом</b> · платежей: ${p.sched.length}${p.down>0?' + первый взнос':''} · срок ${p.term} мес.</div>
+  <div class="ps-note">Платёж вносится не позднее указанной даты. Выделенные строки — крупные платежи.</div>
+  <div class="ps-sign"><div>Продавец: ______________________ / подпись</div><div>Покупатель: ______________________ / подпись</div></div>`;
+  setTimeout(()=>window.print(),50);
+}
+function calcToAI(){const p=planCalc(CP);openAI();aiIn.value=`${CP.client?CP.client+', ':''}${CP.phone?'телефон '+CP.phone+', ':''}кв ${CP.apt}, рассрочка ${p.term} мес, взнос ${p.price?Math.round(p.down/p.price*100):0}%`;}
+
+/* ===== модалка / тост ===== */
+function modal(h){document.getElementById('modal').innerHTML=h;document.getElementById('ov').classList.add('on')}
+function closeM(){document.getElementById('ov').classList.remove('on')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+
+/* =================== ИИ-ПОМОЩНИК =================== */
+let draft={}, scanned=null;
+const msgs=document.getElementById('msgs'), aiIn=document.getElementById('aiIn');
+aiIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+function openAI(pre){document.getElementById('ai').classList.add('on');document.getElementById('aiBtn').style.display='none';if(pre){aiIn.value=pre;}aiIn.focus();aiIn.setSelectionRange(aiIn.value.length,aiIn.value.length)}
+function closeAI(){document.getElementById('ai').classList.remove('on');if(me)document.getElementById('aiBtn').style.display='flex'}
+function addM(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function chips(list){document.getElementById('chips').innerHTML=list.map(c=>`<button class="chip" onclick="aiIn.value=this.textContent;send()">${c}</button>`).join('')}
+function resetAI(){msgs.innerHTML='';draft={};scanned=null;
+  addM('a',me.role==='dir'?'Здравствуйте! Я помощник NOBEL. Спросите что угодно по продажам, сборам и менеджерам — отвечу по данным из офисного сервера.':'Здравствуйте! Я оформлю клиента за минуту: сфотографируйте паспорт 📷 и напишите квартиру и условия — остальное заполню сам. Сохраню только после вашего подтверждения.');
+  chips(me.role==='dir'?['Кто хуже всех по сборам за месяц?','Сколько собрали за ноябрь?','Самые большие должники','Свободные 3-комн.']:['Темирбеков Эмир, кв '+FREE(2)+', рассрочка 24 мес, взнос 30%','Кто из моих должен?','Свободные 2-комн. до 75 м²','Сколько я собрал за месяц?']);
+}
+function think(fn,ms=700){const t=addM('a','<span class="typing"><i></i><i></i><i></i></span>');setTimeout(()=>{t.remove();fn()},ms)}
+function send(){const v=aiIn.value.trim();if(!v)return;aiIn.value='';addM('u',esc(v));think(()=>answer(v))}
+function voice(){addM('sys','🎤 Слушаю… (демо: распознаю речь)');setTimeout(()=>{aiIn.value='Алиева Айгерим, телефон 0555 123 456, квартира '+FREE(1)+', рассрочка на 2 года, первый взнос 40%';send()},1200)}
+function scanPassport(){
+  addM('u','📷 Фото паспорта');
+  addM('sys','Распознаю на сервере в офисе — фото никуда не отправляется…');
+  think(()=>{scanned={name:'Алиева Айгерим',pin:'12003199500123',passport:'ID1234567',born:'03.12.1995',issued:'МКК 211041, 15.06.2021'};
+    Object.assign(draft,{name:scanned.name,pin:scanned.pin,passport:scanned.passport});
+    addM('a',`Паспорт прочитан ✅\n<div class="prop"><div class="kv"><div>ФИО</div><div>${scanned.name}</div><div>ПИН</div><div>${scanned.pin}</div><div>Паспорт</div><div>${scanned.passport}</div><div>Дата рождения</div><div>${scanned.born}</div><div>Кем выдан</div><div>${scanned.issued}</div></div></div>\nТеперь напишите квартиру и условия, например: «кв ${FREE(1)}, 24 мес, взнос 40%, телефон 0555 123 456».`);
+    chips(['кв '+FREE(1)+', 24 мес, взнос 40%, телефон 0555 123 456','Свободные 1-комн.']);
+  },1600);
+}
+function fromLead(id){const l=DB.leads.find(x=>x.id===id);openAI();addM('sys',`Заявка из ${l.src==='wa'?'WhatsApp':'Instagram'}: ${esc(l.name)}`);
+  const free=APT.filter(a=>aptStatus(a.num)==='free'&&(/3-комн/.test(l.text)?a.rooms===3:/1-комн/.test(l.text)?a.rooms===1:a.rooms===2)).slice(0,4);
+  const months=/2 года|24/.test(l.text)?24:/12/.test(l.text)?12:/36/.test(l.text)?36:24, down=/30%/.test(l.text)?30:30, m212=/№212/.test(l.text);
+  Object.assign(draft,{name:l.name,phone:l.phone,months,down,src:l.src==='wa'?'WhatsApp':'Instagram',lead:id});
+  if(m212&&aptStatus(212)==='free')draft.apt=212;
+  think(()=>{addM('a',`Из переписки с ассистентом: ${esc(l.text)}\nТелефон: ${l.phone}`+(draft.apt?'':`\n\nПодходящие свободные квартиры: ${free.map(a=>`№${a.num} (${ar(a.area)} м², ${a.floor} эт.)`).join(', ')}.\nКакую оформляем? И сфотографируйте паспорт клиента 📷 — ФИО и ПИН заполню сам.`));
+    if(draft.apt)propose(); else chips(free.map(a=>'кв '+a.num));
+  });
+}
+function parse(v){
+  const o={}; const s=' '+v+' ';
+  const nm=s.match(/([А-ЯЁ][а-яё]+(?:ов|ев|ин|ова|ева|ина|ий|ая|уулу|кызы|ова)?\s+[А-ЯЁ][а-яё]+)(?=[\s,.]|$)/);
+  if(nm&&!/^(Новый|Оформить|Свободные|Сколько|Кто|Самые)/.test(nm[1]))o.name=nm[1];
+  const ap=s.match(/(?:кв(?:артир[аыуе])?\.?|№)\s*№?\s*(\d{1,3})/i); if(ap)o.apt=+ap[1];
+  const mo=s.match(/(\d{1,2})\s*(?:мес)/i); if(mo)o.months=+mo[1];
+  const yr=s.match(/(\d)\s*(?:года|год|лет)/i); if(yr)o.months=+yr[1]*12;
+  const dn=s.match(/(\d{1,2})\s*%/); if(dn)o.down=+dn[1];
+  const ph=s.match(/(\+?996[\s-]?|0)(\d{3})[\s-]?(\d{3})[\s-]?(\d{3})/); if(ph)o.phone='+996 '+ph[2]+' '+ph[3]+' '+ph[4];
+  return o;
+}
+function answer(v){
+  const t=v.toLowerCase(), cl=mine();
+  // вопросы
+  if(/долж|просроч/.test(t)&&!/кв\s*\d/.test(t)){const d=cl.filter(c=>debtOf(c)>0).sort((a,b)=>debtOf(b)-debtOf(a)).slice(0,5);
+    return addM('a',`${me.role==='dir'?'Самые большие долги':'Ваши должники'} (${cl.filter(c=>debtOf(c)>0).length} всего):\n`+d.map((c,i)=>`${i+1}. <a href="#" onclick="go('client',${c.id});return false" class="gold-t">${esc(c.name)}</a> — ${fmt(debtOf(c))} сом, ${overdueDays(c)} дн.${me.role==='dir'?' · '+MANAGERS[c.mgr].split(' ')[0]:''}`).join('\n')+'\n\nНапоминания в WhatsApp этим клиентам уже отправлены.')}
+  if(/свободн/.test(t)){const r=t.match(/(\d)\s*-?\s*(?:комн|к\b|х)/),mx=t.match(/до\s*(\d+)\s*м/);const L=APT.filter(a=>aptStatus(a.num)==='free'&&(!r||a.rooms===+r[1])&&(!mx||a.area<=+mx[1]));
+    return addM('a',`Свободно ${L.length} квартир${r?' '+r[1]+'-комн':''}${mx?' до '+mx[1]+' м²':''}. Например:\n`+L.slice(0,6).map(a=>`№${a.num} — ${ar(a.area)} м², ${a.floor} эт., секция ${a.sec}, ${fmt(priceOf(a))} сом`).join('\n')+'\n\nНапишите «оформить кв …», и я заведу клиента.')}
+  if(/собрал|сбор|собрали/.test(t)&&!/хуж|лучш/.test(t)){if(me.role==='dir'){const S=MANAGERS.map((_,i)=>mgrStats(i,'month'));return addM('a',`За ноябрь собрано ${fmt(S.reduce((s,x)=>s+x.coll,0))} сом. Больше всех — ${MANAGERS[S.sort((a,b)=>b.coll-a.coll)[0].m]}.`)}
+    const s=mgrStats(me.m,'month');return addM('a',`За ноябрь вы собрали ${fmt(s.coll)} сом, оформили ${s.newC} сделок. Долг ваших клиентов — ${fmt(s.debt)} сом.`)}
+  if(/хуж|лучш|рейтинг/.test(t)){if(me.role!=='dir')return addM('a','Рейтинг менеджеров видит только директор.');
+    const S=MANAGERS.map((_,i)=>mgrStats(i,'month')).sort((a,b)=>a.coll-b.coll);const w=S[0],b=S[S.length-1];
+    return addM('a',`За месяц меньше всех собрал(а) <b>${MANAGERS[w.m]}</b> — ${fmt(w.coll)} сом, ${w.newC} сделок, долг клиентов ${fmt(w.debt)} сом.\nЛучше всех — <b>${MANAGERS[b.m]}</b>: ${fmt(b.coll)} сом.\n<a href="#" class="gold-t" onclick="go('mgr',${w.m});return false">Открыть кабинет ${MANAGERS[w.m].split(' ')[0]} →</a>`)}
+  // регистрация клиента
+  if(me.role==='dir') return addM('a','Могу ответить по продажам, сборам, должникам и свободным квартирам. Оформление клиентов делают менеджеры в своих кабинетах.');
+  Object.assign(draft,Object.fromEntries(Object.entries(parse(v)).filter(([k,x])=>x!=null)));
+  if(/полн|100%|без рассроч/.test(t)){draft.down=100;draft.months=0}
+  const need=[]; if(!draft.name)need.push('ФИО (или фото паспорта 📷)'); if(!draft.apt)need.push('номер квартиры'); if(draft.months==null)need.push('срок рассрочки'); if(draft.down==null)need.push('первый взнос, %');
+  if(draft.apt&&aptStatus(draft.apt)!=='free'){const n=draft.apt;delete draft.apt;const alt=APT.filter(a=>aptStatus(a.num)==='free'&&a.rooms===aptByNum(n).rooms).slice(0,3);
+    return addM('a',`Квартира №${n} уже ${aptStatus(n)==='sold'?'продана':'в брони'} ⚠️\nПохожие свободные: ${alt.map(a=>`№${a.num} (${ar(a.area)} м², ${a.floor} эт.)`).join(', ')}. Какую оформляем?`)}
+  if(need.length) return addM('a','Понял. Чтобы оформить, не хватает: '+need.join(', ')+'.');
+  propose();
+}
+function propose(){
+  const a=aptByNum(draft.apt),P=priceOf(a),dS=Math.round(P*draft.down/100),m=draft.months?Math.round((P-dS)/draft.months):0;
+  const dup=DB.clients.find(c=>c.name===draft.name);
+  addM('a',`Проверьте, всё верно? Ничего не сохранено, пока вы не подтвердите.
+<div class="prop"><div class="kv">
+<div>ФИО</div><div><input id="pN" value="${esc(draft.name)}"></div>
+<div>Телефон</div><div><input id="pP" value="${esc(draft.phone||'')}" placeholder="+996 …"></div>
+<div>ПИН</div><div><input id="pI" value="${esc(draft.pin||'')}" placeholder="из паспорта"></div>
+<div>Квартира</div><div>№${a.num} · ${a.rooms}-комн., ${ar(a.area)} м², ${a.floor} эт.</div>
+<div>Цена</div><div>${fmt(P)} сом</div>
+<div>Взнос</div><div>${draft.down}% · ${fmt(dS)} сом</div>
+<div>Рассрочка</div><div>${draft.months?draft.months+' мес. по '+fmt(m)+' сом':'без рассрочки'}</div>
+<div>Менеджер</div><div>${me.role==='mgr'?me.name+' (закреплён)':'—'}</div></div>
+${dup?'<div class="bad-t" style="font-size:12px;margin-top:6px">⚠️ Клиент с таким ФИО уже есть в базе — проверьте, не дубль ли.</div>':''}
+<div class="row" style="margin-top:10px"><button class="btn gold sm" onclick="commit(this)">✓ Сохранить, бронь и договор</button><button class="btn sm" onclick="this.closest('.m').remove();addM('a','Хорошо, напишите, что поправить.')">Изменить</button></div></div>`);
+  chips([]);
+}
+function commit(btn){
+  draft.name=document.getElementById('pN').value.trim()||draft.name;draft.phone=document.getElementById('pP').value.trim()||draft.phone||'—';draft.pin=document.getElementById('pI').value.trim()||draft.pin||'';
+  btn.closest('.row').innerHTML='<span class="ok-t">Сохранено ✓</span>';
+  const a=aptByNum(draft.apt),P=priceOf(a);
+  const c=mkClient({name:draft.name,phone:draft.phone,pin:draft.pin,passport:draft.passport||'',apt:a.num,status:'reserved',mgr:me.m,P,down:draft.down,months:Math.max(draft.months,1),deal:new Date(TODAY),bad:0,src:draft.src||'Офис',docs:scanned?['Паспорт (скан)']:[]},DB);
+  c.contract='BL-'+(1000+c.id);c.docs.push('Договор','График платежей');
+  DB.clients.push(c); if(draft.lead)DB.leads=DB.leads.filter(l=>l.id!==draft.lead); save(); buildNav();
+  addM('a',`Готово ✅\n• Клиент заведён в базу (сервер в офисе)\n• Квартира №${a.num} — в брони, шахматка обновлена\n• График на ${c.months} мес. создан, напоминания включены\n• Договор ${c.contract} собран\n<a href="#" class="gold-t" onclick="go('client',${c.id});return false">Открыть карточку →</a> · <a href="#" class="gold-t" onclick="contract(${c.id});return false">Договор →</a>`);
+  draft={};scanned=null; if(view.name!=='client')go(view.name,view.arg);
+  chips(['Кто из моих должен?','Сколько я собрал за месяц?']);
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
