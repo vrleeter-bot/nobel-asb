@@ -178,7 +178,9 @@ tr.click:hover td{background:var(--gold-wash)}
 /* mobile */
 .mnav{display:none}
 @media (max-width:1560px){.top .link .t{display:none}}
-@media (max-width:1380px){#meRole{display:none}.brand small{display:none}}
+@media (max-width:1600px){#meRole{display:none}}
+@media (max-width:1380px){.brand small{display:none}}
+#aiBtn.hidechat{display:none!important}
 #meName{white-space:nowrap}
 @media (max-width:820px){
   .top{margin:8px 8px 0;padding:8px 10px;gap:8px}
@@ -253,6 +255,59 @@ tr.click:hover td{background:var(--gold-wash)}
   body{background-attachment:scroll}
   .toast{top:calc(70px + env(safe-area-inset-top))}
 }
+
+/* ---- диалоги ---- */
+.chats{display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;height:calc(100dvh - 210px);min-height:460px}
+.clist{border-radius:var(--r);padding:10px;overflow:auto}
+.citem{display:flex;gap:10px;align-items:center;padding:10px 8px;border-radius:14px;cursor:pointer}
+.citem:hover{background:var(--glass-hi)}.citem.sel{background:var(--gold-wash)}
+.cpane{border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cempty{align-items:center;justify-content:center}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.cnote{background:var(--warn-wash);color:var(--warn);font-size:13px;font-weight:600;padding:8px 14px}
+.cmsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:78%;padding:9px 12px 6px;border-radius:16px;font-size:14.5px;white-space:pre-wrap}
+.bub span{display:block;font-size:11px;color:var(--mute);margin-top:3px;text-align:right}
+.bub.c{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bub.b{align-self:flex-end;background:var(--gold-wash);border-bottom-right-radius:5px}
+.bub.m{align-self:flex-end;background:#e4e9ea;border-bottom-right-radius:5px}
+@media (prefers-color-scheme:dark){.bub.m{background:#2f3b40}}
+.cact{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+.cact .chip{display:inline-flex;align-items:center;gap:5px}.cact .chip .ic{width:15px;height:15px}
+.only-m{display:none}
+/* ---- переключатель ---- */
+.sw{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+.sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .2s;flex:none}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked{background:var(--ok)}.sw input:checked::after{transform:translateX(18px)}
+.sw.main input:not(:checked){background:var(--bad)}
+/* ---- настройки ассистента ---- */
+.st-in{max-width:540px;margin:0 auto}
+.st-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin:6px 0 20px}
+.st-ava{position:relative;width:104px;height:104px;border-radius:50%;cursor:pointer;margin-bottom:10px}
+.st-ava img,.st-ava .ph{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--gold-wash);color:var(--gold);font-size:40px;font-weight:700}
+.st-ava .cam{position:absolute;right:2px;bottom:2px;width:32px;height:32px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;color:var(--gold)}
+.st-ava .cam svg{width:16px;height:16px}
+.st-cap{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:20px 16px 8px}
+.st-card{border-radius:var(--r);overflow:hidden}
+.st-row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:54px}
+.st-row+.st-row{border-top:1px solid var(--line)}
+.st-row>span{flex:none;width:118px;font-size:14px;color:var(--mute)}
+.st-row input:not([type=checkbox]),.st-row textarea{flex:1;min-width:0;border:0;background:transparent;outline:none;padding:4px 0;font-size:15px;resize:none}
+.st-row.tall{align-items:flex-start}.st-row.tall>span{padding-top:4px}
+.st-foot{font-size:12.5px;color:var(--mute);margin:10px 16px 0}
+/* ---- «Ещё» на компьютере ---- */
+.more button{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;font-weight:600;color:var(--ink);text-align:left}
+.more button .t{flex:1}
+.more button.on{background:var(--glass-hi)}
+@media (min-width:821px){.more.on{display:flex;flex-direction:column;position:fixed;top:84px;right:24px;width:270px;z-index:30;border-radius:18px;padding:6px}}
+.tabs .morebtn.on{color:var(--ink)}
+@media (max-width:820px){
+  .chats{grid-template-columns:1fr;height:calc(100dvh - 230px - env(safe-area-inset-bottom))}
+  .chats.has .clist{display:none}.chats:not(.has) .cpane{display:none}
+  .only-m{display:inline-flex}
+  .st-row>span{width:96px}
+}
 </style>
 </head>
 <body>
@@ -285,7 +340,7 @@ tr.click:hover td{background:var(--gold-wash)}
     <div class="sp"></div>
     <div class="link" title="Офисный сервер подключён по зашифрованному каналу"><i class="dot"></i><span class="t">Офис на связи · данные в офисе</span></div>
     <button class="btn sm hide-m" onclick="resetDemo()" title="Вернуть демо-данные"><x-i k="reset"></x-i>Демо</button>
-    <div class="who"><div class="av" id="meAv"></div><div class="hide-m"><div id="meName" style="font-weight:600;font-size:14px"></div><div class="mute" style="font-size:12px" id="meRole"></div></div></div>
+    <span id="topx" class="row" style="gap:8px;flex-wrap:nowrap"></span><div class="who"><div class="av" id="meAv"></div><div class="hide-m"><div id="meName" style="font-weight:600;font-size:14px"></div><div class="mute" style="font-size:12px" id="meRole"></div></div></div>
     <button class="btn sm" onclick="logout()" title="Выйти"><x-i k="logout"></x-i><span class="hide-m">Выйти</span></button>
   </div>
   <main id="main"></main>
@@ -340,6 +395,7 @@ document.querySelectorAll('x-i').forEach(el=>{el.outerHTML=I(el.getAttribute('k'
 const PRICE_M2 = 105000;
 const TODAY = new Date(2026,10,28);
 const DAY = 864e5;
+const NOW = () => { const n=new Date(), d=new Date(TODAY); d.setHours(n.getHours(), n.getMinutes(), n.getSeconds()); return +d; };
 const MANAGERS = ['Айжан Токтосунова','Нурлан Асанов','Бектур Жумабаев','Эльмира Садыкова','Тимур Исаков','Гульназ Абдыкадырова','Азамат Мамытов','Динара Осмонова','Улан Бакиров','Мээрим Шаршеева'];
 const FIRST = ['Нурбек','Айгерим','Бакыт','Жылдыз','Эрлан','Чолпон','Максат','Асель','Данияр','Каныкей','Руслан','Айпери','Самат','Нургуль','Адилет','Бермет','Талант','Акылай','Марат','Элиза','Канат','Салтанат','Ислам','Айдай'];
 const LAST = ['Асанов','Алиева','Абдыкеримов','Токтогулова','Мамбетов','Иманалиева','Кадыров','Сыдыкова','Омуралиев','Жээнбекова','Бейшеналиев','Турдубаева','Эсенов','Касымова','Акматов','Усенова','Рысбаев','Орозова','Байышев','Капарова'];
@@ -422,7 +478,7 @@ function step2(){code=String(1000+Math.floor(Math.random()*9000));document.getEl
 function enter(){
   if(document.getElementById('lcode').value!==code){toast('Неверный код');return}
   const v=lwho.value; me = v==='dir'?{role:'dir',name:'Алмаз Темиров'}:{role:'mgr',m:+v,name:MANAGERS[+v]};
-  DB.log.unshift({t:Date.now(),who:me.role==='dir'?'Директор':me.name,dev:/Mobi/.test(navigator.userAgent)?'Телефон · сейчас':'ПК · сейчас',ok:true});save();
+  DB.log.unshift({t:NOW(),who:me.role==='dir'?'Директор':me.name,dev:/Mobi/.test(navigator.userAgent)?'Телефон · сейчас':'ПК · сейчас',ok:true});save();
   document.getElementById('login').style.display='none';document.getElementById('app').style.display='flex';document.getElementById('aiBtn').style.display='flex';
   document.getElementById('meAv').textContent=me.role==='dir'?'АТ':initials(me.name);document.getElementById('meName').textContent=me.name;document.getElementById('meRole').textContent=me.role==='dir'?'Директор · видит всех':'Менеджер · видит только своих';
   buildNav(); go(me.role==='dir'?'dash':'today'); resetAI();
@@ -430,26 +486,34 @@ function enter(){
 function logout(){me=null;closeAI();document.getElementById('app').style.display='none';document.getElementById('aiBtn').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('l1').style.display='block';document.getElementById('l2').style.display='none'}
 
 /* =================== навигация =================== */
-const NAV_DIR=[['dash','dash','Сводка'],['debt','coins','Должники'],['chess','chess','Шахматка'],['clients','clients','Клиенты'],['calc','calc','Рассрочка'],['logins','logins','Входы']];
-const NAV_MGR=[['today','today','Сегодня'],['clients','clients','Мои клиенты'],['chess','chess','Шахматка'],['calc','calc','Рассрочка'],['leads','chat','Заявки'],['debt','coins','Должники']];
+const NAV_DIR=[['dash','dash','Сводка'],['chats','chat','Диалоги'],['chess','chess','Шахматка'],['clients','clients','Клиенты'],['debt','coins','Должники'],['calc','calc','Рассрочка'],['meet','cal','Встречи'],['cab','keys','Кабинеты'],['usage','bot','Токены'],['logins','logins','Входы']];
+const NAV_MGR=[['today','today','Сегодня'],['chats','chat','Диалоги'],['clients','clients','Мои клиенты'],['chess','chess','Шахматка'],['calc','calc','Рассрочка'],['meet','cal','Встречи'],['debt','coins','Должники'],['asst','gear','Мой ассистент']];
 let view={name:'dash'};
 function buildNav(){
   const L=me.role==='dir'?NAV_DIR:NAV_MGR;
-  const leads=DB.leads.filter(l=>me.role==='dir'||l.mgr===me.m).length, debts=mine().filter(c=>debtOf(c)>0).length;
-  const badge=k=>k==='leads'&&leads?`<span class="bd">${leads}</span>`:k==='debt'&&debts?`<span class="bd">${debts}</span>`:'';
-  document.getElementById('nav').innerHTML=L.map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t}${badge(k)}</button>`).join('');
-  const MM=L.slice(0,3), rest=L.slice(3), restBadge=rest.some(([k])=>badge(k));
-  document.getElementById('mnav').innerHTML=MM.map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t==='Мои клиенты'?'Клиенты':t}</button>`).join('')+
+  const unread=myChats().filter(c=>c.unread).length, debts=mine().filter(c=>debtOf(c)>0).length;
+  const badge=k=>k==='chats'&&unread?`<span class="bd">${unread}</span>`:k==='debt'&&debts?`<span class="bd">${debts}</span>`:'';
+  const D=L.slice(0,5), restD=L.slice(5), MM=L.slice(0,3), restM=L.slice(3);
+  window._rest={d:restD,m:restM,badge};
+  document.getElementById('nav').innerHTML=D.map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t}${badge(k)}</button>`).join('')+
+    (restD.length?`<button class="morebtn" id="moreBtnD" onclick="toggleMore()">${GI('more')}Ещё${restD.some(([k])=>badge(k))?'<span class="bd">•</span>':''}</button>`:'');
+  document.getElementById('mnav').innerHTML=MM.map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t==='Мои клиенты'?'Клиенты':t}${badge(k)?'<i class="mdot"></i>':''}</button>`).join('')+
     `<button class="aitab" onclick="openAI()">${GI('bot')}ИИ</button>`+
-    (rest.length?`<button id="moreBtn" onclick="toggleMore()">${GI('more')}Ещё${restBadge?'<i class="mdot"></i>':''}</button>`:'');
-  document.getElementById('more').innerHTML=rest.map(([k,i,t])=>`<button data-k="${k}" onclick="toggleMore(false);go('${k}')">${GI(i)}<span class="t">${t}</span>${badge(k)}</button>`).join('');
+    `<button id="moreBtn" onclick="toggleMore()">${GI('more')}Ещё${restM.some(([k])=>badge(k))?'<i class="mdot"></i>':''}</button>`;
+  const tx=document.getElementById('topx');
+  tx.innerHTML=me.role==='dir'?`<label class="sw main" title="Главный выключатель: ассистенты отвечают всем клиентам"><input type="checkbox" ${DB.botOn?'checked':''} onchange="DB.botOn=this.checked;save();toast(this.checked?'Ассистенты отвечают клиентам':'Все ассистенты выключены')"><span class="hide-m">Бот</span></label>`
+    :`<button class="ib" style="width:38px;height:38px;border-radius:50%" title="Настройки моего ассистента" onclick="go('asst')">${I('gear')}</button>`;
 }
-function toggleMore(v){const m=document.getElementById('more');const on=v===undefined?!m.classList.contains('on'):v;m.classList.toggle('on',on);document.getElementById('moreBtn')?.classList.toggle('on',on)}
+function toggleMore(v){const m=document.getElementById('more');const on=v===undefined?!m.classList.contains('on'):v;
+  if(on){const R=matchMedia('(max-width:820px)').matches?_rest.m:_rest.d;m.innerHTML=R.map(([k,i,t])=>`<button data-k="${k}" class="${view.name===k?'on':''}" onclick="toggleMore(false);go('${k}')">${GI(i)}<span class="t">${t}</span>${_rest.badge(k)}</button>`).join('')}
+  m.classList.toggle('on',on);['moreBtn','moreBtnD'].forEach(x=>document.getElementById(x)?.classList.toggle('on',on))}
+document.addEventListener('click',e=>{const m=document.getElementById('more');if(m&&m.classList.contains('on')&&!e.target.closest('#more,#moreBtn,#moreBtnD'))toggleMore(false)});
 function go(name,arg){
   view={name,arg};
+  document.getElementById('aiBtn').classList.toggle('hidechat',name==='chats');
   document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===name));
-  const mb=document.getElementById('moreBtn'); if(mb) mb.classList.toggle('on',!!document.querySelector('#more [data-k].on'));
-  const f={dash,mgrs,mgr:mgrPage,debt,chess,clients,client:clientPage,logins,today,leads,calc}[name];
+  ['moreBtn','moreBtnD'].forEach(x=>{const b=document.getElementById(x);if(b)b.classList.toggle('on',!!(window._rest&&(x==='moreBtn'?window._rest.m:window._rest.d).some(([k])=>k===name)))});
+  const f={dash,mgrs,mgr:mgrPage,debt,chess,clients,client:clientPage,logins,today,leads:chats,calc,chats,meet:meetings,asst,cab,usage}[name];
   document.getElementById('main').innerHTML='<div class="wrapc">'+f(arg)+'</div>'; document.getElementById('main').scrollTop=0;
 }
 let period='month';
@@ -509,7 +573,7 @@ function today(){
   <div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Квартира</th><th>Причина</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
   ${due.slice(0,10).map(c=>{const n=nextDue(c),od=overdueDays(c);return `<tr class="click" onclick="go('client',${c.id})"><td>${esc(c.name)}<div class="mute" style="font-size:12px">${c.phone}</div></td><td>№${c.apt}</td>
    <td>${od?`<span class="pill bad">просрочка ${od} дн.</span>`:`<span class="pill reserved">платёж ${dstr(n.due)}</span>`}</td><td class="num">${fmt(od?debtOf(c):n.sum)}</td><td><a class="btn sm" href="tel:${c.phone.replace(/\s/g,'')}" onclick="event.stopPropagation()">Позвонить</a></td></tr>`}).join('')||'<tr><td colspan=5 class="mute">Сегодня звонить некому 🎉</td></tr>'}</tbody></table></div>
-  <h2>${GI('chat')}Новые заявки от ассистента</h2>${leadsList(leads)}`;
+  <h2>${GI('chat')}Новые заявки от ассистента</h2>${leadsList(leads)}${todayExtra()}`;
 }
 function leadsList(L){return L.length?L.map(l=>`<div class="lead glass"><div class="av">${l.name[0]}</div><div style="flex:1"><div class="row" style="gap:8px"><b>${esc(l.name)}</b><span class="src ${l.src}">${l.src==='wa'?'WhatsApp':'Instagram'}</span><span class="mute" style="font-size:12px">${tstr(l.t)}</span></div>
   <div class="mute" style="font-size:12px">${l.phone}${me.role==='dir'?' · '+MANAGERS[l.mgr]:''}</div><div style="margin-top:4px">${esc(l.text)}</div></div>
@@ -574,7 +638,7 @@ function payModal(id){const c=DB.clients.find(x=>x.id===id),d=debtOf(c),n=nextDu
   modal(`<h2 style="margin-top:0">Принять платёж — ${esc(c.name)}</h2><label class="field"><span>Сумма, сом</span><input id="paySum" value="${d||(n?n.sum:0)}"></label><div class="mute">Платёж разнесётся по графику автоматически: сначала долг, потом ближайшие месяцы. Клиенту уйдёт чек в WhatsApp.</div>
   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Отмена</button><button class="btn gold" onclick="pay(${id})">Провести</button></div>`)}
 function pay(id){const c=DB.clients.find(x=>x.id===id);let v=+String(document.getElementById('paySum').value).replace(/\D/g,'');const v0=v;
-  for(const s of c.sched){if(v<=0)break;const need=s.sum-s.paid;if(need<=0)continue;const p=Math.min(need,v);s.paid+=p;v-=p;if(s.paid>=s.sum)s.paidAt=Date.now()}
+  for(const s of c.sched){if(v<=0)break;const need=s.sum-s.paid;if(need<=0)continue;const p=Math.min(need,v);s.paid+=p;v-=p;if(s.paid>=s.sum)s.paidAt=NOW()}
   save();closeM();go('client',id);buildNav();toast('Платёж '+fmt(v0)+' сом проведён, чек отправлен в WhatsApp')}
 
 /* ===== договор ===== */
@@ -679,6 +743,214 @@ function calcPrint(){
 }
 function calcToAI(){const p=planCalc(CP);openAI();aiIn.value=`${CP.client?CP.client+', ':''}${CP.phone?'телефон '+CP.phone+', ':''}кв ${CP.apt}, рассрочка ${p.term} мес, взнос ${p.price?Math.round(p.down/p.price*100):0}%`;}
 
+
+/* =================== АССИСТЕНТ: диалоги, встречи, настройки, кабинеты, токены =================== */
+SVG.gear='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+SVG.cal='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>';
+SVG.task='<path d="M9 11l3 3 8-8"/><path d="M20 12v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h9"/>';
+SVG.keys='<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>';
+const ASST_NAMES=['Бегимай','Айсулуу','Нурай','Алина','Мээрим','Жибек','Асема','Сезим','Айкол','Акмаржан'];
+const LINE=i=>'+996 771 124 '+(658+i);
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const hm=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const dayName=t=>{const d=Math.round((new Date(t).setHours(0,0,0,0)-new Date(TODAY).setHours(0,0,0,0))/DAY);return d===0?'сегодня':d===1?'завтра':d===-1?'вчера':new Date(t).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})};
+
+function ensureExtras(db){
+  const r=rnd(777);
+  if(!db.asst)db.asst=MANAGERS.map((m,i)=>({on:true,name:ASST_NAMES[i],gender:'f',address:'Офис продаж NOBEL, ЖК BELES',hours:'Пн–Сб 10:00–18:00',greeting:'',notes:'',photo:'',wa:'+996 70'+(i)+' 55 '+(10+i)+' '+(20+i),code:String(100000+Math.floor(r()*899999))}));
+  if(db.botOn==null)db.botOn=true;
+  if(!db.tasks)db.tasks=[];
+  if(!db.chats){
+    const T=[
+      [['c','Здравствуйте, есть 2-комнатные в рассрочку?'],['b','Здравствуйте! Меня зовут {a}, я помощник отдела продаж NOBEL. Да, в BELES есть 2-комнатные от 70 м², рассрочка до 36 месяцев. Удобно приехать на показ в офис продаж?'],['c','Да, а какой первый взнос?'],['b','Первый взнос обычно от 20–30%, точный расчёт сделает менеджер {m} на показе — под ваш бюджет. Записать вас на субботу?'],['c','Давайте на субботу в 12']],
+      [['c','Сколько стоит 1-комнатная на высоком этаже?'],['b','Здравствуйте! Я {a} из NOBEL. Цены зависят от этажа и планировки — менеджер {m} пришлёт подборку и расчёт. Подскажите, какая площадь вам удобна?'],['c','Около 50 метров, хочу посмотреть в выходные']],
+      [['c','Добрый день! Нужна 3-комнатная, готова оформить сразу'],['b','Добрый день! Отлично, в BELES есть 3-комнатные от 85 м². Когда удобно приехать — сегодня или завтра?'],['c','Завтра после обеда'],['b','Записала вас на завтра, 15:00. Менеджер {m} встретит вас в офисе продаж.']],
+      [['c','Квартира №212 ещё свободна? Какой будет платёж на 36 мес?'],['b','Здравствуйте! Сейчас уточню у менеджера {m} — он пришлёт точный график по №212. Оставите номер для связи?'],['c','+996 551 903 271']],
+      [['c','Можно ли оплатить частями крупными суммами раз в квартал?'],['b','Да, у NOBEL есть гибкая рассрочка: ежемесячный платёж плюс крупный раз в 3 месяца. Менеджер {m} посчитает вариант под вас.']]
+    ];
+    db.chats=[];let id=1;
+    db.leads.forEach((l,k)=>{const tp=T[k%T.length];db.chats.push({id:'C'+(id++),mgr:l.mgr,name:l.name,phone:l.phone,src:l.src,lead:l.id,paused:false,unread:2,msgs:tp.map((x,j)=>({f:x[0],t:l.t-(tp.length-j)*240000,x:x[1]}))})});
+    const NM=['Бакыт','Асель','Данияр','Каныкей','Руслан','Айпери','Самат','Нургуль','Адилет','Бермет','Талант','Элиза'];
+    for(let i=0;i<24;i++){const m=i%10,tp=T[(i+2)%T.length],t0=+TODAY+9*36e5-Math.floor(r()*5*DAY);
+      db.chats.push({id:'C'+(id++),mgr:m,name:NM[i%NM.length],phone:'+996 '+(500+Math.floor(r()*299))+' '+String(Math.floor(r()*1e6)).padStart(6,'0').replace(/(\d{3})(\d{3})/,'$1 $2'),src:r()<.7?'wa':'ig',paused:r()<.15,unread:r()<.3?1:0,msgs:tp.map((x,j)=>({f:x[0],t:t0-(tp.length-j)*300000,x:x[1]}))});}
+    db.chats.forEach(c=>c.msgs.forEach(mm=>{mm.x=mm.x.replace('{a}',db.asst[c.mgr].name).replace('{m}',MANAGERS[c.mgr].split(' ')[0])}));
+  }
+  if(!db.meet){db.meet=[];const r2=rnd(55);db.chats.forEach(c=>{if(/субботу|завтра|выходные/.test(c.msgs.map(m=>m.x).join(' '))){const d=new Date(TODAY);d.setDate(d.getDate()+(/завтра/.test(c.msgs.map(m=>m.x).join(' '))?1:7-d.getDay()||7));d.setHours(/15:00/.test(c.msgs.map(m=>m.x).join(' '))?15:12,0,0,0);db.meet.push({id:'M'+db.meet.length,mgr:c.mgr,name:c.name,phone:c.phone,t:+d,what:'Показ BELES',st:'plan',chat:c.id})}});
+    for(let i=0;i<12;i++){const d=new Date(+TODAY+Math.floor(r2()*6-2)*DAY);d.setHours(10+Math.floor(r2()*8),r2()<.5?0:30,0,0);db.meet.push({id:'M'+db.meet.length,mgr:i%10,name:['Эрлан','Чолпон','Максат','Акылай','Марат','Салтанат'][i%6],phone:'+996 700 '+(100+i)+' '+(200+i),t:+d,what:['Показ BELES','Подписание договора','Расчёт рассрочки'][i%3],st:+d<+TODAY?(r2()<.7?'came':'miss'):'plan'})}}
+  if(!db.usage){db.usage=[];const r3=rnd(9);for(let i=13;i>=0;i--){const inp=120000+Math.floor(r3()*90000),out=18000+Math.floor(r3()*12000);db.usage.push({d:+TODAY-i*DAY,inp,out,n:60+Math.floor(r3()*80)})}}
+  return db;
+}
+ensureExtras(DB);
+const _genDB=genDB; genDB=function(){return ensureExtras(_genDB())};
+const myChats=()=>DB.chats.filter(c=>me.role==='dir'||c.mgr===me.m).sort((a,b)=>b.msgs[b.msgs.length-1].t-a.msgs[a.msgs.length-1].t);
+const myMeet=()=>DB.meet.filter(x=>me.role==='dir'||x.mgr===me.m).sort((a,b)=>a.t-b.t);
+const myTasks=()=>DB.tasks.filter(x=>me.role==='dir'||x.mgr===me.m);
+
+/* ----- Диалоги ----- */
+let chatSel=null, chatQ='', chatF='all';
+function chats(arg){
+  if(arg)chatSel=arg;
+  let L=myChats();if(chatF==='lead')L=L.filter(c=>c.lead);if(chatF==='pause')L=L.filter(c=>c.paused);
+  if(chatQ){const q=chatQ.toLowerCase();L=L.filter(c=>c.name.toLowerCase().includes(q)||c.phone.replace(/\s/g,'').includes(q.replace(/\s/g,'')))}
+  const c=DB.chats.find(x=>x.id===chatSel);
+  const list=`<div class="clist glass"><input class="search" style="width:100%;min-width:0" placeholder="Поиск: имя, номер" value="${esc(chatQ)}" oninput="chatQ=this.value;clearTimeout(window._ct);window._ct=setTimeout(()=>{go('chats');const s=document.querySelector('.clist .search');s.focus();s.setSelectionRange(s.value.length,s.value.length)},250)">
+    <div class="seg glass" style="margin:8px 0">${[['all','Все'],['lead','Заявки'],['pause','На паузе']].map(([k,t])=>`<button class="${chatF===k?'on':''}" onclick="chatF='${k}';go('chats')">${t}</button>`).join('')}</div>
+    ${L.map(x=>{const lm=x.msgs[x.msgs.length-1];return `<div class="citem ${x.id===chatSel?'sel':''}" onclick="go('chats','${x.id}')"><div class="av">${esc(x.name[0])}</div><div style="min-width:0;flex:1"><div class="row" style="gap:6px;flex-wrap:nowrap"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</b><span class="src ${x.src}">${x.src==='wa'?'WA':'IG'}</span>${x.lead?'<span class="pill reserved" style="padding:0 7px;font-size:11px">заявка</span>':''}<span class="mute" style="margin-left:auto;font-size:12px;white-space:nowrap">${dayName(lm.t)==='сегодня'?hm(lm.t):dayName(lm.t)}</span></div>
+      <div class="mute" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${lm.f==='b'?'Ассистент: ':lm.f==='m'?'Вы: ':''}${esc(lm.x)}</div>${me.role==='dir'?`<div class="mute" style="font-size:11.5px">${MANAGERS[x.mgr]}</div>`:''}</div>${x.unread?`<span class="bd">${x.unread}</span>`:''}</div>`}).join('')||'<div class="mute" style="padding:12px">Диалогов нет</div>'}</div>`;
+  let pane='<div class="cpane glass cempty"><div class="mute">Выберите диалог слева</div></div>';
+  if(c){c.unread=0;save();const a=DB.asst[c.mgr];
+    pane=`<div class="cpane glass"><div class="chead"><button class="btn sm only-m" onclick="chatSel=null;go('chats')">${I('back')}</button><div class="av">${esc(c.name[0])}</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="mute" style="font-size:12.5px">${c.phone} · ${c.src==='wa'?'WhatsApp':'Instagram'} · линия ${a.name}${me.role==='dir'?' · '+MANAGERS[c.mgr]:''}</div></div>
+      <label class="sw" title="Ассистент отвечает в этом диалоге"><input type="checkbox" ${c.paused?'':'checked'} onchange="chatPause('${c.id}',!this.checked)"><span class="hide-m">Ассистент</span></label></div>
+      ${c.paused?'<div class="cnote">Ассистент на паузе в этом диалоге — отвечаете вы. Включится сам через 12 часов.</div>':''}
+      <div class="cmsgs" id="cmsgs">${c.msgs.map(mm=>`<div class="bub ${mm.f}"><div>${esc(mm.x)}</div><span>${mm.f==='b'?a.name+' · ':mm.f==='m'?'Менеджер · ':''}${hm(mm.t)}</span></div>`).join('')}</div>
+      <div class="cact"><button class="chip" onclick="chatAI('${c.id}','sum')">${I('bot')} Кратко</button><button class="chip" onclick="chatAI('${c.id}','reg')">Оформить клиента</button><button class="chip" onclick="chatAI('${c.id}','meet')">Записать на показ</button><button class="chip" onclick="chatAI('${c.id}','calc')">Расчёт рассрочки</button></div>
+      <div class="aif"><textarea id="ctx" placeholder="Ответ клиенту…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend('${c.id}')}"></textarea><button class="ib gold" onclick="chatSend('${c.id}')">${I('send')}</button></div></div>`;}
+  setTimeout(()=>{const m=document.getElementById('cmsgs');if(m)m.scrollTop=m.scrollHeight},0);
+  return `<h1>Диалоги</h1><div class="sub">WhatsApp и Instagram · ассистент отвечает сам, вы можете вмешаться в любой момент</div><div class="chats ${c?'has':''}">${list}${pane}</div>`;
+}
+function chatPause(id,p){const c=DB.chats.find(x=>x.id===id);c.paused=p;save();go('chats',id);toast(p?'Ассистент на паузе в этом диалоге':'Ассистент снова отвечает')}
+function chatSend(id,text){const c=DB.chats.find(x=>x.id===id),el=document.getElementById('ctx');const v=(text||el&&el.value||'').trim();if(!v)return;
+  c.msgs.push({f:'m',t:NOW(),x:v});c.paused=true;save();if(view.name==='chats')go('chats',id);toast('Отправлено клиенту в '+(c.src==='wa'?'WhatsApp':'Instagram'))}
+function chatAI(id,what){const c=DB.chats.find(x=>x.id===id);openAI();
+  if(what==='sum'){addM('u','Кратко: что хотел '+esc(c.name)+'?');think(()=>addM('a',chatSummary(c)))}
+  if(what==='reg'){const l=DB.leads.find(x=>x.id===c.lead);if(l)return fromLead(l.id);draft={name:c.name,phone:c.phone,src:c.src==='wa'?'WhatsApp':'Instagram'};addM('a',`Оформляю ${esc(c.name)} (${c.phone}). Напишите квартиру и условия или сфотографируйте паспорт.`);chips(['кв '+FREE(2)+', 24 мес, взнос 30%'])}
+  if(what==='meet'){aiIn.value=`Запиши ${c.name} на показ завтра в 12:00`;send()}
+  if(what==='calc'){aiIn.value=`Посчитай кв ${(c.msgs.map(m=>m.x).join(' ').match(/№(\d+)/)||[0,FREE(2)])[1]} на 36 мес, взнос 30%`;send()}}
+function chatSummary(c){const all=c.msgs.filter(m=>m.f==='c').map(m=>m.x).join(' ');
+  const rooms=(all.match(/(\d)-комн/)||[])[1], apt=(all.match(/№(\d+)/)||[])[1], mo=(all.match(/(\d+)\s*мес/)||[])[1], when=(all.match(/(суббот\w*|завтра|выходные)[^.,]*/)||[])[0];
+  const pts=[rooms&&`интересует ${rooms}-комнатная`,apt&&`конкретно квартира №${apt}`,/рассроч|частями|квартал/.test(all)&&'нужна рассрочка'+(mo?` на ${mo} мес.`:''),/сразу/.test(all)&&'готов(а) оформить сразу',when&&`хочет приехать: ${when}`].filter(Boolean);
+  const mt=DB.meet.find(x=>x.chat===c.id&&x.st==='plan');
+  return `<b>${esc(c.name)}</b> (${c.phone}, ${c.src==='wa'?'WhatsApp':'Instagram'}):\n• ${pts.join('\n• ')||'общий вопрос о квартирах'}\n${mt?`• записан(а) на показ: ${dayName(mt.t)} ${hm(mt.t)}`:'• на показ ещё не записан(а)'}\n\nСледующий шаг: ${mt?'подготовить подборку и расчёт к показу':'позвонить и записать на показ'}.`}
+
+/* ----- Встречи ----- */
+function meetings(){const L=myMeet();const up=L.filter(x=>x.st==='plan'),past=L.filter(x=>x.st!=='plan').reverse();
+  const row=x=>`<tr><td><b>${dayName(x.t)}</b> ${hm(x.t)}</td><td>${esc(x.name)}<div class="mute" style="font-size:12px">${x.phone}</div></td><td>${x.what}</td>${me.role==='dir'?`<td class="hide-m mute">${MANAGERS[x.mgr]}</td>`:''}<td>${x.st==='plan'?`<button class="btn sm" onclick="meetSt('${x.id}','came')">Пришёл</button> <button class="btn sm" onclick="meetSt('${x.id}','miss')">Не пришёл</button>`:x.st==='came'?'<span class="pill ok">пришёл</span>':'<span class="pill bad">не пришёл</span>'}</td></tr>`;
+  return `<h1>Встречи</h1><div class="sub">Показы и подписания. Ассистент записывает клиентов сам и напоминает им за день и за 2 часа.</div>
+  <h2>${GI('cal')}Предстоящие</h2><div class="tbl glass"><table><thead><tr><th>Когда</th><th>Клиент</th><th>Что</th>${me.role==='dir'?'<th class="hide-m">Менеджер</th>':''}<th></th></tr></thead><tbody>${up.map(row).join('')||'<tr><td colspan=5 class="mute">Встреч нет</td></tr>'}</tbody></table></div>
+  <h2>Прошедшие</h2><div class="tbl glass"><table><tbody>${past.slice(0,10).map(row).join('')||'<tr><td class="mute">Пока пусто</td></tr>'}</tbody></table></div>`}
+function meetSt(id,st){const x=DB.meet.find(m=>m.id===id);x.st=st;save();go('meet');toast(st==='came'?'Отмечено: клиент пришёл':'Отмечено: не пришёл — ассистент предложит ему новое время')}
+
+/* ----- Настройки ассистента (как в панели ассистента NOBEL) ----- */
+function asst(arg){const i=arg!=null?arg:me.m;const a=DB.asst[i];
+  const row=(k,l,ph,area)=>`<label class="st-row${area?' tall':''}"><span>${l}</span>${area?`<textarea data-a="${k}" rows="2" placeholder="${ph}" oninput="asSet(${i},this)">${esc(a[k])}</textarea>`:`<input data-a="${k}" value="${esc(a[k])}" placeholder="${ph}" oninput="asSet(${i},this)">`}</label>`;
+  return `${me.role==='dir'?`<button class="btn sm" onclick="go('cab')">${I('back')}Кабинеты</button>`:''}<div class="st-in">
+  <div class="st-hero"><label class="st-ava" title="Сменить фото в WhatsApp">${a.photo?`<img src="${a.photo}" alt="">`:`<div class="ph">${esc(a.name[0])}</div>`}<span class="cam">${I('camera')}</span><input type="file" accept="image/*" hidden onchange="asPhoto(${i},this)"></label>
+    <div style="font-size:20px;font-weight:700">${esc(a.name)}</div><div class="mute" style="font-size:13px">${LINE(i)} · ${MANAGERS[i]}</div></div>
+  <div class="st-card glass"><label class="st-row sw"><span style="width:auto;flex:1;color:var(--ink)">Отвечает клиентам</span><input type="checkbox" ${a.on?'checked':''} onchange="DB.asst[${i}].on=this.checked;save();toast(this.checked?'Ассистент включён':'Ассистент выключен — клиентам отвечаете вы')"></label></div>
+  <div class="st-cap">Профиль</div><div class="st-card glass">${row('name','Имя','Бегимай')}<div class="st-row"><span>Пол</span><div class="seg glass">${[['f','Ж'],['m','М']].map(([g,t])=>`<button class="${a.gender===g?'on':''}" onclick="DB.asst[${i}].gender='${g}';save();go(view.name,view.arg)">${t}</button>`).join('')}</div></div></div>
+  <div class="st-cap">Встречи</div><div class="st-card glass">${row('address','Адрес','Офис продаж, ул. …')}${row('hours','Часы','Пн–Сб 10:00–18:00')}</div>
+  <div class="st-cap">Разговор</div><div class="st-card glass">${row('greeting','Приветствие','Стандартное',1)}${row('notes','Заметки','Акции, на что делать упор…',1)}</div>
+  <div class="st-cap">Заявки</div><div class="st-card glass"><div class="st-row"><span>Куда</span><div style="flex:1">${esc(a.wa)} <span class="mute">(WhatsApp менеджера)</span></div><button class="btn sm" onclick="toast('Тестовая карточка заявки отправлена на ${esc(a.wa)}')">Тест</button></div></div>
+  <div class="st-foot">Изменения сохраняются сами. Цены и чужие номера ассистент не называет при любых настройках.</div></div>`}
+function asSet(i,el){DB.asst[i][el.dataset.a]=el.value;clearTimeout(window._as);window._as=setTimeout(()=>{save();toast('Сохранено')},700)}
+function asPhoto(i,inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=256;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);DB.asst[i].photo=c.toDataURL('image/jpeg',.85);save();go(view.name,view.arg);toast('Фото обновлено в WhatsApp (демо)')};im.src=rd.result};rd.readAsDataURL(f)}
+
+/* ----- Кабинеты и токены (директор) ----- */
+function cab(){return `<h1>Кабинеты</h1><div class="sub">Номер ассистента — менеджер — куда приходят заявки. Один номер = один кабинет = один код входа.</div>
+  <div class="tbl glass"><table><thead><tr><th>Номер ассистента</th><th>Ассистент</th><th>Менеджер</th><th class="hide-m">WhatsApp менеджера</th><th class="hide-m">Код</th><th>Статус</th><th></th></tr></thead><tbody>
+  ${DB.asst.map((a,i)=>`<tr><td>${LINE(i)}</td><td>${esc(a.name)}</td><td>${MANAGERS[i]}</td><td class="hide-m">${esc(a.wa)}</td><td class="hide-m"><button class="chip" onclick="toast('Код скопирован')">${a.code}</button></td><td>${a.on?'<span class="pill ok">отвечает</span>':'<span class="pill bad">выключен</span>'}</td><td><button class="btn sm" onclick="go('asst',${i})">${I('gear')}</button></td></tr>`).join('')}</tbody></table></div>`}
+function usage(){const U=DB.usage,ti=U.reduce((s,x)=>s+x.inp,0),to=U.reduce((s,x)=>s+x.out,0),usd=x=>x.inp/1e6*5+x.out/1e6*25,tot=U.reduce((s,x)=>s+usd(x),0),mx=Math.max(...U.map(x=>x.inp+x.out));
+  return `<h1>Токены</h1><div class="sub">Сколько ИИ потратил ассистент и ИИ-помощник. Ключ API NOBEL, лимит расходов в месяц.</div>
+  <div class="tiles"><div class="tile glass"><div class="l">За 14 дней, токенов</div><div class="v">${fmt(ti+to)}</div></div><div class="tile glass"><div class="l">Ответов ИИ</div><div class="v">${fmt(U.reduce((s,x)=>s+x.n,0))}</div></div><div class="tile glass"><div class="l">≈ Расход, $</div><div class="v">${tot.toFixed(2)}</div><div class="d mute">≈ ${fmt(tot*87)} сом</div></div><div class="tile glass"><div class="l">Лимит в месяц</div><div class="v">$50</div><div class="d mute">израсходовано ${Math.round(tot/50*100)}%</div></div></div>
+  <h2>По дням</h2><div class="tbl glass"><table><thead><tr><th>День</th><th>Ответов</th><th style="width:40%"></th><th class="num">Токены</th><th class="num">≈ $</th></tr></thead><tbody>${[...U].reverse().map(x=>`<tr><td>${dstr(x.d)}</td><td>${x.n}</td><td><div class="bar"><i style="width:${(x.inp+x.out)/mx*100}%"></i></div></td><td class="num">${fmt(x.inp+x.out)}</td><td class="num">${usd(x).toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="mute" style="font-size:12.5px;margin-top:8px">Демо-цифры. В рабочей версии — из поля usage каждого ответа Anthropic.</div>`}
+
+/* ----- Сегодня: задачи и встречи ----- */
+function todayExtra(){const T=myTasks().filter(x=>!x.done),M=myMeet().filter(x=>x.st==='plan'&&dayName(x.t)==='сегодня'||x.st==='plan'&&dayName(x.t)==='завтра');
+  return `<div class="grid2" style="margin-top:4px"><div><h2>${GI('cal')}Встречи сегодня и завтра</h2><div class="card glass">${M.map(x=>`<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${dayName(x.t)} ${hm(x.t)}</b> · ${esc(x.name)}</span><span class="mute">${x.what}</span></div>`).join('')||'<span class="mute">Встреч нет</span>'}</div></div>
+  <div><h2>${GI('task')}Мои задачи</h2><div class="card glass">${T.map(x=>`<label class="row" style="padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><input type="checkbox" onchange="taskDone('${x.id}')"><span style="flex:1">${esc(x.text)}</span><span class="mute" style="font-size:12px;white-space:nowrap">${dayName(x.t)} ${hm(x.t)}</span></label>`).join('')||'<span class="mute">Задач нет. Скажите ИИ: «напомни завтра в 11 позвонить Асанову»</span>'}</div></div></div>`}
+function taskDone(id){const x=DB.tasks.find(t=>t.id===id);x.done=true;save();go(view.name,view.arg);toast('Задача выполнена')}
+
+/* =================== ИИ-ПОМОЩНИК: расширенные команды =================== */
+function findClients(t){const L=mine();const ap=t.match(/(?:кв(?:артир\w*)?\.?|№)\s*№?\s*(\d{1,3})/);if(ap){const c=L.find(c=>c.apt===+ap[1]);if(c)return [c]}
+  const words=t.replace(/[^а-яёa-z\s]/gi,' ').split(/\s+/).filter(w=>w.length>=4);
+  return L.filter(c=>{const [ln,fn]=c.name.toLowerCase().split(' ');return words.some(w=>ln.startsWith(w.slice(0,Math.min(w.length-1,6)))||w.startsWith(ln.slice(0,5)))&&(words.length<2||!fn||words.some(w=>fn.startsWith(w.slice(0,4)))||true)})}
+function pickClient(t){const L=findClients(t);if(L.length===1)return L[0];
+  if(L.length>1){addM('a','Нашёл несколько клиентов — выберите:');const q=window._lastQ.replace(/\s*кв\s*\d+/i,'');chips(L.slice(0,6).map(c=>`${c.name}, кв ${c.apt}`));document.querySelectorAll('#chips .chip').forEach((b,i)=>b.onclick=()=>{aiIn.value=q+' кв '+L[i].apt;send()});return null}
+  addM('a','Не нашёл такого клиента среди '+(me.role==='dir'?'клиентов':'ваших клиентов')+'. Напишите фамилию или номер квартиры.');return null}
+function parseWhen(t){const d=new Date(TODAY);let ok=false;
+  if(/послезавтра/.test(t)){d.setDate(d.getDate()+2);ok=true}else if(/завтра/.test(t)){d.setDate(d.getDate()+1);ok=true}else if(/сегодня/.test(t))ok=true;
+  const wd=['воскрес','понедельн','вторн','сред','четверг','пятниц','суббот'].findIndex(w=>t.includes(w));if(wd>=0){let k=(wd-d.getDay()+7)%7||7;d.setDate(d.getDate()+k);ok=true}
+  const dm=t.match(/(\d{1,2})[./](\d{1,2})/);if(dm){d.setMonth(+dm[2]-1,+dm[1]);ok=true}
+  const tm=t.match(/(?:в|на)\s*(\d{1,2})(?::(\d{2}))?(?!\s*(?:мес|%|\d))/);d.setHours(tm?+tm[1]:11,tm&&tm[2]?+tm[2]:0,0,0);return {t:+d,ok:ok||!!tm}}
+function confirmCard(html,fn){window._cf=fn;addM('a',html+`<div class="row" style="margin-top:10px"><button class="btn gold sm" onclick="this.closest('.row').innerHTML='<span class=ok-t>Готово ✓</span>';window._cf()">✓ Подтвердить</button><button class="btn sm" onclick="this.closest('.row').innerHTML='<span class=mute>Отменено</span>'">Отмена</button></div>`)}
+function payDirect(c,v){let left=v;for(const s of c.sched){if(left<=0)break;const need=s.sum-s.paid;if(need<=0)continue;const p=Math.min(need,left);s.paid+=p;left-=p;if(s.paid>=s.sum)s.paidAt=NOW()}save();buildNav()}
+const AI_HELP_MGR=`Я умею:
+• <b>оформить клиента</b> — фото паспорта 📷 + «кв 54, 24 мес, взнос 30%»
+• <b>принять платёж</b> — «Асанов заплатил 300 000»
+• <b>посчитать рассрочку</b> — «посчитай кв 54 на 36 мес, взнос 30%»
+• <b>договор</b> — «договор для Асанова»
+• <b>бронь → договор</b> — «переведи Асанова в договор», «сними бронь с кв 54»
+• <b>записать на показ</b> — «запиши Жылдыз на показ в субботу в 12»
+• <b>задачи</b> — «напомни завтра в 11 позвонить Асанову»
+• <b>напомнить о платеже</b> — «напомни должникам», «отправь напоминание Асанову»
+• <b>диалоги</b> — «что хотела Акылай?», «ответь Самату: график пришлю вечером»
+• <b>ассистент</b> — «выключи ассистента», «поменяй приветствие: …»
+• <b>вопросы</b> — «что у меня сегодня?», «кто должен?», «свободные 2-комн.», «сколько я собрал?»`;
+const AI_HELP_DIR=`Я умею:
+• <b>рейтинг и итоги</b> — «кто хуже всех по сборам?», «итоги недели», «сравни ноябрь и октябрь»
+• <b>контроль</b> — «кто сегодня не заходил?», «сколько встреч на этой неделе?»
+• <b>деньги</b> — «сколько собрали за ноябрь?», «самые большие должники»
+• <b>диалоги</b> — «что хотела Акылай?»
+• <b>ассистенты</b> — «сколько потратили на ИИ?», «выключи ассистента Нурлана»
+• <b>квартиры</b> — «свободные 3-комн.», «чья квартира 54?»`;
+function smart(v){window._lastQ=v;const t=v.toLowerCase();
+  if(/что ты умеешь|помощь|команды|что умеешь/.test(t)){addM('a',me.role==='dir'?AI_HELP_DIR:AI_HELP_MGR);return true}
+  // ассистент вкл/выкл/приветствие
+  if(/(выключи|отключи|включи)\s+ассистент/.test(t)){let i=me.m;if(me.role==='dir'){const k=MANAGERS.findIndex(m=>t.includes(m.split(' ')[0].toLowerCase().slice(0,4)));if(k<0){addM('a','Чьего ассистента? Например: «выключи ассистента Нурлана».');return true}i=k}
+    const on=/включи/.test(t)&&!/выключи|отключи/.test(t);DB.asst[i].on=on;save();addM('a',`Ассистент ${DB.asst[i].name} (${LINE(i)}) ${on?'включён — снова отвечает клиентам':'выключен — клиентам отвечает '+MANAGERS[i].split(' ')[0]}.`);return true}
+  const gr=v.match(/приветствие\s*(?:на)?\s*[:—-]?\s*(.+)/i);if(gr&&/помен|измени|постав|сделай/.test(t)&&me.role==='mgr'){DB.asst[me.m].greeting=gr[1].trim();save();addM('a',`Готово, новое приветствие ассистента:\n«${esc(gr[1].trim())}»`);return true}
+  // диалоги
+  const chatBy=()=>myChats().find(c=>t.includes(c.name.toLowerCase().slice(0,Math.max(4,c.name.length-1))));
+  if(/что хотел|о ч[её]м (?:писал|спрашивал)|кратко.*диалог|что спрашивал/.test(t)){const c=chatBy();if(!c){addM('a','Не нашёл диалог с таким именем. Откройте «Диалоги» и нажмите «Кратко».');return true}addM('a',chatSummary(c)+`\n<a href="#" class="gold-t" onclick="closeAI();go('chats','${c.id}');return false">Открыть диалог →</a>`);return true}
+  const an=v.match(/(?:ответь|напиши)\s+([А-ЯЁа-яё]+)\s*[:,—-]\s*(.+)/i);if(an&&me.role==='mgr'){const c=myChats().find(c=>c.name.toLowerCase().startsWith(an[1].toLowerCase().slice(0,4)));if(c){confirmCard(`Отправить ${esc(c.name)} в ${c.src==='wa'?'WhatsApp':'Instagram'}:\n<div class="prop">«${esc(an[2])}»</div>`,()=>{chatSend(c.id,an[2]);addM('a','Отправлено. Ассистент в этом диалоге на паузе 12 часов, чтобы не перебивать вас.')});return true}}
+  // директор: контроль и сравнения
+  if(me.role==='dir'){
+    if(/не заходил|не работал|кто не был/.test(t)){const L=MANAGERS.filter(m=>{const l=DB.log.find(x=>x.who===m);return !l||dayName(l.t)!=='сегодня'});addM('a',L.length?`Сегодня не заходили в АСБ (${L.length}):\n`+L.map(m=>{const l=DB.log.find(x=>x.who===m);return `• ${m} — последний вход ${l?dayName(l.t)+' '+hm(l.t):'давно'}`}).join('\n'):'Сегодня заходили все 10 менеджеров.');return true}
+    if(/итог.*недел|недел.*итог|отч[её]т/.test(t)){const S=MANAGERS.map((_,i)=>mgrStats(i,'week'));const s=k=>S.reduce((a,x)=>a+x[k],0);const b=[...S].sort((a,b)=>b.coll-a.coll)[0];addM('a',`Итоги недели:\n• сделок: ${s('newC')} (${s('sold')} продаж, ${s('res')} броней) на ${fmt(s('sum'))} сом\n• собрано платежей: ${fmt(s('coll'))} сом\n• долг клиентов: ${fmt(s('debt'))} сом\n• встреч: ${DB.meet.filter(m=>m.t>=+TODAY-6*DAY&&m.t<=+TODAY+DAY).length}, диалогов ассистента: ${DB.chats.length}\n• лучший по сборам: ${MANAGERS[b.m]} — ${fmt(b.coll)} сом`);return true}
+    if(/сравни|октябр|прошл\w* месяц/.test(t)){const rng=(a,b)=>{let c=0;DB.clients.forEach(x=>{if(x.deal>=a&&x.deal<b)c+=x.downSum;x.sched.forEach(s=>{if(s.paidAt&&s.paidAt>=a&&s.paidAt<b)c+=s.paid})});return c};const nov=rng(+new Date(2026,10,1),+TODAY+DAY),oct=rng(+new Date(2026,9,1),+new Date(2026,9,29));const dn=DB.clients.filter(x=>x.deal>=+new Date(2026,10,1)).length,do_=DB.clients.filter(x=>x.deal>=+new Date(2026,9,1)&&x.deal<+new Date(2026,9,29)).length;
+      addM('a',`Ноябрь (1–28) против октября (1–28):\n• собрано: ${fmt(nov)} против ${fmt(oct)} сом (${nov>=oct?'+':''}${Math.round((nov-oct)/Math.max(oct,1)*100)}%)\n• новых сделок: ${dn} против ${do_}`);return true}
+    if(/токен|расход.*ии|потратил.*ии|ии.*стоит/.test(t)){const U=DB.usage,tot=U.reduce((s,x)=>s+x.inp/1e6*5+x.out/1e6*25,0);addM('a',`За 14 дней ИИ дал ${fmt(U.reduce((s,x)=>s+x.n,0))} ответов, потрачено ≈ $${tot.toFixed(2)} (≈ ${fmt(tot*87)} сом). Лимит $50 в месяц. <a href="#" class="gold-t" onclick="closeAI();go('usage');return false">Подробно →</a>`);return true}
+    if(/встреч/.test(t)){const L=DB.meet.filter(m=>m.st==='plan');addM('a',`Запланировано встреч: ${L.length}.\n`+MANAGERS.map((m,i)=>[m,L.filter(x=>x.mgr===i).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`• ${m}: ${n}`).join('\n'));return true}
+  }
+  if(/ч(ья|ей) (?:кв|квартир)|кто (?:в|купил) кв/.test(t)){const n=+(t.match(/(\d{1,3})/)||[])[1];const c=DB.clients.find(c=>c.apt===n);addM('a',c?(me.role==='dir'||c.mgr===me.m?`Квартира №${n}: <a href="#" class="gold-t" onclick="go('client',${c.id});return false">${esc(c.name)}</a>, ${c.status==='sold'?'договор':'бронь'}, менеджер ${MANAGERS[c.mgr]}.`:`Квартира №${n} — клиент другого менеджера (${MANAGERS[c.mgr]}).`):`Квартира №${n} свободна.`);return true}
+  if(me.role==='dir')return false;
+  // менеджер: день
+  if(/что у меня|мой день|план на (?:сегодня|день)|что сегодня/.test(t)){const due=mine().filter(c=>{const n=nextDue(c);return n&&n.due<=+TODAY+3*DAY});const M=myMeet().filter(x=>x.st==='plan'&&dayName(x.t)==='сегодня'),T=myTasks().filter(x=>!x.done),nc=myChats().filter(c=>c.unread);
+    addM('a',`Ваш день:\n• позвонить: ${due.length} клиентам (${due.filter(c=>overdueDays(c)).length} с просрочкой)\n• встречи сегодня: ${M.length?M.map(x=>hm(x.t)+' '+x.name).join(', '):'нет'}\n• задачи: ${T.length?T.map(x=>x.text).join('; '):'нет'}\n• новые сообщения в диалогах: ${nc.length}\n• новые заявки ассистента: ${DB.leads.filter(l=>l.mgr===me.m).length}`);return true}
+  // задачи
+  if(/напомни\s+(?:мне\s+)?(?:сегодня|завтра|послезавтра|в\s|на\s|в понед|во вторн|в сред|в четв|в пятн|в субб|\d)/.test(t)&&/позвонить|перезвонить|отправить|встрет|подготов|написать/.test(t)){const w=parseWhen(t),txt=v.replace(/^.*?напомни\s+(мне\s+)?/i,'').replace(/(сегодня|завтра|послезавтра)\s*/i,'').replace(/(?:в|на)\s*\d{1,2}(:\d{2})?\s*/i,'').trim();
+    DB.tasks.push({id:'T'+Date.now(),mgr:me.m,t:w.t,text:txt.charAt(0).toUpperCase()+txt.slice(1),done:false});save();addM('a',`Задача создана на ${dayName(w.t)} ${hm(w.t)}:\n«${esc(txt)}»\nНапомню push-уведомлением. Она уже в разделе «Сегодня».`);if(view.name==='today')go('today');return true}
+  // напоминание о платеже
+  if(/напомни(?:ть)?\s+(?:всем\s+)?должник|разошли.*напомин/.test(t)){const L=mine().filter(c=>debtOf(c)>0);confirmCard(`Отправить напоминание в WhatsApp ${L.length} должникам на ${fmt(L.reduce((s,c)=>s+debtOf(c),0))} сом?\n<div class="prop" style="font-size:13px">«Здравствуйте, {имя}! Напоминаем о платеже по квартире №{кв} — {сумма} сом. Если уже оплатили — спасибо, не обращайте внимания. NOBEL»</div>`,()=>addM('a',`Отправлено ${L.length} клиентам ✅ Ответы придут в «Диалоги».`));return true}
+  if(/(?:отправь|отправить)\s+напоминание|напомни\s+\S+\s+о\s+плат/.test(t)){const c=pickClient(t);if(!c)return true;const d=debtOf(c),n=nextDue(c);confirmCard(`Напоминание ${esc(c.name)} в WhatsApp:\n<div class="prop">«Здравствуйте, ${esc(c.name.split(' ')[1]||c.name)}! ${d?`По квартире №${c.apt} есть просрочка ${fmt(d)} сом`:`Напоминаем о платеже ${fmt(n?n.sum:0)} сом до ${n?dstr(n.due):''}`}. NOBEL»</div>`,()=>addM('a','Отправлено ✅'));return true}
+  // платёж
+  const amt=t.replace(/(\d)\s(?=\d{3}\b)/g,'$1').match(/(\d{4,})\s*(?:сом|с\b)?/);
+  if(/заплатил|оплатил|внес|внёс|принять плат|прими плат|провести плат|платёж от|платеж от|оплата от/.test(t)&&amt){const c=pickClient(t.replace(amt[0],''));if(!c)return true;const v_=+amt[1];
+    confirmCard(`Провести платёж?\n<div class="prop"><div class="kv"><div>Клиент</div><div>${esc(c.name)}, кв №${c.apt}</div><div>Сумма</div><div><b>${fmt(v_)} сом</b></div><div>Долг сейчас</div><div>${fmt(debtOf(c))} сом</div><div>Разнесу</div><div>${debtOf(c)?'сначала в долг, остаток — в ближайшие месяцы':'в ближайшие месяцы графика'}</div></div></div>`,()=>{payDirect(c,v_);addM('a',`Платёж ${fmt(v_)} сом проведён ✅ Долг теперь: ${fmt(debtOf(c))} сом. Клиенту ушёл чек в WhatsApp.\n<a href="#" class="gold-t" onclick="go('client',${c.id});return false">Карточка →</a>`);if(view.name==='client')go('client',c.id)});return true}
+  // расчёт рассрочки
+  if(/посчитай|рассчитай|расч[её]т|сколько в месяц|какой платеж|какой платёж/.test(t)){const p=parse(v);const a=p.apt&&aptByNum(p.apt);if(!a){addM('a','Для какой квартиры? Например: «посчитай кв '+FREE(2)+' на 36 мес, взнос 30%».');return true}
+    const P=priceOf(a),dn=p.down!=null?p.down:30,mo=p.months||36,dS=Math.round(P*dn/100),m=Math.ceil((P-dS)/mo/1000)*1000;
+    CP=Object.assign(calcDefaults(),{apt:a.num,area:ar(a.area),price:P,down:dS,term:mo,base:m,every:0});try{localStorage.setItem('nobel_calc_v1',JSON.stringify(CP))}catch(e){}
+    addM('a',`Квартира №${a.num} (${a.rooms}-комн., ${ar(a.area)} м²) — ${fmt(P)} сом.\n• взнос ${dn}% = ${fmt(dS)} сом\n• ${mo} мес. по ≈ ${fmt(m)} сом\n• или гибко: ${fmt(Math.round(m*0.6/1000)*1000)} в месяц + крупный платёж раз в 3 месяца\n${aptStatus(a.num)!=='free'?'⚠️ Квартира сейчас не свободна.\n':''}<a href="#" class="gold-t" onclick="go('calc');return false">Открыть в калькуляторе и распечатать →</a>`);return true}
+  // договор
+  if(/договор/.test(t)&&!/переведи|в договор|оформи договор/.test(t)){const c=pickClient(t);if(!c)return true;contract(c.id);addM('a',`Договор для ${esc(c.name)} собран — открыл его. Можно скачать Word или распечатать.`);return true}
+  // бронь -> договор / снять бронь
+  if(/переведи.*договор|в договор|оформи договор/.test(t)){const c=pickClient(t);if(!c)return true;if(c.status==='sold'){addM('a',`У ${esc(c.name)} уже договор.`);return true}
+    confirmCard(`Перевести ${esc(c.name)} (кв №${c.apt}) из брони в договор?`,()=>{c.status='sold';c.contract=c.contract||'BL-'+(1000+c.id);if(!c.docs.includes('Договор'))c.docs.push('Договор','График платежей');save();addM('a',`Готово: ${esc(c.name)} — договор ${c.contract}, шахматка обновлена.`);if(view.name==='client'||view.name==='chess')go(view.name,view.arg)});return true}
+  if(/сним\w*\s+бронь|сня\w*\s+бронь|отмени\w*\s+бронь/.test(t)){const c=pickClient(t);if(!c)return true;if(c.status!=='reserved'){addM('a',`У ${esc(c.name)} не бронь, а договор — его отменяет только директор (расторжение).`);return true}
+    confirmCard(`Снять бронь ${esc(c.name)} с квартиры №${c.apt}? Квартира станет свободной, клиент уйдёт в «Снятые брони».`,()=>{DB.clients=DB.clients.filter(x=>x.id!==c.id);save();buildNav();addM('a',`Бронь снята, квартира №${c.apt} свободна.`);go(view.name==='client'?'clients':view.name,view.arg)});return true}
+  // встреча
+  if(/(запиши|назначь|поставь).*(показ|встреч|подписан)/.test(t)){const w=parseWhen(t);const nm=(v.match(/(?:[Зз]апиши|[Нн]азначь|[Пп]оставь)\s+([А-ЯЁ][а-яё]+(?:\s+[А-ЯЁ][а-яё]+)?)/)||[])[1];if(!nm){addM('a','Кого записать? Например: «запиши Жылдыз на показ в субботу в 12».');return true}
+    const ch=myChats().find(c=>c.name.toLowerCase().startsWith(nm.toLowerCase().slice(0,4)));const cl=findClients(nm.toLowerCase())[0];
+    const x={id:'M'+Date.now(),mgr:me.m,name:nm,phone:ch?ch.phone:cl?cl.phone:'',t:w.t,what:/подписан/.test(t)?'Подписание договора':'Показ BELES',st:'plan',chat:ch&&ch.id};DB.meet.push(x);save();
+    addM('a',`Записал: ${esc(nm)} — ${x.what[0].toLowerCase()+x.what.slice(1)} ${dayName(w.t)} в ${hm(w.t)}.\n${ch?`Ассистент ${DB.asst[me.m].name} отправил клиенту подтверждение и напомнит за день и за 2 часа.`:'Добавлено в «Встречи».'}`);return true}
+  // поиск
+  if(/найди|покажи|открой|карточк/.test(t)){const L=findClients(t);if(!L.length){addM('a','Не нашёл. Напишите фамилию или номер квартиры.');return true}
+    addM('a',L.slice(0,6).map(c=>`• <a href="#" class="gold-t" onclick="go('client',${c.id});return false">${esc(c.name)}</a> — кв №${c.apt}, ${c.status==='sold'?'договор':'бронь'}${debtOf(c)?`, долг ${fmt(debtOf(c))}`:''}`).join('\n'));if(L.length===1)go('client',L[0].id);return true}
+  return false;
+}
+
 /* ===== модалка / тост ===== */
 function modal(h){document.getElementById('modal').innerHTML=h;document.getElementById('ov').classList.add('on')}
 function closeM(){document.getElementById('ov').classList.remove('on')}
@@ -693,8 +965,8 @@ function closeAI(){document.getElementById('ai').classList.remove('on');if(me)do
 function addM(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 function chips(list){document.getElementById('chips').innerHTML=list.map(c=>`<button class="chip" onclick="aiIn.value=this.textContent;send()">${c}</button>`).join('')}
 function resetAI(){msgs.innerHTML='';draft={};scanned=null;
-  addM('a',me.role==='dir'?'Здравствуйте! Я помощник NOBEL. Спросите что угодно по продажам, сборам и менеджерам — отвечу по данным из офисного сервера.':'Здравствуйте! Я оформлю клиента за минуту: сфотографируйте паспорт 📷 и напишите квартиру и условия — остальное заполню сам. Сохраню только после вашего подтверждения.');
-  chips(me.role==='dir'?['Кто хуже всех по сборам за месяц?','Сколько собрали за ноябрь?','Самые большие должники','Свободные 3-комн.']:['Темирбеков Эмир, кв '+FREE(2)+', рассрочка 24 мес, взнос 30%','Кто из моих должен?','Свободные 2-комн. до 75 м²','Сколько я собрал за месяц?']);
+  addM('a',me.role==='dir'?'Здравствуйте! Я ИИ-помощник NOBEL. Спросите про продажи, сборы, менеджеров, встречи, диалоги ассистентов и расходы на ИИ — отвечу по данным из офисного сервера. «Что ты умеешь?» — полный список.':'Здравствуйте! Я ваш ИИ-помощник. Оформлю клиента по фото паспорта, проведу платёж, посчитаю рассрочку, соберу договор, запишу на показ, поставлю задачу и отвечу клиенту в WhatsApp. Ничего не сохраняю без вашего подтверждения. «Что ты умеешь?» — полный список.');
+  chips(me.role==='dir'?['Что ты умеешь?','Итоги недели','Кто сегодня не заходил?','Сравни ноябрь и октябрь','Кто хуже всех по сборам за месяц?','Сколько потратили на ИИ?']:['Что ты умеешь?','Что у меня сегодня?','Темирбеков Эмир, кв '+FREE(2)+', рассрочка 24 мес, взнос 30%','Посчитай кв '+FREE(2)+' на 36 мес, взнос 30%','Напомни должникам','Напомни завтра в 11 позвонить Акылай']);
 }
 function think(fn,ms=700){const t=addM('a','<span class="typing"><i></i><i></i><i></i></span>');setTimeout(()=>{t.remove();fn()},ms)}
 function send(){const v=aiIn.value.trim();if(!v)return;aiIn.value='';addM('u',esc(v));think(()=>answer(v))}
@@ -729,6 +1001,7 @@ function parse(v){
   return o;
 }
 function answer(v){
+  if(smart(v))return;
   const t=v.toLowerCase(), cl=mine();
   // вопросы
   if(/долж|просроч/.test(t)&&!/кв\s*\d/.test(t)){const d=cl.filter(c=>debtOf(c)>0).sort((a,b)=>debtOf(b)-debtOf(a)).slice(0,5);
