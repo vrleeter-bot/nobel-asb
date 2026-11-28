@@ -1190,7 +1190,7 @@ function answer(v){
     const S=MANAGERS.map((_,i)=>mgrStats(i,'month')).sort((a,b)=>a.coll-b.coll);const w=S[0],b=S[S.length-1];
     return addM('a',`За месяц меньше всех собрал(а) <b>${MANAGERS[w.m]}</b> — ${fmt(w.coll)} сом, ${w.newC} сделок, долг клиентов ${fmt(w.debt)} сом.\nЛучше всех — <b>${MANAGERS[b.m]}</b>: ${fmt(b.coll)} сом.\n<a href="#" class="gold-t" onclick="go('mgr',${w.m});return false">Открыть кабинет ${MANAGERS[w.m].split(' ')[0]} →</a>`)}
   // регистрация клиента
-  if(me.role==='dir') return addM('a','Могу ответить по продажам, сборам, должникам и свободным квартирам. Оформление клиентов делают менеджеры в своих кабинетах.');
+  // директор тоже оформляет клиентов — выбирает менеджера в карточке
   Object.assign(draft,Object.fromEntries(Object.entries(parse(v)).filter(([k,x])=>x!=null)));
   if(/полн|100%|без рассроч/.test(t)){draft.down=100;draft.months=0}
   const need=[]; if(!draft.name)need.push('ФИО (или фото паспорта 📷)'); if(!draft.apt)need.push('номер квартиры'); if(draft.months==null)need.push('срок рассрочки'); if(draft.down==null)need.push('первый взнос, %');
@@ -1211,19 +1211,21 @@ function propose(){
 <div>Цена</div><div>${fmt(P)} сом</div>
 <div>Взнос</div><div>${draft.down}% · ${fmt(dS)} сом</div>
 <div>Рассрочка</div><div>${draft.months?draft.months+' мес. по '+fmt(m)+' сом':'без рассрочки'}</div>
-<div>Менеджер</div><div>${me.role==='mgr'?me.name+' (закреплён)':'—'}</div></div>
+<div>Менеджер</div><div>${me.role==='mgr'?me.name+' (закреплён)':mgrSelect()}</div></div>
 ${dup?'<div class="bad-t" style="font-size:12px;margin-top:6px">⚠️ Клиент с таким ФИО уже есть в базе — проверьте, не дубль ли.</div>':''}
 <div class="row" style="margin-top:10px"><button class="btn gold sm" onclick="commit(this)">✓ Сохранить, бронь и договор</button><button class="btn sm" onclick="this.closest('.m').remove();addM('a','Хорошо, напишите, что поправить.')">Изменить</button></div></div>`);
   chips([]);
 }
+function mgrSelect(){const l=DB.leads.find(x=>x.id===draft.lead);const cnt=MANAGERS.map((_,i)=>DB.clients.filter(c=>c.mgr===i).length);const def=l?l.mgr:cnt.indexOf(Math.min(...cnt));
+  return `<select id="pM" style="width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 6px">${MANAGERS.map((m,i)=>`<option value="${i}" ${i===def?'selected':''}>${m}${!l&&i===def?' — меньше всех клиентов':''}</option>`).join('')}</select>`}
 function commit(btn){
   draft.name=document.getElementById('pN').value.trim()||draft.name;draft.phone=document.getElementById('pP').value.trim()||draft.phone||'—';draft.pin=document.getElementById('pI').value.trim()||draft.pin||'';
   btn.closest('.row').innerHTML='<span class="ok-t">Сохранено ✓</span>';
   const a=aptByNum(draft.apt),P=priceOf(a);
-  const c=mkClient({name:draft.name,phone:draft.phone,pin:draft.pin,passport:draft.passport||'',apt:a.num,status:'reserved',mgr:me.m,P,down:draft.down,months:Math.max(draft.months,1),deal:new Date(TODAY),bad:0,src:draft.src||'Офис',docs:scanned?['Паспорт (скан)']:[]},DB);
+  const c=mkClient({name:draft.name,phone:draft.phone,pin:draft.pin,passport:draft.passport||'',apt:a.num,status:'reserved',mgr:me.role==='dir'?+document.getElementById('pM').value:me.m,P,down:draft.down,months:Math.max(draft.months,1),deal:new Date(TODAY),bad:0,src:draft.src||'Офис',docs:scanned?['Паспорт (скан)']:[]},DB);
   c.contract='BL-'+(1000+c.id);c.docs.push('Договор','График платежей');
   DB.clients.push(c); if(draft.lead)DB.leads=DB.leads.filter(l=>l.id!==draft.lead); save(); buildNav();
-  addM('a',`Готово ✅\n• Клиент заведён в базу (сервер в офисе)\n• Квартира №${a.num} — в брони, шахматка обновлена\n• График на ${c.months} мес. создан, напоминания включены\n• Договор ${c.contract} собран\n<a href="#" class="gold-t" onclick="go('client',${c.id});return false">Открыть карточку →</a> · <a href="#" class="gold-t" onclick="contract(${c.id});return false">Договор →</a>`);
+  addM('a',`Готово ✅\n• Клиент заведён в базу (сервер в офисе)${me.role==='dir'?'\n• Закреплён за менеджером '+MANAGERS[c.mgr]+', ему пришло уведомление':''}\n• Квартира №${a.num} — в брони, шахматка обновлена\n• График на ${c.months} мес. создан, напоминания включены\n• Договор ${c.contract} собран\n<a href="#" class="gold-t" onclick="go('client',${c.id});return false">Открыть карточку →</a> · <a href="#" class="gold-t" onclick="contract(${c.id});return false">Договор →</a>`);
   draft={};scanned=null; if(view.name!=='client')go(view.name,view.arg);
   chips(['Кто из моих должен?','Сколько я собрал за месяц?']);
 }
