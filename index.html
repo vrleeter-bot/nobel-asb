@@ -486,8 +486,8 @@ function enter(){
 function logout(){me=null;closeAI();document.getElementById('app').style.display='none';document.getElementById('aiBtn').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('l1').style.display='block';document.getElementById('l2').style.display='none'}
 
 /* =================== навигация =================== */
-const NAV_DIR=[['dash','dash','Сводка'],['chats','chat','Диалоги'],['chess','chess','Шахматка'],['clients','clients','Клиенты'],['debt','coins','Должники'],['calc','calc','Рассрочка'],['meet','cal','Встречи'],['cab','keys','Кабинеты'],['usage','bot','Токены'],['logins','logins','Входы']];
-const NAV_MGR=[['today','today','Сегодня'],['chats','chat','Диалоги'],['clients','clients','Мои клиенты'],['chess','chess','Шахматка'],['calc','calc','Рассрочка'],['meet','cal','Встречи'],['debt','coins','Должники'],['asst','gear','Мой ассистент']];
+const NAV_DIR=[['dash','dash','Сводка'],['chats','chat','Диалоги'],['chess','chess','Шахматка'],['clients','clients','Клиенты'],['debt','coins','Должники'],['calc','calc','Рассрочка'],['meet','cal','Встречи'],['cab','keys','Кабинеты'],['usage','bot','Токены'],['logins','logins','Входы'],['notif','bell','Уведомления']];
+const NAV_MGR=[['today','today','Сегодня'],['chats','chat','Диалоги'],['clients','clients','Мои клиенты'],['chess','chess','Шахматка'],['calc','calc','Рассрочка'],['meet','cal','Встречи'],['debt','coins','Должники'],['asst','gear','Мой ассистент'],['notif','bell','Уведомления']];
 let view={name:'dash'};
 function buildNav(){
   const L=me.role==='dir'?NAV_DIR:NAV_MGR;
@@ -501,8 +501,9 @@ function buildNav(){
     `<button class="aitab" onclick="openAI()">${GI('bot')}ИИ</button>`+
     `<button id="moreBtn" onclick="toggleMore()">${GI('more')}Ещё${restM.some(([k])=>badge(k))?'<i class="mdot"></i>':''}</button>`;
   const tx=document.getElementById('topx');
-  tx.innerHTML=me.role==='dir'?`<label class="sw main" title="Главный выключатель: ассистенты отвечают всем клиентам"><input type="checkbox" ${DB.botOn?'checked':''} onchange="DB.botOn=this.checked;save();toast(this.checked?'Ассистенты отвечают клиентам':'Все ассистенты выключены')"><span class="hide-m">Бот</span></label>`
-    :`<button class="ib" style="width:38px;height:38px;border-radius:50%" title="Настройки моего ассистента" onclick="go('asst')">${I('gear')}</button>`;
+  const nb=myChats().filter(c=>c.unread).length+myMeet().filter(x=>x.st==='plan'&&dayName(x.t)==='сегодня').length+myTasks().filter(x=>!x.done).length;
+  tx.innerHTML=`<button class="ib" style="width:38px;height:38px;border-radius:50%;position:relative" title="Уведомления" onclick="bell()">${I('bell')}${nb?`<span class="bd" style="position:absolute;top:-4px;right:-6px">${nb}</span>`:''}</button>`+(me.role==='dir'?`<label class="sw main" title="Главный выключатель: ассистенты отвечают всем клиентам"><input type="checkbox" ${DB.botOn?'checked':''} onchange="DB.botOn=this.checked;save();toast(this.checked?'Ассистенты отвечают клиентам':'Все ассистенты выключены')"><span class="hide-m">Бот</span></label>`
+    :`<button class="ib" style="width:38px;height:38px;border-radius:50%" title="Настройки моего ассистента" onclick="go('asst')">${I('gear')}</button>`);
 }
 function toggleMore(v){const m=document.getElementById('more');const on=v===undefined?!m.classList.contains('on'):v;
   if(on){const R=matchMedia('(max-width:820px)').matches?_rest.m:_rest.d;m.innerHTML=R.map(([k,i,t])=>`<button data-k="${k}" class="${view.name===k?'on':''}" onclick="toggleMore(false);go('${k}')">${GI(i)}<span class="t">${t}</span>${_rest.badge(k)}</button>`).join('')}
@@ -513,7 +514,7 @@ function go(name,arg){
   document.getElementById('aiBtn').classList.toggle('hidechat',name==='chats');
   document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===name));
   ['moreBtn','moreBtnD'].forEach(x=>{const b=document.getElementById(x);if(b)b.classList.toggle('on',!!(window._rest&&(x==='moreBtn'?window._rest.m:window._rest.d).some(([k])=>k===name)))});
-  const f={dash,mgrs,mgr:mgrPage,debt,chess,clients,client:clientPage,logins,today,leads:chats,calc,chats,meet:meetings,asst,cab,usage}[name];
+  const f={dash,mgrs,mgr:mgrPage,debt,chess,clients,client:clientPage,logins,today,leads:chats,calc,chats,meet:meetings,asst,cab,usage,notif}[name];
   document.getElementById('main').innerHTML='<div class="wrapc">'+f(arg)+'</div>'; document.getElementById('main').scrollTop=0;
 }
 let period='month';
@@ -950,6 +951,59 @@ function smart(v){window._lastQ=v;const t=v.toLowerCase();
     addM('a',L.slice(0,6).map(c=>`• <a href="#" class="gold-t" onclick="go('client',${c.id});return false">${esc(c.name)}</a> — кв №${c.apt}, ${c.status==='sold'?'договор':'бронь'}${debtOf(c)?`, долг ${fmt(debtOf(c))}`:''}`).join('\n'));if(L.length===1)go('client',L[0].id);return true}
   return false;
 }
+
+
+/* =================== УВЕДОМЛЕНИЯ =================== */
+SVG.bell='<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>';
+const NOTIF_MGR=[
+  ['lead','Новая заявка от ассистента','Жылдыз (WhatsApp): интересует 2-комн., рассрочка 24 мес.'],
+  ['msg','Новое сообщение клиента','Акылай: «Можно перенести показ на 16:00?»'],
+  ['meet','Встреча: за день и за 1 час','Через 1 час показ BELES: Эрлан, 12:00, офис продаж'],
+  ['task','Мои задачи','11:00 — позвонить Асанову насчёт договора'],
+  ['pay','Платёж клиента сегодня','Сегодня платёж: Усенова Айгерим, кв 374 — 145 000 сом'],
+  ['late','Просрочка у моего клиента','Байышев Нурбек, кв 487: просрочка 3 дня, 497 700 сом'],
+  ['paid','Клиент оплатил','Поступил платёж 300 000 сом: Омуралиев Нурбек, кв 511'],
+  ['asst','Ассистент передал диалог мне','Ассистент Нурай: клиент просит позвать менеджера']];
+const NOTIF_DIR=[
+  ['morning','Утренняя сводка в 9:00','Вчера: 3 сделки на 21 млн, собрано 4,2 млн, должников 70'],
+  ['bigdeal','Новая продажа или бронь','Тимур Исаков: бронь кв 212, 9 093 000 сом'],
+  ['late30','Долг больше 30 дней','Иманалиева Айгерим, кв 54: просрочка 31 день, 1,27 млн сом'],
+  ['idle','Менеджер не заходил до 11:00','Мээрим Шаршеева сегодня ещё не заходила'],
+  ['login','Неудачные попытки входа','5 неверных кодов: Нурлан Асанов, Android, 22:14 — вход заблокирован'],
+  ['ai','Расходы на ИИ: 80% лимита','Израсходовано $40 из $50 за ноябрь'],
+  ['bot','Ассистент выключен или не отвечает','Ассистент Айсулуу (0771 124 659) выключен 2 часа']];
+const nKey=()=>me.role==='dir'?'dir':'m'+me.m;
+function nState(){DB.notif=DB.notif||{};if(!DB.notif[nKey()]){const L=me.role==='dir'?NOTIF_DIR:NOTIF_MGR;DB.notif[nKey()]={on:Object.fromEntries(L.map(([k])=>[k,true])),quiet:true,tg:false}}return DB.notif[nKey()]}
+function notif(){const S=nState(),L=me.role==='dir'?NOTIF_DIR:NOTIF_MGR;
+  const perm=('Notification' in window)?Notification.permission:'none';
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ios=/iPhone|iPad/.test(navigator.userAgent);
+  return `<div class="st-in"><h1>Уведомления</h1><div class="sub">Приходят на телефон и компьютер, даже когда приложение закрыто.</div>
+  <div class="st-card glass"><div class="st-row"><span style="width:auto;flex:1;color:var(--ink)">${perm==='granted'?'✅ Уведомления включены на этом устройстве':perm==='denied'?'⛔ Уведомления запрещены в настройках браузера':'Уведомления на этом устройстве'}</span>${perm==='granted'?`<button class="btn sm" onclick="nShow('NOBEL','Проверка: уведомления работают ✅')">Проверить</button>`:`<button class="btn gold sm" onclick="nAsk()">Включить</button>`}</div>
+  ${ios&&!standalone?'<div class="st-row" style="color:var(--warn);font-size:13.5px">На iPhone уведомления работают только у приложения, добавленного на экран «Домой» (iOS 16.4 и новее): «Поделиться» → «На экран „Домой“», затем откройте его оттуда и нажмите «Включить».</div>':''}
+  ${perm==='denied'?'<div class="st-row" style="font-size:13.5px;color:var(--mute)">Разрешите уведомления для этого сайта в настройках браузера или телефона.</div>':''}</div>
+  <div class="st-cap">Что присылать</div><div class="st-card glass">
+  ${L.map(([k,t,ex])=>`<div class="st-row"><label class="sw" style="flex:1;font-weight:500"><input type="checkbox" ${S.on[k]?'checked':''} onchange="nState().on['${k}']=this.checked;save()"><span style="white-space:normal">${t}</span></label><button class="btn sm" onclick="nShow('NOBEL',${JSON.stringify(ex).replace(/"/g,'&quot;')})">Пример</button></div>`).join('')}</div>
+  <div class="st-cap">Дополнительно</div><div class="st-card glass">
+   <label class="st-row sw"><span style="width:auto;flex:1;color:var(--ink);font-weight:500;white-space:normal">Тихие часы 21:00–8:00 (кроме встреч)</span><input type="checkbox" ${S.quiet?'checked':''} onchange="nState().quiet=this.checked;save()"></label>
+   <label class="st-row sw"><span style="width:auto;flex:1;color:var(--ink);font-weight:500;white-space:normal">Дублировать в Telegram</span><input type="checkbox" ${S.tg?'checked':''} onchange="nState().tg=this.checked;save()"></label></div>
+  <div class="st-foot">Внутри приложения все события видны в колокольчике вверху. Настройки у каждого сотрудника свои.</div></div>`}
+async function nAsk(){if(!('Notification' in window)){toast('Этот браузер не поддерживает уведомления');return}
+  const p=await Notification.requestPermission();go('notif');if(p==='granted')nShow('NOBEL','Уведомления включены ✅ Так будут выглядеть напоминания.')}
+async function nShow(title,body){
+  if(!('Notification' in window)||Notification.permission!=='granted'){toast('🔔 '+body);return}
+  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(title,{body,icon:'static/icon-192.png',badge:'static/icon-192.png',tag:'nobel-'+Date.now()});return}}catch(e){}
+  try{new Notification(title,{body,icon:'static/icon-192.png'})}catch(e){toast('🔔 '+body)}
+}
+
+function bell(){const ev=[];
+  myChats().filter(c=>c.unread).forEach(c=>ev.push([c.msgs[c.msgs.length-1].t,'chat',`${c.name}: ${c.msgs[c.msgs.length-1].x.slice(0,70)}`,`go('chats','${c.id}')`]));
+  myMeet().filter(x=>x.st==='plan'&&['сегодня','завтра'].includes(dayName(x.t))).forEach(x=>ev.push([x.t,'cal',`${x.what}: ${x.name}, ${dayName(x.t)} ${hm(x.t)}`,`go('meet')`]));
+  myTasks().filter(x=>!x.done).forEach(x=>ev.push([x.t,'task',`Задача: ${x.text}, ${dayName(x.t)} ${hm(x.t)}`,`go('today')`]));
+  mine().filter(c=>overdueDays(c)>0).sort((a,b)=>overdueDays(b)-overdueDays(a)).slice(0,me.role==='dir'?5:8).forEach(c=>ev.push([+TODAY-overdueDays(c)*DAY,'coins',`Просрочка ${overdueDays(c)} дн.: ${c.name}, кв ${c.apt} — ${fmt(debtOf(c))} сом`,`go('client',${c.id})`]));
+  ev.sort((a,b)=>b[0]-a[0]);
+  modal(`<div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row">${GI('bell')}<b>Уведомления</b></div><button class="btn sm" onclick="closeM();go('notif')">${I('gear')}Настроить</button></div>`+
+    ev.slice(0,14).map(([t,i,x,a])=>`<div class="citem" onclick="closeM();${a}">${GI(i)}<div style="flex:1;min-width:0"><div style="font-size:14px">${esc(x)}</div><div class="mute" style="font-size:12px">${dayName(t)} ${hm(t)}</div></div></div>`).join('')||'<div class="mute">Новых уведомлений нет</div>')}
 
 /* ===== модалка / тост ===== */
 function modal(h){document.getElementById('modal').innerHTML=h;document.getElementById('ov').classList.add('on')}
