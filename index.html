@@ -350,6 +350,16 @@ main.full .bub{max-width:min(70%,720px)}
   main.full .chats.has .cpane{position:fixed;inset:0;z-index:25;border-radius:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:var(--bg)}
   main.full .bub{max-width:85%}
 }
+
+/* ---- роли, бухгалтерия ---- */
+.brand{cursor:pointer;border-radius:14px}.brand:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.st-wide{max-width:860px;margin:0 auto}
+.permt .pc{text-align:center;width:100px}
+.permt input{width:20px;height:20px;accent-color:var(--gold);cursor:pointer}.permt input:disabled{cursor:default;opacity:.45}
+.permt .pg td{font-weight:700;color:var(--gold);padding-top:16px}
+.keyseg{flex-wrap:wrap}
+.pcx{width:32px!important;height:32px!important;flex:none}.pcx svg.s{width:15px;height:15px}
+@media (max-width:820px){#payQ{flex:1 0 100%}.permt table{min-width:0!important;width:100%}.permt .pc{width:auto;padding-left:4px;padding-right:4px;font-size:11.5px}.permt th.pc{font-size:10.5px;white-space:normal;line-height:1.2;min-width:46px;letter-spacing:0;text-transform:none}.payr{flex-wrap:wrap}.payr .fx{min-width:55%;-webkit-line-clamp:4}}
 </style>
 </head>
 <body>
@@ -377,7 +387,7 @@ main.full .bub{max-width:min(70%,720px)}
 <!-- ============ ПРИЛОЖЕНИЕ ============ -->
 <div id="app">
   <div class="top glass">
-    <div class="brand"><img src="static/favicon.svg" alt=""><span>NOBEL <small>АСБ</small></span></div>
+    <div class="brand" role="button" tabindex="0" title="На главную" aria-label="На главную" onclick="goHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome()}"><img src="static/favicon.svg" alt=""><span>NOBEL <small>АСБ</small></span></div>
     <nav class="tabs" id="nav"></nav>
     <div class="sp"></div>
     <div class="link" title="Офисный сервер подключён по зашифрованному каналу"><i class="dot"></i><span class="t">Офис на связи · данные в офисе</span></div>
@@ -439,6 +449,7 @@ const TODAY = new Date(2026,10,28);
 const DAY = 864e5;
 const NOW = () => { const n=new Date(), d=new Date(TODAY); d.setHours(n.getHours(), n.getMinutes(), n.getSeconds()); return +d; };
 const MANAGERS = ['Айжан Токтосунова','Нурлан Асанов','Бектур Жумабаев','Эльмира Садыкова','Тимур Исаков','Гульназ Абдыкадырова','Азамат Мамытов','Динара Осмонова','Улан Бакиров','Мээрим Шаршеева'];
+const DIRECTOR='Алмаз Темиров', ACC='Салтанат Орозбаева', KEYM='Жаныбек Сыдыков';
 const FIRST = ['Нурбек','Айгерим','Бакыт','Жылдыз','Эрлан','Чолпон','Максат','Асель','Данияр','Каныкей','Руслан','Айпери','Самат','Нургуль','Адилет','Бермет','Талант','Акылай','Марат','Элиза','Канат','Салтанат','Ислам','Айдай'];
 const LAST = ['Асанов','Алиева','Абдыкеримов','Токтогулова','Мамбетов','Иманалиева','Кадыров','Сыдыкова','Омуралиев','Жээнбекова','Бейшеналиев','Турдубаева','Эсенов','Касымова','Акматов','Усенова','Рысбаев','Орозова','Байышев','Капарова'];
 
@@ -491,20 +502,22 @@ function mkClient(o,db){
 const KEY='nobel_asb_proto_v1';
 let DB; try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!DB||!DB.clients) DB=genDB();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));
-function resetDemo(){DB=genDB();save();go(view.name);toast('Демо-данные восстановлены')}
+function resetDemo(){DB=genDB();save();buildNav();go(view.name,view.arg);toast('Демо-данные восстановлены')}
 
 /* ===== расчёты ===== */
-const paidSum = c => c.sched.reduce((s,x)=>s+x.paid,0)+c.downSum;
+const downPaid = c => c.downPaid==null?c.downSum:c.downPaid;
+const downLeft = c => c.downSum-downPaid(c);
+const paidSum = c => c.sched.reduce((s,x)=>s+x.paid,0)+downPaid(c);
 const debtOf = c => c.sched.filter(s=>s.due<=+TODAY&&s.paid<s.sum).reduce((s,x)=>s+x.sum-x.paid,0);
 const overdueDays = c => {const f=c.sched.find(s=>s.due<=+TODAY&&s.paid<s.sum);return f?Math.floor((+TODAY-f.due)/DAY):0};
 const nextDue = c => c.sched.find(s=>s.paid<s.sum);
 const aptStatus = n => {const c=DB.clients.find(c=>c.apt===n);return c?c.status:'free'};
-const mine = () => me.role==='dir'?DB.clients:DB.clients.filter(c=>c.mgr===me.m);
+const mine = () => seeAll()?DB.clients:DB.clients.filter(c=>c.mgr===me.m);
 function periodStart(p){return p==='day'?+TODAY:p==='week'?+TODAY-6*DAY:p==='month'?+new Date(2026,10,1):+new Date(2026,0,1)}
 function mgrStats(m,p){
   const from=periodStart(p), cl=DB.clients.filter(c=>c.mgr===m);
   const deals=cl.filter(c=>c.deal>=from);
-  let coll=0; cl.forEach(c=>{if(c.deal>=from)coll+=c.downSum;c.sched.forEach(s=>{if(s.paidAt&&s.paidAt>=from&&s.paidAt<=+TODAY+DAY)coll+=s.paid})});
+  const coll=DB.pays.reduce((s,x)=>s+(x.mgr===m&&x.st!=='cancel'&&x.t>=from&&x.t<=+TODAY+DAY?x.sum:0),0);
   const debtors=cl.filter(c=>debtOf(c)>0);
   const acts = p==='day'?8+hash(m+'d')%30 : p==='week'?60+hash(m+'w')%140 : p==='month'?240+hash(m+'m')%500 : 2400+hash(m+'y')%3000;
   const last = DB.log.find(l=>l.who===MANAGERS[m]);
@@ -515,50 +528,32 @@ function mgrStats(m,p){
 /* =================== вход =================== */
 let me=null, code='';
 const lwho=document.getElementById('lwho');
-lwho.innerHTML='<option value="dir">Директор — Алмаз Темиров</option>'+MANAGERS.map((m,i)=>`<option value="${i}">Менеджер — ${m}</option>`).join('');
-function step2(){code=String(1000+Math.floor(Math.random()*9000));document.getElementById('tgcode').textContent=code;document.getElementById('l1').style.display='none';document.getElementById('l2').style.display='block';const i=document.getElementById('lcode');i.value='';i.focus();setTimeout(()=>{i.value=code},900)}
+lwho.innerHTML=`<option value="dir">Директор — ${DIRECTOR}</option><option value="acc">Бухгалтерия — ${ACC}</option><option value="key">Выдача ключей — ${KEYM}</option>`+MANAGERS.map((m,i)=>`<option value="${i}">Менеджер — ${m}</option>`).join('');
+function step2(){if(DB.blocked.includes(lwho.value)){toast('Вход закрыт директором');return}code=String(1000+Math.floor(Math.random()*9000));document.getElementById('tgcode').textContent=code;document.getElementById('l1').style.display='none';document.getElementById('l2').style.display='block';const i=document.getElementById('lcode');i.value='';i.focus();setTimeout(()=>{i.value=code},900)}
 function enter(){
   if(document.getElementById('lcode').value!==code){toast('Неверный код');return}
-  const v=lwho.value; me = v==='dir'?{role:'dir',name:'Алмаз Темиров'}:{role:'mgr',m:+v,name:MANAGERS[+v]};
+  const v=lwho.value; me = v==='dir'?{role:'dir',name:DIRECTOR}:v==='acc'?{role:'acc',name:ACC}:v==='key'?{role:'key',name:KEYM}:{role:'mgr',m:+v,name:MANAGERS[+v]};
   DB.log.unshift({t:NOW(),who:me.role==='dir'?'Директор':me.name,dev:/Mobi/.test(navigator.userAgent)?'Телефон · сейчас':'ПК · сейчас',ok:true});save();
-  document.getElementById('login').style.display='none';document.getElementById('app').style.display='flex';document.getElementById('aiBtn').style.display='flex';
-  document.getElementById('meAv').textContent=me.role==='dir'?'АТ':initials(me.name);document.getElementById('meName').textContent=me.name;document.getElementById('meRole').textContent=me.role==='dir'?'Директор · видит всех':'Менеджер · видит только своих';
-  buildNav(); go(me.role==='dir'?'dash':'today'); resetAI();
+  document.getElementById('login').style.display='none';document.getElementById('app').style.display='flex';document.getElementById('aiBtn').style.display=can('ai')?'flex':'none';
+  document.getElementById('meAv').textContent=initials(me.name);document.getElementById('meName').textContent=me.name;document.getElementById('meRole').textContent=ROLE[me.role][1];
+  toggleMore(false);q='';cFilter='all';chatSel=null;chatF='all';chatQ='';payF='all';payQ='';keyF='ready';keyQ='';period='month';CP=calcDefaults(); buildNav(); go(home()); resetAI();
 }
 function logout(){me=null;closeAI();document.getElementById('app').style.display='none';document.getElementById('aiBtn').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('l1').style.display='block';document.getElementById('l2').style.display='none'}
 
 /* =================== навигация =================== */
-const NAV_DIR=[['dash','dash','Сводка'],['chats','chat','Диалоги'],['chess','chess','Шахматка'],['clients','clients','Клиенты'],['debt','coins','Должники'],['calc','calc','Рассрочка'],['meet','cal','Встречи'],['cab','keys','Кабинеты'],['usage','bot','Токены'],['logins','logins','Входы'],['notif','bell','Уведомления']];
-const NAV_MGR=[['today','today','Сегодня'],['chats','chat','Диалоги'],['clients','clients','Мои клиенты'],['chess','chess','Шахматка'],['calc','calc','Рассрочка'],['meet','cal','Встречи'],['debt','coins','Должники'],['asst','gear','Мой ассистент'],['notif','bell','Уведомления']];
 let view={name:'dash'};
-function buildNav(){
-  const L=me.role==='dir'?NAV_DIR:NAV_MGR;
-  const unread=myChats().filter(c=>c.unread).length, debts=mine().filter(c=>debtOf(c)>0).length;
-  const badge=k=>k==='chats'&&unread?`<span class="bd">${unread}</span>`:k==='debt'&&debts?`<span class="bd">${debts}</span>`:'';
-  const D=L.slice(0,5), restD=L.slice(5), MM=L.slice(0,3), restM=L.slice(3);
-  window._rest={d:restD,m:restM,badge};
-  document.getElementById('nav').innerHTML=D.map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t}${badge(k)}</button>`).join('')+
-    (restD.length?`<button class="morebtn" id="moreBtnD" onclick="toggleMore()">${GI('more')}Ещё${restD.some(([k])=>badge(k))?'<span class="bd">•</span>':''}</button>`:'');
-  document.getElementById('mnav').innerHTML=MM.map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t==='Мои клиенты'?'Клиенты':t}${badge(k)?'<i class="mdot"></i>':''}</button>`).join('')+
-    `<button class="aitab" onclick="openAI()">${GI('bot')}ИИ</button>`+
-    `<button id="moreBtn" onclick="toggleMore()">${GI('more')}Ещё${restM.some(([k])=>badge(k))?'<i class="mdot"></i>':''}</button>`;
-  const tx=document.getElementById('topx');
-  const nb=myChats().filter(c=>c.unread).length+myMeet().filter(x=>x.st==='plan'&&dayName(x.t)==='сегодня').length+myTasks().filter(x=>!x.done).length;
-  tx.innerHTML=`<button class="ib" style="width:38px;height:38px;border-radius:50%;position:relative" title="Уведомления" onclick="bell()">${I('bell')}${nb?`<span class="bd" style="position:absolute;top:-4px;right:-6px">${nb}</span>`:''}</button>`+(me.role==='dir'?`<label class="sw main" title="Главный выключатель: ассистенты отвечают всем клиентам"><input type="checkbox" ${DB.botOn?'checked':''} onchange="DB.botOn=this.checked;save();toast(this.checked?'Ассистенты отвечают клиентам':'Все ассистенты выключены')"><span class="hide-m">Бот</span></label>`
-    :`<button class="ib" style="width:38px;height:38px;border-radius:50%" title="Настройки моего ассистента" onclick="go('asst')">${I('gear')}</button>`);
-}
-function toggleMore(v){const m=document.getElementById('more');const on=v===undefined?!m.classList.contains('on'):v;
-  if(on){const R=matchMedia('(max-width:820px)').matches?_rest.m:_rest.d;m.innerHTML=R.map(([k,i,t])=>`<button data-k="${k}" class="${view.name===k?'on':''}" onclick="toggleMore(false);go('${k}')">${GI(i)}<span class="t">${t}</span>${_rest.badge(k)}</button>`).join('')}
-  m.classList.toggle('on',on);['moreBtn','moreBtnD'].forEach(x=>document.getElementById(x)?.classList.toggle('on',on))}
 document.addEventListener('click',e=>{const m=document.getElementById('more');if(m&&m.classList.contains('on')&&!e.target.closest('#more,#moreBtn,#moreBtnD,.who'))toggleMore(false)});
 function go(name,arg){
+  if(name==='today'&&me.role!=='mgr'||name==='acc'&&me.role!=='acc')name=home();
+  if(name==='client'&&!DB.clients.some(c=>c.id===arg))name='clients';
   view={name,arg};
   document.getElementById('aiBtn').classList.toggle('hidechat',name==='chats');
   document.getElementById('main').classList.toggle('full',name==='chats');
   document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===name));
   ['moreBtn','moreBtnD'].forEach(x=>{const b=document.getElementById(x);if(b)b.classList.toggle('on',!!(window._rest&&(x==='moreBtn'?window._rest.m:window._rest.d).some(([k])=>k===name)))});
-  const f={dash,mgrs,mgr:mgrPage,debt,chess,clients,client:clientPage,logins,today,leads:chats,calc,chats,meet:meetings,asst,cab,usage,notif}[name];
-  document.getElementById('main').innerHTML='<div class="wrapc">'+f(arg)+'</div>'; document.getElementById('main').scrollTop=0;
+  const f={dash,mgrs,mgr:mgrPage,debt,chess,clients,client:clientPage,logins,today,leads:chats,calc,chats,meet:meetings,asst,cab,usage,notif,acc:accHome,pays:paysPage,access,keys:keysPage}[name];
+  const deny=SEC_PERM[name]&&!can(SEC_PERM[name]);
+  document.getElementById('main').innerHTML='<div class="wrapc">'+(deny?noAccess():f(arg))+'</div>'; document.getElementById('main').scrollTop=0;
 }
 let period='month';
 const segP = () => `<div class="seg glass">${[['day','Сегодня'],['week','Неделя'],['month','Месяц'],['year','Год']].map(([k,t])=>`<button class="${period===k?'on':''}" onclick="period='${k}';go(view.name,view.arg)">${t}</button>`).join('')}</div>`;
@@ -599,10 +594,13 @@ function mgrPage(m){
   <div><h2>Входы и активность</h2><div class="card glass">${logs.map(l=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #202327"><span>${l.dev}</span><span class="mute">${tstr(l.t)}</span></div>`).join('')||'<span class="mute">Нет входов</span>'}
   <div style="margin-top:10px">Действий в АСБ за период: <b>${s.acts}</b></div></div></div></div>`;
 }
+let logTab='in';
 function logins(){
-  return `<h1>Журнал входов</h1><div class="sub">Кто, когда и откуда заходил. Вход — по паролю и коду из Telegram.</div>
+  const tabs=`<div class="seg glass" style="margin-bottom:12px">${[['in','Входы'],['act','Действия']].map(([k,t])=>`<button class="${logTab===k?'on':''}" onclick="logTab='${k}';go('logins')">${t}</button>`).join('')}</div>`;
+  return `<h1>Журнал</h1><div class="sub">${logTab==='in'?'Кто, когда и откуда заходил. Вход — по паролю и коду из Telegram.':'Платежи, отмены, сделки и изменения доступов.'}</div>${tabs}`+(logTab==='in'?`
   <div class="tbl glass"><table><thead><tr><th>Время</th><th>Сотрудник</th><th>Устройство · место</th><th>Результат</th></tr></thead><tbody>
-  ${DB.log.slice(0,40).map(l=>`<tr><td class="mute">${tstr(l.t)}</td><td>${esc(l.who)}</td><td>${l.dev}</td><td>${l.ok?'<span class="pill ok">вошёл</span>':'<span class="pill bad">неверный код</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  ${DB.log.slice(0,40).map(l=>`<tr><td class="mute">${tstr(l.t)}</td><td>${esc(l.who)}</td><td>${l.dev}</td><td>${l.ok?'<span class="pill ok">вошёл</span>':'<span class="pill bad">неверный код</span>'}</td></tr>`).join('')}</tbody></table></div>`:`
+  <div class="feed glass">${DB.audit.slice(0,80).map(x=>`<div class="fi" style="cursor:default"><div class="fx">${esc(x.x)}<div class="mute" style="font-size:12px">${esc(x.who)} · ${x.role} · ${tstr(x.t)}</div></div></div>`).join('')||'<div class="mute" style="padding:14px">Действий пока нет. Проведите платёж или измените доступ — запись появится здесь.</div>'}</div>`);
 }
 
 /* =================== МЕНЕДЖЕР =================== */
@@ -620,15 +618,15 @@ function today(){
   <h2>${GI('chat')}Новые заявки от ассистента</h2>${leadsList(leads)}${todayExtra()}`;
 }
 function leadsList(L){return L.length?L.map(l=>`<div class="lead glass"><div class="av">${l.name[0]}</div><div style="flex:1"><div class="row" style="gap:8px"><b>${esc(l.name)}</b><span class="src ${l.src}">${l.src==='wa'?'WhatsApp':'Instagram'}</span><span class="mute" style="font-size:12px">${tstr(l.t)}</span></div>
-  <div class="mute" style="font-size:12px">${l.phone}${me.role==='dir'?' · '+MANAGERS[l.mgr]:''}</div><div style="margin-top:4px">${esc(l.text)}</div></div>
+  <div class="mute" style="font-size:12px">${l.phone}${seeAll()?' · '+MANAGERS[l.mgr]:''}</div><div style="margin-top:4px">${esc(l.text)}</div></div>
   <button class="btn gold sm" onclick="fromLead('${l.id}')">Оформить с ИИ</button></div>`).join(''):'<div class="mute">Новых заявок нет</div>'}
 function leads(){return `<h1>Заявки ассистента</h1><div class="sub">WhatsApp и Instagram. Ассистент уже собрал, что хочет клиент — оформление в один шаг.</div>${leadsList(DB.leads.filter(l=>me.role==='dir'||l.mgr===me.m))}`}
 
 /* =================== общие разделы =================== */
 let q='';
-function clientTable(cl){return `<div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Кв.</th><th>Статус</th><th class="num hide-m">Оплачено</th><th class="num">Долг</th>${me.role==='dir'?'<th class="hide-m">Менеджер</th>':''}</tr></thead><tbody>
+function clientTable(cl){return `<div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Кв.</th><th>Статус</th><th class="num hide-m">Оплачено</th><th class="num">Долг</th>${seeAll()?'<th class="hide-m">Менеджер</th>':''}</tr></thead><tbody>
   ${cl.map(c=>`<tr class="click" onclick="go('client',${c.id})"><td>${esc(c.name)}<div class="mute" style="font-size:12px">${c.phone}</div></td><td>№${c.apt}</td><td><span class="pill ${c.status}">${c.status==='sold'?'Договор':'Бронь'}</span></td>
-  <td class="num hide-m">${Math.round(paidSum(c)/c.P*100)}%</td><td class="num ${debtOf(c)?'bad-t':'mute'}">${debtOf(c)?fmt(debtOf(c)):'—'}</td>${me.role==='dir'?`<td class="hide-m mute">${MANAGERS[c.mgr].split(' ')[0]}</td>`:''}</tr>`).join('')||'<tr><td colspan=6 class="mute">Ничего не найдено</td></tr>'}</tbody></table></div>`}
+  <td class="num hide-m">${Math.round(paidSum(c)/c.P*100)}%</td><td class="num ${debtOf(c)?'bad-t':'mute'}">${debtOf(c)?fmt(debtOf(c)):'—'}</td>${seeAll()?`<td class="hide-m mute">${MANAGERS[c.mgr].split(' ')[0]}</td>`:''}</tr>`).join('')||'<tr><td colspan=6 class="mute">Ничего не найдено</td></tr>'}</tbody></table></div>`}
 function clients(){
   const ql=q.toLowerCase(), cl=mine().filter(c=>!q||c.name.toLowerCase().includes(ql)||c.phone.replace(/\s/g,'').includes(q.replace(/\s/g,''))||String(c.apt)===q).sort((a,b)=>b.deal-a.deal);
   return `<h1>${me.role==='dir'?'Все клиенты':'Мои клиенты'}</h1><div class="sub">${cl.length} клиентов${me.role==='mgr'?' · вы видите только своих':''}</div>
@@ -638,8 +636,8 @@ function clients(){
 function debt(){
   const cl=mine().filter(c=>debtOf(c)>0).sort((a,b)=>overdueDays(b)-overdueDays(a));
   return `<h1>Должники</h1><div class="sub">${cl.length} клиентов · долг ${fmt(cl.reduce((s,c)=>s+debtOf(c),0))} сом · напоминания в WhatsApp уходят автоматически за 3 дня и в день платежа</div>
-  <div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Кв.</th><th class="num">Долг</th><th>Просрочка</th>${me.role==='dir'?'<th class="hide-m">Менеджер</th>':''}<th class="hide-m">Напоминание</th></tr></thead><tbody>
-  ${cl.map(c=>{const od=overdueDays(c);return `<tr class="click" onclick="go('client',${c.id})"><td>${esc(c.name)}</td><td>№${c.apt}</td><td class="num bad-t">${fmt(debtOf(c))}</td><td><span class="pill ${od>30?'bad':'reserved'}">${od} дн.</span></td>${me.role==='dir'?`<td class="hide-m mute">${MANAGERS[c.mgr]}</td>`:''}<td class="hide-m mute">WhatsApp · ${dstr(+TODAY-(od%3)*DAY)}</td></tr>`}).join('')}</tbody></table></div>`;
+  <div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Кв.</th><th class="num">Долг</th><th>Просрочка</th>${seeAll()?'<th class="hide-m">Менеджер</th>':''}<th class="hide-m">Напоминание</th></tr></thead><tbody>
+  ${cl.map(c=>{const od=overdueDays(c);return `<tr class="click" onclick="go('client',${c.id})"><td>${esc(c.name)}</td><td>№${c.apt}</td><td class="num bad-t">${fmt(debtOf(c))}</td><td><span class="pill ${od>30?'bad':'reserved'}">${od} дн.</span></td>${seeAll()?`<td class="hide-m mute">${MANAGERS[c.mgr]}</td>`:''}<td class="hide-m mute">WhatsApp · ${dstr(+TODAY-(od%3)*DAY)}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function chess(){
   const secs=[...new Set(APT.map(a=>a.sec))];
@@ -652,17 +650,17 @@ function chess(){
 }
 function aptClick(n){
   const a=aptByNum(n),c=DB.clients.find(c=>c.apt===n);
-  if(c&&(me.role==='dir'||c.mgr===me.m)) return go('client',c.id);
-  modal(`<h2 style="margin-top:0">Квартира №${n}</h2><div class="kv"><div>Секция / этаж</div><div>${a.sec} / ${a.floor}</div><div>Комнат</div><div>${a.rooms}</div><div>Площадь</div><div>${ar(a.area)} м²</div><div>Цена</div><div>${fmt(priceOf(a))} сом <span class="mute">(демо-цена)</span></div><div>Статус</div><div><span class="pill ${aptStatus(n)}">${{free:'Свободна',reserved:'Бронь',sold:'Продана'}[aptStatus(n)]}</span>${c?` <span class="mute">· клиент другого менеджера</span>`:''}</div></div>
-   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Закрыть</button><button class="btn" onclick="closeM();go('calc',{apt:${n}})">${I('calc')}Рассчитать рассрочку</button>${c?'':`<button class="btn gold" onclick="closeM();openAI('Оформить квартиру №${n}: ')">Оформить через ИИ</button>`}</div>`);
+  if(c&&can('clients')&&seeClient(c)) return go('client',c.id);
+  modal(`<h2 style="margin-top:0">Квартира №${n}</h2><div class="kv"><div>Секция / этаж</div><div>${a.sec} / ${a.floor}</div><div>Комнат</div><div>${a.rooms}</div><div>Площадь</div><div>${ar(a.area)} м²</div><div>Цена</div><div>${fmt(priceOf(a))} сом <span class="mute">(демо-цена)</span></div><div>Статус</div><div><span class="pill ${aptStatus(n)}">${{free:'Свободна',reserved:'Бронь',sold:'Продана'}[aptStatus(n)]}</span>${c?` <span class="mute">· ${seeClient(c)?'карточка клиента закрыта для вашей роли':'клиент другого менеджера'}</span>`:''}</div></div>
+   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Закрыть</button>${can('calc')?`<button class="btn" onclick="closeM();go('calc',{apt:${n}})">${I('calc')}Рассчитать рассрочку</button>`:''}${c||!can('clientAdd')||!can('ai')?'':`<button class="btn gold" onclick="closeM();openAI('Оформить квартиру №${n}: ')">Оформить через ИИ</button>`}</div>`);
 }
 function clientPage(id){
   const c=DB.clients.find(x=>x.id===id); if(!c) return '<div class="mute">Клиент не найден</div>';
   if(me.role==='mgr'&&c.mgr!==me.m) return '<div class="card glass">'+I('lock')+' Это клиент другого менеджера. Доступа нет.</div>';
   const a=aptByNum(c.apt), monthly=c.sched[0].sum;
-  return `<button class="btn sm" onclick="history.length;go(me.role==='dir'?'clients':'clients')">${I('back')}Клиенты</button>
+  return `<button class="btn sm" onclick="go('clients')">${I('back')}Клиенты</button>
   <div class="row" style="margin:14px 0 14px;justify-content:space-between"><div class="row"><div class="av" style="width:44px;height:44px">${initials(c.name)}</div><div><h1 style="margin:0">${esc(c.name)}</h1><div class="mute">${c.phone} · источник: ${c.src} · менеджер: ${MANAGERS[c.mgr]}</div></div></div>
-  <div class="row"><button class="btn" onclick="go('calc',{apt:${c.apt},client:DB.clients.find(x=>x.id===${c.id})})">${I('print')}График на печать</button><button class="btn" onclick="payModal(${c.id})">${I('coins')}Принять платёж</button><button class="btn gold" onclick="contract(${c.id})">${I('doc')}Договор в один клик</button></div></div>
+  <div class="row">${can('keysAct')&&['ready','plan','act'].includes(keySt(c))?`<button class="btn" onclick="keyPlan(${c.id})" ${keySt(c)==='act'?'hidden style="display:none"':''}>${I('cal')}Записать на ключи</button><button class="btn gold" onclick="${keySt(c)==='act'?'keyPaper':'keyAct'}(${c.id})">${I('keys')}${keySt(c)==='act'?'Акт на подпись':'Составить акт'}</button>`:''}${can('transfer')?`<button class="btn" onclick="transferModal(${c.id})">${I('clients')}Передать</button>`:''}${can(c.status==='sold'?'cancelDeal':'status')?`<button class="btn" onclick="cancelDeal(${c.id})">${I('close')}${c.status==='sold'?'Расторгнуть':'Снять бронь'}</button>`:''}${can('calc')?`<button class="btn" onclick="go('calc',{apt:${c.apt},client:DB.clients.find(x=>x.id===${c.id})})">${I('print')}График на печать</button>`:''}${can('payAdd')?`<button class="btn ${me.role==='acc'?'gold':''}" onclick="payModal(${c.id})">${I('coins')}Принять платёж</button>`:''}${can('contract')?`<button class="btn gold" onclick="contract(${c.id})">${I('doc')}Договор в один клик</button>`:''}</div></div>
   <div class="grid2"><div class="card glass"><div class="kv">
     <div>Квартира</div><div>№${c.apt} · секция ${a.sec}, этаж ${a.floor} · ${a.rooms}-комн., ${ar(a.area)} м²</div>
     <div>Статус</div><div><span class="pill ${c.status}">${c.status==='sold'?'Договор':'Бронь'}</span> с ${dstr(c.deal)}</div>
@@ -670,20 +668,20 @@ function clientPage(id){
     <div>Рассрочка</div><div>${c.months} мес. по ${fmt(monthly)} сом</div>
     <div>Оплачено</div><div class="ok-t">${fmt(paidSum(c))} сом (${Math.round(paidSum(c)/c.P*100)}%)</div>
     <div>Долг</div><div class="${debtOf(c)?'bad-t':''}">${debtOf(c)?fmt(debtOf(c))+' сом · '+overdueDays(c)+' дн.':'нет'}</div>
-    <div>ПИН</div><div>${c.pin}</div><div>Паспорт</div><div>${c.passport}</div></div></div>
+    ${can('passport')?`<div>ПИН</div><div>${c.pin}</div><div>Паспорт</div><div>${c.passport}</div>`:`<div>ПИН, паспорт</div><div class="mute">скрыто для вашей роли</div>`}${c.status==='sold'?`<div>Ключи</div><div><span class="pill ${KEY_ST[keySt(c)][0]}">${KEY_ST[keySt(c)][1]}</span>${keySt(c)==='plan'?` ${dayName(c.key.t)} ${hm(c.key.t)}`:''}${keyOpen(c)?` <span class="bad-t">замечания: ${esc(c.key.note)}</span>`:''}</div>`:''}</div></div>
   <div class="card glass"><b>Документы</b> <span class="lock">${I('lock')}хранятся на сервере в офисе</span>
-    ${c.docs.map(d=>`<div class="doc">${GI(/Паспорт/.test(d)?'id':'doc')}<div style="flex:1"><div class="dt">${d}</div><div class="mute" style="font-size:12px">открывается через защищённый канал</div></div><button class="btn sm" onclick="toast('Файл открыт с офисного сервера (демо)')">Открыть</button></div>`).join('')}
+    ${c.docs.filter(d=>can(/Паспорт/.test(d)?'passport':'docs')).map(d=>`<div class="doc">${GI(/Паспорт/.test(d)?'id':'doc')}<div style="flex:1"><div class="dt">${d}</div><div class="mute" style="font-size:12px">открывается через защищённый канал</div></div><button class="btn sm" onclick="${/^Акт/.test(d)?`keyPaper(${c.id})`:"toast('Файл открыт с офисного сервера (демо)')"}">Открыть</button></div>`).join('')}
   </div></div>
   <h2>График платежей</h2><div class="tbl glass"><table><thead><tr><th>№</th><th>Дата</th><th class="num">Сумма</th><th>Статус</th></tr></thead><tbody>
-  <tr><td>—</td><td>${dstr(c.deal)}</td><td class="num">${fmt(c.downSum)}</td><td><span class="pill ok">первый взнос оплачен</span></td></tr>
+  <tr><td>—</td><td>${dstr(c.deal)}</td><td class="num">${fmt(c.downSum)}</td><td>${downLeft(c)?`<span class="pill reserved">первый взнос: ждём ${fmt(downLeft(c))}</span>`:'<span class="pill ok">первый взнос оплачен</span>'}</td></tr>
   ${c.sched.map(s=>`<tr><td>${s.n}</td><td>${dstr(s.due)}</td><td class="num">${fmt(s.sum)}</td><td>${s.paid>=s.sum?`<span class="pill ok">оплачен ${dstr(s.paidAt)}</span>`:s.due<=+TODAY?`<span class="pill bad">просрочен</span>`:'<span class="mute">ожидается</span>'}</td></tr>`).join('')}</tbody></table></div>`;
 }
-function payModal(id){const c=DB.clients.find(x=>x.id===id),d=debtOf(c),n=nextDue(c);
-  modal(`<h2 style="margin-top:0">Принять платёж — ${esc(c.name)}</h2><label class="field"><span>Сумма, сом</span><input id="paySum" value="${d||(n?n.sum:0)}"></label><div class="mute">Платёж разнесётся по графику автоматически: сначала долг, потом ближайшие месяцы. Клиенту уйдёт чек в WhatsApp.</div>
+function payModal(id){if(!need('payAdd'))return;const c=DB.clients.find(x=>x.id===id),d=debtOf(c),n=nextDue(c);
+  modal(`<h2 style="margin-top:0">Принять платёж — ${esc(c.name)}</h2><label class="field"><span>Сумма, сом</span><input id="paySum" inputmode="numeric" value="${downLeft(c)||d||(n?n.sum-n.paid:0)}"></label><label class="field"><span>Как оплатил</span><select id="payHow">${PAY_HOW.map(x=>`<option>${x}</option>`).join('')}</select></label><div class="mute">Платёж разнесётся сам: первый взнос, затем долг, затем ближайшие месяцы. Клиенту уйдёт чек в WhatsApp, менеджеру — уведомление.</div>
   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Отмена</button><button class="btn gold" onclick="pay(${id})">Провести</button></div>`)}
-function pay(id){const c=DB.clients.find(x=>x.id===id);let v=+String(document.getElementById('paySum').value).replace(/\D/g,'');const v0=v;
-  for(const s of c.sched){if(v<=0)break;const need=s.sum-s.paid;if(need<=0)continue;const p=Math.min(need,v);s.paid+=p;v-=p;if(s.paid>=s.sum)s.paidAt=NOW()}
-  save();closeM();go('client',id);buildNav();toast('Платёж '+fmt(v0)+' сом проведён, чек отправлен в WhatsApp')}
+function pay(id){const c=DB.clients.find(x=>x.id===id),v=+document.getElementById('paySum').value.replace(/\D/g,'');
+  if(!payDirect(c,v,document.getElementById('payHow').value))return;
+  closeM();keepScroll(()=>go(view.name,view.arg));toast('Платёж '+fmt(v)+' сом проведён, чек отправлен в WhatsApp')}
 
 /* ===== договор ===== */
 function words(n){
@@ -694,7 +692,7 @@ function words(n){
   if(!n)return 'ноль';const out=[];const mil=Math.floor(n/1e6),th=Math.floor(n%1e6/1000),r=n%1000;
   if(mil)out.push(tri(mil),pl(mil,['миллион','миллиона','миллионов']));if(th)out.push(tri(th,true),pl(th,['тысяча','тысячи','тысяч']));if(r)out.push(tri(r));return out.join(' ');
 }
-function contract(id){const c=DB.clients.find(x=>x.id===id),a=aptByNum(c.apt);if(!c.contract){c.contract='BL-'+(1000+c.id);save()}
+function contract(id){if(!need('contract'))return;const c=DB.clients.find(x=>x.id===id),a=aptByNum(c.apt);if(!c.contract){c.contract='BL-'+(1000+c.id);save()}
   modal(`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row">${GI('doc')}<b>Договор собран автоматически</b></div><span class="mute" style="font-size:12px">шаблон NOBEL · данные из карточки</span></div>
   <div class="paper"><h3>ДОГОВОР № ${c.contract}</h3><div class="c">о долевом участии в строительстве · г. Бишкек, ${TODAY.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}</div>
   <p>Строительная компания «NOBEL», именуемая в дальнейшем «Застройщик», и гражданин(ка) <b>${esc(c.name)}</b>, ПИН ${c.pin}, паспорт ${c.passport}, именуемый(ая) в дальнейшем «Дольщик», заключили настоящий договор о нижеследующем.</p>
@@ -743,7 +741,7 @@ function calc(arg){
     ${sel('round','Округлять до, сом',[[1,'1'],[100,'100'],[1000,'1 000'],[10000,'10 000']])}
   </div>
   <div class="row" style="margin-top:14px"><button class="btn sm" onclick="calcEqual()">Равные платежи на весь срок</button>
-  <div class="sp"></div><button class="btn" onclick="CP=calcDefaults();go('calc')">${I('reset')}Очистить</button>${me.role==='mgr'?`<button class="btn" onclick="calcToAI()">${I('bot')}Оформить клиента</button>`:''}<button class="btn gold" onclick="calcPrint()">${I('print')}Печать / PDF</button></div></div>
+  <div class="sp"></div><button class="btn" onclick="CP=calcDefaults();go('calc')">${I('reset')}Очистить</button>${can('clientAdd')&&can('ai')?`<button class="btn" onclick="calcToAI()">${I('bot')}Оформить клиента</button>`:''}<button class="btn gold" onclick="calcPrint()">${I('print')}Печать / PDF</button></div></div>
   <div id="calcOut">${calcOut()}</div>`;
 }
 function calcSet(el){CP[el.dataset.c]=el.value;try{localStorage.setItem('nobel_calc_v1',JSON.stringify(CP))}catch(e){}document.getElementById('calcOut').innerHTML=calcOut()}
@@ -821,13 +819,24 @@ function ensureExtras(db){
   }
   if(!db.meet){db.meet=[];const r2=rnd(55);db.chats.forEach(c=>{if(/субботу|завтра|выходные/.test(c.msgs.map(m=>m.x).join(' '))){const d=new Date(TODAY);d.setDate(d.getDate()+(/завтра/.test(c.msgs.map(m=>m.x).join(' '))?1:7-d.getDay()||7));d.setHours(/15:00/.test(c.msgs.map(m=>m.x).join(' '))?15:12,0,0,0);db.meet.push({id:'M'+db.meet.length,mgr:c.mgr,name:c.name,phone:c.phone,t:+d,what:'Показ BELES',st:'plan',chat:c.id})}});
     for(let i=0;i<12;i++){const d=new Date(+TODAY+Math.floor(r2()*6-2)*DAY);d.setHours(10+Math.floor(r2()*8),r2()<.5?0:30,0,0);db.meet.push({id:'M'+db.meet.length,mgr:i%10,name:['Эрлан','Чолпон','Максат','Акылай','Марат','Салтанат'][i%6],phone:'+996 700 '+(100+i)+' '+(200+i),t:+d,what:['Показ BELES','Подписание договора','Расчёт рассрочки'][i%3],st:+d<+TODAY?(r2()<.7?'came':'miss'):'plan'})}}
+  if(!db.perm)db.perm={mgr:{},acc:{},key:{}};
+  if(!db.blocked)db.blocked=[];
+  if(!db.audit)db.audit=[];
+  if(db.keyRule==null){db.keyRule=false;db.pays=[];let id=1;const H=['Касса','Банк','Перевод'],cap=t=>Math.min(t,+TODAY);
+    const mk=(c,t,sum,n)=>{if(!sum)return;const h=hash(c.id+'p'+n);db.pays.push({id:id++,cid:c.id,name:c.name,apt:c.apt,mgr:c.mgr,t:Math.min(new Date(t).setHours(9+h%9,h%60),+TODAY+9.5*36e5),sum,how:H[h%3],by:ACC,a:[[n,sum]],st:'ok'})};
+    db.clients.filter(c=>c.status==='reserved').sort((a,b)=>b.deal-a.deal).slice(0,5).forEach((c,i)=>{c.deal=+TODAY-(i+1)*DAY;c.downPaid=0;c.sched.forEach(s=>{const d=new Date(c.deal);d.setMonth(d.getMonth()+s.n);s.due=+d;s.paid=0;s.paidAt=null})});
+    db.clients.forEach(c=>{mk(c,c.deal,downPaid(c),0);c.sched.forEach(s=>{if(s.paid>0){if(s.paidAt)s.paidAt=cap(s.paidAt);mk(c,cap(s.paidAt||+TODAY),s.paid,s.n)}})});
+    db.clients.filter(c=>c.status==='sold'&&paidSum(c)>=c.P).forEach((c,i)=>{const m=i%4;if(!m)return;const act='АПП-'+(100+c.id),r={n:2,el:String(120+i*7),cw:String(3+i),hw:String(2+i),by:KEYM};
+      c.key=m===1?{st:'plan',t:new Date(+TODAY+(i%3)*DAY).setHours(10+i%6,0,0,0)}:m===2?{st:'act',act,actAt:+TODAY+9*36e5,...r,note:i%8===2?'Царапина на окне в кухне':''}:{st:'done',act,actAt:+TODAY-(i+2)*DAY,doneAt:+TODAY-(i+1)*DAY+11*36e5,...r,note:''};
+      if(m===3&&!c.docs.includes('Акт приёма-передачи'))c.docs.push('Акт приёма-передачи')});
+    [[ACC,8.6,0],[ACC,8.9,1],[KEYM,9.1,0],[KEYM,9.2,1]].forEach(([who,h,d])=>db.log.push({t:+TODAY-d*DAY+h*36e5,who,dev:'ПК · офис',ok:true}));db.log.sort((a,b)=>b.t-a.t)}
   if(!db.usage){db.usage=[];const r3=rnd(9);for(let i=13;i>=0;i--){const inp=120000+Math.floor(r3()*90000),out=18000+Math.floor(r3()*12000);db.usage.push({d:+TODAY-i*DAY,inp,out,n:60+Math.floor(r3()*80)})}}
   return db;
 }
 ensureExtras(DB);
 const _genDB=genDB; genDB=function(){return ensureExtras(_genDB())};
-const myChats=()=>DB.chats.filter(c=>me.role==='dir'||c.mgr===me.m).sort((a,b)=>b.msgs[b.msgs.length-1].t-a.msgs[a.msgs.length-1].t);
-const myMeet=()=>DB.meet.filter(x=>me.role==='dir'||x.mgr===me.m).sort((a,b)=>a.t-b.t);
+const myChats=()=>!can('chats')?[]:DB.chats.filter(c=>seeAll()||c.mgr===me.m).sort((a,b)=>b.msgs[b.msgs.length-1].t-a.msgs[a.msgs.length-1].t);
+const myMeet=()=>!can('meet')?[]:DB.meet.filter(x=>seeAll()||x.mgr===me.m).sort((a,b)=>a.t-b.t);
 const myTasks=()=>DB.tasks.filter(x=>me.role==='dir'||x.mgr===me.m);
 
 /* ----- Диалоги ----- */
@@ -836,26 +845,26 @@ function chats(arg){
   if(arg)chatSel=arg;
   let L=myChats();if(chatF==='lead')L=L.filter(c=>c.lead);if(chatF==='pause')L=L.filter(c=>c.paused);
   if(chatQ){const q=chatQ.toLowerCase();L=L.filter(c=>c.name.toLowerCase().includes(q)||c.phone.replace(/\s/g,'').includes(q.replace(/\s/g,'')))}
-  const c=DB.chats.find(x=>x.id===chatSel);
+  const c=myChats().find(x=>x.id===chatSel);
   const list=`<div class="clist glass"><input class="search" style="width:100%;min-width:0" placeholder="Поиск: имя, номер" value="${esc(chatQ)}" oninput="chatQ=this.value;clearTimeout(window._ct);window._ct=setTimeout(()=>{go('chats');const s=document.querySelector('.clist .search');s.focus();s.setSelectionRange(s.value.length,s.value.length)},250)">
     <div class="seg glass" style="margin:8px 0">${[['all','Все'],['lead','Заявки'],['pause','На паузе']].map(([k,t])=>`<button class="${chatF===k?'on':''}" onclick="chatF='${k}';go('chats')">${t}</button>`).join('')}</div>
     ${L.map(x=>{const lm=x.msgs[x.msgs.length-1];return `<div class="citem ${x.id===chatSel?'sel':''}" onclick="go('chats','${x.id}')"><div class="av">${esc(x.name[0])}</div><div style="min-width:0;flex:1"><div class="row" style="gap:6px;flex-wrap:nowrap"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</b><span class="src ${x.src}">${x.src==='wa'?'WA':'IG'}</span>${x.lead?'<span class="pill reserved" style="padding:0 7px;font-size:11px">заявка</span>':''}<span class="mute" style="margin-left:auto;font-size:12px;white-space:nowrap">${dayName(lm.t)==='сегодня'?hm(lm.t):dayName(lm.t)}</span></div>
-      <div class="mute" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${lm.f==='b'?'Ассистент: ':lm.f==='m'?'Вы: ':''}${esc(lm.x)}</div>${me.role==='dir'?`<div class="mute" style="font-size:11.5px">${MANAGERS[x.mgr]}</div>`:''}</div>${x.unread?`<span class="bd">${x.unread}</span>`:''}</div>`}).join('')||'<div class="mute" style="padding:12px">Диалогов нет</div>'}</div>`;
+      <div class="mute" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${lm.f==='b'?'Ассистент: ':lm.f==='m'?'Вы: ':''}${esc(lm.x)}</div>${seeAll()?`<div class="mute" style="font-size:11.5px">${MANAGERS[x.mgr]}</div>`:''}</div>${x.unread?`<span class="bd">${x.unread}</span>`:''}</div>`}).join('')||'<div class="mute" style="padding:12px">Диалогов нет</div>'}</div>`;
   let pane='<div class="cpane glass cempty"><div class="mute">Выберите диалог слева</div></div>';
   if(c){c.unread=0;save();const a=DB.asst[c.mgr];
-    pane=`<div class="cpane glass"><div class="chead"><button class="btn sm only-m" onclick="chatSel=null;go('chats')">${I('back')}</button><div class="av">${esc(c.name[0])}</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="mute" style="font-size:12.5px">${c.phone} · ${c.src==='wa'?'WhatsApp':'Instagram'} · линия ${a.name}${me.role==='dir'?' · '+MANAGERS[c.mgr]:''}</div></div>
-      <label class="sw" title="Ассистент отвечает в этом диалоге"><input type="checkbox" ${c.paused?'':'checked'} onchange="chatPause('${c.id}',!this.checked)"><span class="hide-m">Ассистент</span></label></div>
+    pane=`<div class="cpane glass"><div class="chead"><button class="btn sm only-m" onclick="chatSel=null;go('chats')">${I('back')}</button><div class="av">${esc(c.name[0])}</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="mute" style="font-size:12.5px">${c.phone} · ${c.src==='wa'?'WhatsApp':'Instagram'} · линия ${a.name}${seeAll()?' · '+MANAGERS[c.mgr]:''}</div></div>
+      <label class="sw" title="Ассистент отвечает в этом диалоге"><input type="checkbox" ${can('chatSend')?'':'disabled'} ${c.paused?'':'checked'} onchange="chatPause('${c.id}',!this.checked)"><span class="hide-m">Ассистент</span></label></div>
       ${c.paused?'<div class="cnote">Ассистент на паузе в этом диалоге — отвечаете вы. Включится сам через 12 часов.</div>':''}
       <div class="cmsgs" id="cmsgs">${c.msgs.map(mm=>`<div class="bub ${mm.f}"><div>${esc(mm.x)}</div><span>${mm.f==='b'?a.name+' · ':mm.f==='m'?'Менеджер · ':''}${hm(mm.t)}</span></div>`).join('')}</div>
-      <div class="cact"><button class="chip" onclick="chatAI('${c.id}','sum')">${I('bot')} Кратко</button><button class="chip" onclick="chatAI('${c.id}','reg')">Оформить клиента</button><button class="chip" onclick="chatAI('${c.id}','meet')">Записать на показ</button><button class="chip" onclick="chatAI('${c.id}','calc')">Расчёт рассрочки</button></div>
-      <div class="aif"><textarea id="ctx" placeholder="Ответ клиенту…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend('${c.id}')}"></textarea><button class="ib gold" onclick="chatSend('${c.id}')">${I('send')}</button></div></div>`;}
+      <div class="cact">${can('ai')?`<button class="chip" onclick="chatAI('${c.id}','sum')">${I('bot')} Кратко</button>${can('clientAdd')?`<button class="chip" onclick="chatAI('${c.id}','reg')">Оформить клиента</button>`:''}${me.role==='mgr'&&can('meet')?`<button class="chip" onclick="chatAI('${c.id}','meet')">Записать на показ</button>`:''}${can('calc')?`<button class="chip" onclick="chatAI('${c.id}','calc')">Расчёт рассрочки</button>`:''}`:''}</div>
+      <div class="aif" ${can('chatSend')?'':'style="display:none"'}><textarea id="ctx" placeholder="Ответ клиенту…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend('${c.id}')}"></textarea><button class="ib gold" onclick="chatSend('${c.id}')">${I('send')}</button></div></div>`;}
   setTimeout(()=>{const m=document.getElementById('cmsgs');if(m)m.scrollTop=m.scrollHeight},0);
   return `<div class="chats ${c?'has':''}">${list}${pane}</div>`;
 }
-function chatPause(id,p){const c=DB.chats.find(x=>x.id===id);c.paused=p;save();go('chats',id);toast(p?'Ассистент на паузе в этом диалоге':'Ассистент снова отвечает')}
-function chatSend(id,text){const c=DB.chats.find(x=>x.id===id),el=document.getElementById('ctx');const v=(text||el&&el.value||'').trim();if(!v)return;
+function chatPause(id,p){if(!need('chatSend'))return;const c=DB.chats.find(x=>x.id===id);c.paused=p;save();go('chats',id);toast(p?'Ассистент на паузе в этом диалоге':'Ассистент снова отвечает')}
+function chatSend(id,text){if(!need('chatSend'))return;const c=DB.chats.find(x=>x.id===id),el=document.getElementById('ctx');const v=(text||el&&el.value||'').trim();if(!v)return;
   c.msgs.push({f:'m',t:NOW(),x:v});c.paused=true;save();if(view.name==='chats')go('chats',id);toast('Отправлено клиенту в '+(c.src==='wa'?'WhatsApp':'Instagram'))}
-function chatAI(id,what){const c=DB.chats.find(x=>x.id===id);openAI();
+function chatAI(id,what){if(!need('ai')||!need('chats'))return;const c=DB.chats.find(x=>x.id===id);openAI();
   if(what==='sum'){addM('u','Кратко: что хотел '+esc(c.name)+'?');think(()=>addM('a',chatSummary(c)))}
   if(what==='reg'){const l=DB.leads.find(x=>x.id===c.lead);if(l)return fromLead(l.id);draft={name:c.name,phone:c.phone,src:c.src==='wa'?'WhatsApp':'Instagram'};addM('a',`Оформляю ${esc(c.name)} (${c.phone}). Напишите квартиру и условия или сфотографируйте паспорт.`);chips(['кв '+FREE(2)+', 24 мес, взнос 30%'])}
   if(what==='meet'){aiIn.value=`Запиши ${c.name} на показ завтра в 12:00`;send()}
@@ -868,16 +877,16 @@ function chatSummary(c){const all=c.msgs.filter(m=>m.f==='c').map(m=>m.x).join('
 
 /* ----- Встречи ----- */
 function meetings(){const L=myMeet();const up=L.filter(x=>x.st==='plan'),past=L.filter(x=>x.st!=='plan').reverse();
-  const row=x=>`<tr><td><b>${dayName(x.t)}</b> ${hm(x.t)}</td><td>${esc(x.name)}<div class="mute" style="font-size:12px">${x.phone}</div></td><td>${x.what}</td>${me.role==='dir'?`<td class="hide-m mute">${MANAGERS[x.mgr]}</td>`:''}<td>${x.st==='plan'?`<button class="btn sm" onclick="meetSt('${x.id}','came')">Пришёл</button> <button class="btn sm" onclick="meetSt('${x.id}','miss')">Не пришёл</button>`:x.st==='came'?'<span class="pill ok">пришёл</span>':'<span class="pill bad">не пришёл</span>'}</td></tr>`;
+  const row=x=>`<tr><td><b>${dayName(x.t)}</b> ${hm(x.t)}</td><td>${esc(x.name)}<div class="mute" style="font-size:12px">${x.phone}</div></td><td>${x.what}</td>${seeAll()?`<td class="hide-m mute">${MANAGERS[x.mgr]}</td>`:''}<td>${x.st==='plan'?`<button class="btn sm" onclick="meetSt('${x.id}','came')">Пришёл</button> <button class="btn sm" onclick="meetSt('${x.id}','miss')">Не пришёл</button>`:x.st==='came'?'<span class="pill ok">пришёл</span>':'<span class="pill bad">не пришёл</span>'}</td></tr>`;
   return `<h1>Встречи</h1><div class="sub">Показы и подписания. Ассистент записывает клиентов сам и напоминает им за день и за 2 часа.</div>
-  <h2>${GI('cal')}Предстоящие</h2><div class="tbl glass"><table><thead><tr><th>Когда</th><th>Клиент</th><th>Что</th>${me.role==='dir'?'<th class="hide-m">Менеджер</th>':''}<th></th></tr></thead><tbody>${up.map(row).join('')||'<tr><td colspan=5 class="mute">Встреч нет</td></tr>'}</tbody></table></div>
+  <h2>${GI('cal')}Предстоящие</h2><div class="tbl glass"><table><thead><tr><th>Когда</th><th>Клиент</th><th>Что</th>${seeAll()?'<th class="hide-m">Менеджер</th>':''}<th></th></tr></thead><tbody>${up.map(row).join('')||'<tr><td colspan=5 class="mute">Встреч нет</td></tr>'}</tbody></table></div>
   <h2>Прошедшие</h2><div class="tbl glass"><table><tbody>${past.slice(0,10).map(row).join('')||'<tr><td class="mute">Пока пусто</td></tr>'}</tbody></table></div>`}
 function meetSt(id,st){const x=DB.meet.find(m=>m.id===id);x.st=st;save();go('meet');toast(st==='came'?'Отмечено: клиент пришёл':'Отмечено: не пришёл — ассистент предложит ему новое время')}
 
 /* ----- Настройки ассистента (как в панели ассистента NOBEL) ----- */
-function asst(arg){const i=arg!=null?arg:me.m;const a=DB.asst[i];
+function asst(arg){const i=me.role==='mgr'?me.m:arg;const a=DB.asst[i];if(!a||!can(me.role==='mgr'?'asst':'cab'))return noAccess();
   const row=(k,l,ph,area)=>`<label class="st-row${area?' tall':''}"><span>${l}</span>${area?`<textarea data-a="${k}" rows="2" placeholder="${ph}" oninput="asSet(${i},this)">${esc(a[k])}</textarea>`:`<input data-a="${k}" value="${esc(a[k])}" placeholder="${ph}" oninput="asSet(${i},this)">`}</label>`;
-  return `${me.role==='dir'?`<button class="btn sm" onclick="go('cab')">${I('back')}Кабинеты</button>`:''}<div class="st-in">
+  return `${me.role!=='mgr'?`<button class="btn sm" onclick="go('cab')">${I('back')}Кабинеты</button>`:''}<div class="st-in">
   <div class="st-hero"><label class="st-ava" title="Сменить фото в WhatsApp">${a.photo?`<img src="${a.photo}" alt="">`:`<div class="ph">${esc(a.name[0])}</div>`}<span class="cam">${I('camera')}</span><input type="file" accept="image/*" hidden onchange="asPhoto(${i},this)"></label>
     <div style="font-size:20px;font-weight:700">${esc(a.name)}</div><div class="mute" style="font-size:13px">${LINE(i)} · ${MANAGERS[i]}</div></div>
   <div class="st-card glass"><label class="st-row sw"><span style="width:auto;flex:1;color:var(--ink)">Отвечает клиентам</span><input type="checkbox" ${a.on?'checked':''} onchange="DB.asst[${i}].on=this.checked;save();toast(this.checked?'Ассистент включён':'Ассистент выключен — клиентам отвечаете вы')"></label></div>
@@ -911,17 +920,22 @@ function findClients(t){const L=mine();const ap=t.match(/(?:кв(?:артир\w*
   return L.filter(c=>{const [ln,fn]=c.name.toLowerCase().split(' ');return words.some(w=>ln.startsWith(w.slice(0,Math.min(w.length-1,6)))||w.startsWith(ln.slice(0,5)))&&(words.length<2||!fn||words.some(w=>fn.startsWith(w.slice(0,4)))||true)})}
 function pickClient(t){const L=findClients(t);if(L.length===1)return L[0];
   if(L.length>1){addM('a','Нашёл несколько клиентов — выберите:');const q=window._lastQ.replace(/\s*кв\s*\d+/i,'');chips(L.slice(0,6).map(c=>`${c.name}, кв ${c.apt}`));document.querySelectorAll('#chips .chip').forEach((b,i)=>b.onclick=()=>{aiIn.value=q+' кв '+L[i].apt;send()});return null}
-  addM('a','Не нашёл такого клиента среди '+(me.role==='dir'?'клиентов':'ваших клиентов')+'. Напишите фамилию или номер квартиры.');return null}
+  addM('a','Не нашёл такого клиента среди '+(seeAll()?'клиентов':'ваших клиентов')+'. Напишите фамилию или номер квартиры.');return null}
 function parseWhen(t){const d=new Date(TODAY);let ok=false;
   if(/послезавтра/.test(t)){d.setDate(d.getDate()+2);ok=true}else if(/завтра/.test(t)){d.setDate(d.getDate()+1);ok=true}else if(/сегодня/.test(t))ok=true;
   const wd=['воскрес','понедельн','вторн','сред','четверг','пятниц','суббот'].findIndex(w=>t.includes(w));if(wd>=0){let k=(wd-d.getDay()+7)%7||7;d.setDate(d.getDate()+k);ok=true}
   const dm=t.match(/(\d{1,2})[./](\d{1,2})/);if(dm){d.setMonth(+dm[2]-1,+dm[1]);ok=true}
   const tm=t.match(/(?:в|на)\s*(\d{1,2})(?::(\d{2}))?(?!\s*(?:мес|%|\d))/);d.setHours(tm?+tm[1]:11,tm&&tm[2]?+tm[2]:0,0,0);return {t:+d,ok:ok||!!tm}}
 function confirmCard(html,fn){window._cf=fn;addM('a',html+`<div class="row" style="margin-top:10px"><button class="btn gold sm" onclick="this.closest('.row').innerHTML='<span class=ok-t>Готово ✓</span>';window._cf()">✓ Подтвердить</button><button class="btn sm" onclick="this.closest('.row').innerHTML='<span class=mute>Отменено</span>'">Отмена</button></div>`)}
-function payDirect(c,v){let left=v;for(const s of c.sched){if(left<=0)break;const need=s.sum-s.paid;if(need<=0)continue;const p=Math.min(need,left);s.paid+=p;left-=p;if(s.paid>=s.sum)s.paidAt=NOW()}save();buildNav()}
+const leftOf=c=>c.sched.reduce((s,x)=>s+x.sum-x.paid,0)+downLeft(c);
+const downList=()=>mine().filter(c=>downLeft(c)>0).sort((a,b)=>b.deal-a.deal);
+function payDirect(c,v,how){if(!need('payAdd'))return false;
+  if(!(v>0)){toast('Укажите сумму');return false}
+  if(v>leftOf(c)){toast('Клиенту осталось оплатить только '+fmt(leftOf(c))+' сом');return false}
+  let left=v;const a=[],d0=Math.min(downLeft(c),left);if(d0>0){c.downPaid=downPaid(c)+d0;left-=d0;a.push([0,d0])}for(const s of c.sched){if(left<=0)break;const nd=s.sum-s.paid;if(nd<=0)continue;const p=Math.min(nd,left);s.paid+=p;left-=p;a.push([s.n,p]);if(s.paid>=s.sum)s.paidAt=NOW()}
+  addPay(c,v,how||'Касса',a);save();buildNav();return true}
 const AI_HELP_MGR=`Я умею:
 • <b>оформить клиента</b> — фото паспорта 📷 + «кв 54, 24 мес, взнос 30%»
-• <b>принять платёж</b> — «Асанов заплатил 300 000»
 • <b>посчитать рассрочку</b> — «посчитай кв 54 на 36 мес, взнос 30%»
 • <b>договор</b> — «договор для Асанова»
 • <b>бронь → договор</b> — «переведи Асанова в договор», «сними бронь с кв 54»
@@ -934,63 +948,91 @@ const AI_HELP_MGR=`Я умею:
 const AI_HELP_DIR=`Я умею:
 • <b>рейтинг и итоги</b> — «кто хуже всех по сборам?», «итоги недели», «сравни ноябрь и октябрь»
 • <b>контроль</b> — «кто сегодня не заходил?», «сколько встреч на этой неделе?»
-• <b>деньги</b> — «сколько собрали за ноябрь?», «самые большие должники»
+• <b>деньги</b> — «сколько собрали за ноябрь?», «сколько поступило сегодня?», «самые большие должники»
 • <b>диалоги</b> — «что хотела Акылай?»
 • <b>ассистенты</b> — «сколько потратили на ИИ?», «выключи ассистента Нурлана»
 • <b>квартиры</b> — «свободные 3-комн.», «чья квартира 54?»`;
+const AI_HELP_ACC=`Я умею:
+• <b>провести платёж</b> — «Асанов заплатил 300 000, банк»
+• <b>первые взносы</b> — «кто не внёс первый взнос?»
+• <b>поступления</b> — «сколько поступило сегодня?», «поступления за неделю»
+• <b>план</b> — «какие платежи ждём на этой неделе?»
+• <b>должники</b> — «кто должен?», «напомни должникам»
+• <b>клиент</b> — «найди Асанова», «чья квартира 54?»
+• <b>рассрочка</b> — «посчитай кв 54 на 36 мес, взнос 30%»
+• <b>Excel</b> — «выгрузи платежи»`;
+const AI_HELP_KEY=`Я умею:
+• <b>очередь</b> — «кому можно выдать ключи?», «кто записан на ключи?»
+• <b>запись</b> — «запиши кв 54 на ключи завтра в 12»
+• <b>акт</b> — «акт для Асанова» — данные клиента и квартиры подставлю сам
+• <b>итоги</b> — «кому выданы ключи?»
+• <b>клиент</b> — «найди Асанова», «чья квартира 54?»`;
+function denyAI(){addM('a','Это действие закрыто для вашей роли. Доступ открывает директор.');return true}
 function smart(v){window._lastQ=v;const t=v.toLowerCase();
-  if(/что ты умеешь|помощь|команды|что умеешь/.test(t)){addM('a',me.role==='dir'?AI_HELP_DIR:AI_HELP_MGR);return true}
+  if(/что ты умеешь|помощь|команды|что умеешь/.test(t)){addM('a',{dir:AI_HELP_DIR,acc:AI_HELP_ACC,mgr:AI_HELP_MGR,key:AI_HELP_KEY}[me.role]);return true}
   // ассистент вкл/выкл/приветствие
-  if(/(выключи|отключи|включи)\s+ассистент/.test(t)){let i=me.m;if(me.role==='dir'){const k=MANAGERS.findIndex(m=>t.includes(m.split(' ')[0].toLowerCase().slice(0,4)));if(k<0){addM('a','Чьего ассистента? Например: «выключи ассистента Нурлана».');return true}i=k}
+  if(/(выключи|отключи|включи)\s+ассистент/.test(t)){if(!can(me.role==='mgr'?'asst':'cab'))return denyAI();let i=me.m;if(me.role!=='mgr'){const k=MANAGERS.findIndex(m=>t.includes(m.split(' ')[0].toLowerCase().slice(0,4)));if(k<0){addM('a','Чьего ассистента? Например: «выключи ассистента Нурлана».');return true}i=k}
     const on=/включи/.test(t)&&!/выключи|отключи/.test(t);DB.asst[i].on=on;save();addM('a',`Ассистент ${DB.asst[i].name} (${LINE(i)}) ${on?'включён — снова отвечает клиентам':'выключен — клиентам отвечает '+MANAGERS[i].split(' ')[0]}.`);return true}
-  const gr=v.match(/приветствие\s*(?:на)?\s*[:—-]?\s*(.+)/i);if(gr&&/помен|измени|постав|сделай/.test(t)&&me.role==='mgr'){DB.asst[me.m].greeting=gr[1].trim();save();addM('a',`Готово, новое приветствие ассистента:\n«${esc(gr[1].trim())}»`);return true}
+  const gr=v.match(/приветствие\s*(?:на)?\s*[:—-]?\s*(.+)/i);if(gr&&/помен|измени|постав|сделай/.test(t)&&me.role==='mgr'){if(!can('asst'))return denyAI();DB.asst[me.m].greeting=gr[1].trim();save();addM('a',`Готово, новое приветствие ассистента:\n«${esc(gr[1].trim())}»`);return true}
   // диалоги
   const chatBy=()=>myChats().find(c=>t.includes(c.name.toLowerCase().slice(0,Math.max(4,c.name.length-1))));
-  if(/что хотел|о ч[её]м (?:писал|спрашивал)|кратко.*диалог|что спрашивал/.test(t)){const c=chatBy();if(!c){addM('a','Не нашёл диалог с таким именем. Откройте «Диалоги» и нажмите «Кратко».');return true}addM('a',chatSummary(c)+`\n<a href="#" class="gold-t" onclick="closeAI();go('chats','${c.id}');return false">Открыть диалог →</a>`);return true}
-  const an=v.match(/(?:ответь|напиши)\s+([А-ЯЁа-яё]+)\s*[:,—-]\s*(.+)/i);if(an&&me.role==='mgr'){const c=myChats().find(c=>c.name.toLowerCase().startsWith(an[1].toLowerCase().slice(0,4)));if(c){confirmCard(`Отправить ${esc(c.name)} в ${c.src==='wa'?'WhatsApp':'Instagram'}:\n<div class="prop">«${esc(an[2])}»</div>`,()=>{chatSend(c.id,an[2]);addM('a','Отправлено. Ассистент в этом диалоге на паузе 12 часов, чтобы не перебивать вас.')});return true}}
+  if(/что хотел|о ч[её]м (?:писал|спрашивал)|кратко.*диалог|что спрашивал/.test(t)){if(!can('chats'))return denyAI();const c=chatBy();if(!c){addM('a','Не нашёл диалог с таким именем. Откройте «Диалоги» и нажмите «Кратко».');return true}addM('a',chatSummary(c)+`\n<a href="#" class="gold-t" onclick="closeAI();go('chats','${c.id}');return false">Открыть диалог →</a>`);return true}
+  const an=v.match(/(?:ответь|напиши)\s+([А-ЯЁа-яё]+)\s*[:,—-]\s*(.+)/i);if(an&&me.role==='mgr'){if(!can('chatSend'))return denyAI();const c=myChats().find(c=>c.name.toLowerCase().startsWith(an[1].toLowerCase().slice(0,4)));if(c){confirmCard(`Отправить ${esc(c.name)} в ${c.src==='wa'?'WhatsApp':'Instagram'}:\n<div class="prop">«${esc(an[2])}»</div>`,()=>{chatSend(c.id,an[2]);addM('a','Отправлено. Ассистент в этом диалоге на паузе 12 часов, чтобы не перебивать вас.')});return true}}
   // директор: контроль и сравнения
   if(me.role==='dir'){
     if(/не заходил|не работал|кто не был/.test(t)){const L=MANAGERS.filter(m=>{const l=DB.log.find(x=>x.who===m);return !l||dayName(l.t)!=='сегодня'});addM('a',L.length?`Сегодня не заходили в АСБ (${L.length}):\n`+L.map(m=>{const l=DB.log.find(x=>x.who===m);return `• ${m} — последний вход ${l?dayName(l.t)+' '+hm(l.t):'давно'}`}).join('\n'):'Сегодня заходили все 10 менеджеров.');return true}
     if(/итог.*недел|недел.*итог|отч[её]т/.test(t)){const S=MANAGERS.map((_,i)=>mgrStats(i,'week'));const s=k=>S.reduce((a,x)=>a+x[k],0);const b=[...S].sort((a,b)=>b.coll-a.coll)[0];addM('a',`Итоги недели:\n• сделок: ${s('newC')} (${s('sold')} продаж, ${s('res')} броней) на ${fmt(s('sum'))} сом\n• собрано платежей: ${fmt(s('coll'))} сом\n• долг клиентов: ${fmt(s('debt'))} сом\n• встреч: ${DB.meet.filter(m=>m.t>=+TODAY-6*DAY&&m.t<=+TODAY+DAY).length}, диалогов ассистента: ${DB.chats.length}\n• лучший по сборам: ${MANAGERS[b.m]} — ${fmt(b.coll)} сом`);return true}
-    if(/сравни|октябр|прошл\w* месяц/.test(t)){const rng=(a,b)=>{let c=0;DB.clients.forEach(x=>{if(x.deal>=a&&x.deal<b)c+=x.downSum;x.sched.forEach(s=>{if(s.paidAt&&s.paidAt>=a&&s.paidAt<b)c+=s.paid})});return c};const nov=rng(+new Date(2026,10,1),+TODAY+DAY),oct=rng(+new Date(2026,9,1),+new Date(2026,9,29));const dn=DB.clients.filter(x=>x.deal>=+new Date(2026,10,1)).length,do_=DB.clients.filter(x=>x.deal>=+new Date(2026,9,1)&&x.deal<+new Date(2026,9,29)).length;
+    if(/сравни|октябр|прошл\w* месяц/.test(t)){const rng=(a,b)=>DB.pays.reduce((s,x)=>s+(x.st!=='cancel'&&x.t>=a&&x.t<b?x.sum:0),0);const nov=rng(+new Date(2026,10,1),+TODAY+DAY),oct=rng(+new Date(2026,9,1),+new Date(2026,9,29));const dn=DB.clients.filter(x=>x.deal>=+new Date(2026,10,1)).length,do_=DB.clients.filter(x=>x.deal>=+new Date(2026,9,1)&&x.deal<+new Date(2026,9,29)).length;
       addM('a',`Ноябрь (1–28) против октября (1–28):\n• собрано: ${fmt(nov)} против ${fmt(oct)} сом (${nov>=oct?'+':''}${Math.round((nov-oct)/Math.max(oct,1)*100)}%)\n• новых сделок: ${dn} против ${do_}`);return true}
     if(/токен|расход.*ии|потратил.*ии|ии.*стоит/.test(t)){const U=DB.usage,tot=U.reduce((s,x)=>s+x.inp/1e6*5+x.out/1e6*25,0);addM('a',`За 14 дней ИИ дал ${fmt(U.reduce((s,x)=>s+x.n,0))} ответов, потрачено ≈ $${tot.toFixed(2)} (≈ ${fmt(tot*87)} сом). Лимит $50 в месяц. <a href="#" class="gold-t" onclick="closeAI();go('usage');return false">Подробно →</a>`);return true}
     if(/встреч/.test(t)){const L=DB.meet.filter(m=>m.st==='plan');addM('a',`Запланировано встреч: ${L.length}.\n`+MANAGERS.map((m,i)=>[m,L.filter(x=>x.mgr===i).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`• ${m}: ${n}`).join('\n'));return true}
   }
-  if(/ч(ья|ей) (?:кв|квартир)|кто (?:в|купил) кв/.test(t)){const n=+(t.match(/(\d{1,3})/)||[])[1];const c=DB.clients.find(c=>c.apt===n);addM('a',c?(me.role==='dir'||c.mgr===me.m?`Квартира №${n}: <a href="#" class="gold-t" onclick="go('client',${c.id});return false">${esc(c.name)}</a>, ${c.status==='sold'?'договор':'бронь'}, менеджер ${MANAGERS[c.mgr]}.`:`Квартира №${n} — клиент другого менеджера (${MANAGERS[c.mgr]}).`):`Квартира №${n} свободна.`);return true}
-  if(me.role==='dir')return false;
+  if(/ч(ья|ей) (?:кв|квартир)|кто (?:в|купил) кв/.test(t)){const n=+(t.match(/(\d{1,3})/)||[])[1];const c=DB.clients.find(c=>c.apt===n);addM('a',c?(!can('clients')?`Квартира №${n} занята.`:seeClient(c)?`Квартира №${n}: <a href="#" class="gold-t" onclick="go('client',${c.id});return false">${esc(c.name)}</a>, ${c.status==='sold'?'договор':'бронь'}, менеджер ${MANAGERS[c.mgr]}.`:`Квартира №${n} — клиент другого менеджера (${MANAGERS[c.mgr]}).`):`Квартира №${n} свободна.`);return true}
+  // деньги: бухгалтерия и директор
+  if(me.role!=='mgr'){
+    if(/перв\S*\s+взнос/.test(t)&&!/%|мес/.test(t)){if(!can('clients')||me.role==='key')return denyAI();const L=downList();addM('a',L.length?`Ждём первый взнос: ${L.length} на ${fmt(L.reduce((s,c)=>s+downLeft(c),0))} сом\n`+L.slice(0,6).map(c=>`• <a href="#" class="gold-t" onclick="go('client',${c.id});return false">${esc(c.name)}</a>, кв ${c.apt} — ${fmt(downLeft(c))} сом`).join('\n'):'Все первые взносы приняты ✅');return true}
+    if(/ключ|(?:^|\s)акт(?:\s|а\s|$)/.test(t)){if(!can('keys'))return denyAI();
+      if(/запиши|назначь/.test(t)){if(!can('keysAct'))return denyAI();const c=pickClient(t.replace(/ключ\S*|запиши|назначь|завтра|послезавтра|сегодня/g,''));if(!c)return true;if(!keyOk(c)){addM('a',`${esc(c.name)}, кв ${c.apt}: оплата не завершена, осталось ${fmt(c.P-paidSum(c))} сом. Ключи выдавать нельзя.`);return true}if(keySt(c)==='done'){addM('a','Ключи этому клиенту уже выданы.');return true}const w=parseWhen(t.replace(/кв\S*\s*\d+/,''));confirmCard(`Записать ${esc(c.name)}, кв ${c.apt}, на выдачу ключей: ${dayName(w.t)} ${hm(w.t)}?`,()=>{keySetPlan(c,w.t);buildNav();addM('a','Записано, приглашение отправлено в WhatsApp ✅');if(view.name==='keys')go('keys')});return true}
+      if(/(?:^|\s)акт(?:\s|а\s|$)/.test(t)){const c=pickClient(t.replace(/(?:^|\s)акта?(?=\s|$)|состав\S*|собер\S*/g,' '));if(!c)return true;if(c.key&&c.key.act){keyPaper(c.id);addM('a',`Открыл акт ${c.key.act}.`)}else if(!can('keysAct'))return denyAI();else if(!keyOk(c))addM('a',`${esc(c.name)}: оплата не завершена, осталось ${fmt(c.P-paidSum(c))} сом. Акт составить нельзя.`);else{keyAct(c.id);addM('a','Открыл акт: укажите ключи и показания счётчиков.')}return true}
+      const f=/выдан|выдали/.test(t)?'done':/запис|сегодня|завтра/.test(t)?'plan':/подпис/.test(t)?'act':'ready',L=keyList(f);addM('a',`${{done:'Ключи выданы',plan:'Записаны на выдачу',act:'Акты на подписи',ready:'Можно выдавать ключи'}[f]}: ${L.length}\n`+L.slice(0,8).map(c=>`• <a href="#" class="gold-t" onclick="go('client',${c.id});return false">${esc(c.name)}</a>, кв ${c.apt}${f==='plan'?' — '+dayName(c.key.t)+' '+hm(c.key.t):f==='done'?' — '+dstr(c.key.doneAt):''}`).join('\n'));return true}
+    if(/выгруз|excel|эксел/.test(t)){if(!can('export'))return denyAI();const L=payList('month');exportPays(L);addM('a',`Готово: файл с платежами за ноябрь скачан (${L.length}), открывается в Excel.`);return true}
+    if(/поступил|поступлен/.test(t)){if(!can('pays'))return denyAI();const p=/сегодня|день/.test(t)?'day':/недел/.test(t)?'week':/год/.test(t)?'year':'month',L=payList(p).filter(x=>x.st!=='cancel');addM('a',`Поступило ${{day:'сегодня',week:'за неделю',month:'за ноябрь',year:'за год'}[p]}: <b>${fmt(L.reduce((s,x)=>s+x.sum,0))} сом</b>, платежей: ${L.length}\n`+PAY_HOW.map(h=>`• ${h}: ${fmt(L.filter(x=>x.how===h).reduce((s,x)=>s+x.sum,0))} сом`).join('\n'));return true}
+    if(/ждём|ждем|ожида/.test(t)){if(!can('clients'))return denyAI();const L=dueSoon(7);addM('a',`На 7 дней ждём платежей: ${L.length} на ${fmt(L.reduce((s,x)=>s+x.s.sum-x.s.paid,0))} сом\n`+L.slice(0,6).map(x=>`• ${dstr(x.s.due)} — ${esc(x.c.name)}, кв ${x.c.apt}, ${fmt(x.s.sum-x.s.paid)} сом`).join('\n'));return true}
+    if(!/заплатил|оплатил|внес|внёс|прими плат|принять плат|провести плат|плат[её]ж от|оплата от|посчитай|рассчитай|договор для|в договор|сн[ия][мл]\S*\s+бронь|напомни\S*\s+(всем\s+)?должник|напоминание|найди|карточк/.test(t))return false;
+  }
   // менеджер: день
-  if(/что у меня|мой день|план на (?:сегодня|день)|что сегодня/.test(t)){const due=mine().filter(c=>{const n=nextDue(c);return n&&n.due<=+TODAY+3*DAY});const M=myMeet().filter(x=>x.st==='plan'&&dayName(x.t)==='сегодня'),T=myTasks().filter(x=>!x.done),nc=myChats().filter(c=>c.unread);
+  if(/что у меня|мой день|план на (?:сегодня|день)|что сегодня/.test(t)){const due=(can('clients')?mine():[]).filter(c=>{const n=nextDue(c);return n&&n.due<=+TODAY+3*DAY});const M=myMeet().filter(x=>x.st==='plan'&&dayName(x.t)==='сегодня'),T=myTasks().filter(x=>!x.done),nc=myChats().filter(c=>c.unread);
     addM('a',`Ваш день:\n• позвонить: ${due.length} клиентам (${due.filter(c=>overdueDays(c)).length} с просрочкой)\n• встречи сегодня: ${M.length?M.map(x=>hm(x.t)+' '+x.name).join(', '):'нет'}\n• задачи: ${T.length?T.map(x=>x.text).join('; '):'нет'}\n• новые сообщения в диалогах: ${nc.length}\n• новые заявки ассистента: ${DB.leads.filter(l=>l.mgr===me.m).length}`);return true}
   // задачи
   if(/напомни\s+(?:мне\s+)?(?:сегодня|завтра|послезавтра|в\s|на\s|в понед|во вторн|в сред|в четв|в пятн|в субб|\d)/.test(t)&&/позвонить|перезвонить|отправить|встрет|подготов|написать/.test(t)){const w=parseWhen(t),txt=v.replace(/^.*?напомни\s+(мне\s+)?/i,'').replace(/(сегодня|завтра|послезавтра)\s*/i,'').replace(/(?:в|на)\s*\d{1,2}(:\d{2})?\s*/i,'').trim();
     DB.tasks.push({id:'T'+Date.now(),mgr:me.m,t:w.t,text:txt.charAt(0).toUpperCase()+txt.slice(1),done:false});save();addM('a',`Задача создана на ${dayName(w.t)} ${hm(w.t)}:\n«${esc(txt)}»\nНапомню push-уведомлением. Она уже в разделе «Сегодня».`);if(view.name==='today')go('today');return true}
   // напоминание о платеже
-  if(/напомни(?:ть)?\s+(?:всем\s+)?должник|разошли.*напомин/.test(t)){const L=mine().filter(c=>debtOf(c)>0);confirmCard(`Отправить напоминание в WhatsApp ${L.length} должникам на ${fmt(L.reduce((s,c)=>s+debtOf(c),0))} сом?\n<div class="prop" style="font-size:13px">«Здравствуйте, {имя}! Напоминаем о платеже по квартире №{кв} — {сумма} сом. Если уже оплатили — спасибо, не обращайте внимания. NOBEL»</div>`,()=>addM('a',`Отправлено ${L.length} клиентам ✅ Ответы придут в «Диалоги».`));return true}
-  if(/(?:отправь|отправить)\s+напоминание|напомни\s+\S+\s+о\s+плат/.test(t)){const c=pickClient(t);if(!c)return true;const d=debtOf(c),n=nextDue(c);confirmCard(`Напоминание ${esc(c.name)} в WhatsApp:\n<div class="prop">«Здравствуйте, ${esc(c.name.split(' ')[1]||c.name)}! ${d?`По квартире №${c.apt} есть просрочка ${fmt(d)} сом`:`Напоминаем о платеже ${fmt(n?n.sum:0)} сом до ${n?dstr(n.due):''}`}. NOBEL»</div>`,()=>addM('a','Отправлено ✅'));return true}
+  if(/напомни(?:ть)?\s+(?:всем\s+)?должник|разошли.*напомин/.test(t)){if(!can('remind'))return denyAI();const L=mine().filter(c=>debtOf(c)>0);confirmCard(`Отправить напоминание в WhatsApp ${L.length} должникам на ${fmt(L.reduce((s,c)=>s+debtOf(c),0))} сом?\n<div class="prop" style="font-size:13px">«Здравствуйте, {имя}! Напоминаем о платеже по квартире №{кв} — {сумма} сом. Если уже оплатили — спасибо, не обращайте внимания. NOBEL»</div>`,()=>addM('a',`Отправлено ${L.length} клиентам ✅ Ответы придут в «Диалоги».`));return true}
+  if(/(?:отправь|отправить)\s+напоминание|напомни\s+\S+\s+о\s+плат/.test(t)){if(!can('remind'))return denyAI();const c=pickClient(t);if(!c)return true;const d=debtOf(c),n=nextDue(c);confirmCard(`Напоминание ${esc(c.name)} в WhatsApp:\n<div class="prop">«Здравствуйте, ${esc(c.name.split(' ')[1]||c.name)}! ${d?`По квартире №${c.apt} есть просрочка ${fmt(d)} сом`:`Напоминаем о платеже ${fmt(n?n.sum:0)} сом до ${n?dstr(n.due):''}`}. NOBEL»</div>`,()=>addM('a','Отправлено ✅'));return true}
   // платёж
   const amt=t.replace(/(\d)\s(?=\d{3}\b)/g,'$1').match(/(\d{4,})\s*(?:сом|с\b)?/);
-  if(/заплатил|оплатил|внес|внёс|принять плат|прими плат|провести плат|платёж от|платеж от|оплата от/.test(t)&&amt){const c=pickClient(t.replace(amt[0],''));if(!c)return true;const v_=+amt[1];
-    confirmCard(`Провести платёж?\n<div class="prop"><div class="kv"><div>Клиент</div><div>${esc(c.name)}, кв №${c.apt}</div><div>Сумма</div><div><b>${fmt(v_)} сом</b></div><div>Долг сейчас</div><div>${fmt(debtOf(c))} сом</div><div>Разнесу</div><div>${debtOf(c)?'сначала в долг, остаток — в ближайшие месяцы':'в ближайшие месяцы графика'}</div></div></div>`,()=>{payDirect(c,v_);addM('a',`Платёж ${fmt(v_)} сом проведён ✅ Долг теперь: ${fmt(debtOf(c))} сом. Клиенту ушёл чек в WhatsApp.\n<a href="#" class="gold-t" onclick="go('client',${c.id});return false">Карточка →</a>`);if(view.name==='client')go('client',c.id)});return true}
+  if(/заплатил|оплатил|внес|внёс|принять плат|прими плат|провести плат|платёж от|платеж от|оплата от/.test(t)&&amt){if(!can('payAdd')){addM('a','Платежи принимает бухгалтерия.');return true}const c=pickClient(t.replace(/(\d)\s(?=\d{3}(?!\d))/g,'$1').replace(amt[0],'').replace(/банк\S*|касс\S*|перевод\S*|карт\S*|заплатил\S*|оплатил\S*/g,''));if(!c)return true;const v_=+amt[1],how=/банк/.test(t)?'Банк':/перевод|карт/.test(t)?'Перевод':'Касса';
+    if(v_>leftOf(c)){addM('a',`${esc(c.name)}: осталось оплатить ${fmt(leftOf(c))} сом — это меньше ${fmt(v_)}. Проверьте сумму.`);return true}
+    confirmCard(`Провести платёж?\n<div class="prop"><div class="kv"><div>Клиент</div><div>${esc(c.name)}, кв №${c.apt}</div><div>Сумма</div><div><b>${fmt(v_)} сом</b></div><div>Как оплатил</div><div>${how}</div><div>Долг сейчас</div><div>${fmt(debtOf(c))} сом</div><div>Разнесу</div><div>${downLeft(c)?'сначала первый взнос':debtOf(c)?'сначала в долг, остаток — в ближайшие месяцы':'в ближайшие месяцы графика'}</div></div></div>`,()=>{if(!payDirect(c,v_,how))return;addM('a',`Платёж ${fmt(v_)} сом проведён ✅ Долг теперь: ${fmt(debtOf(c))} сом. Клиенту ушёл чек в WhatsApp.\n<a href="#" class="gold-t" onclick="go('client',${c.id});return false">Карточка →</a>`);if(view.name==='client')go('client',c.id)});return true}
   // расчёт рассрочки
-  if(/посчитай|рассчитай|расч[её]т|сколько в месяц|какой платеж|какой платёж/.test(t)){const p=parse(v);const a=p.apt&&aptByNum(p.apt);if(!a){addM('a','Для какой квартиры? Например: «посчитай кв '+FREE(2)+' на 36 мес, взнос 30%».');return true}
+  if(/посчитай|рассчитай|расч[её]т|сколько в месяц|какой платеж|какой платёж/.test(t)){if(!can('calc'))return denyAI();const p=parse(v);const a=p.apt&&aptByNum(p.apt);if(!a){addM('a','Для какой квартиры? Например: «посчитай кв '+FREE(2)+' на 36 мес, взнос 30%».');return true}
     const P=priceOf(a),dn=p.down!=null?p.down:30,mo=p.months||36,dS=Math.round(P*dn/100),m=Math.ceil((P-dS)/mo/1000)*1000;
     CP=Object.assign(calcDefaults(),{apt:a.num,area:ar(a.area),price:P,down:dS,term:mo,base:m,every:0});try{localStorage.setItem('nobel_calc_v1',JSON.stringify(CP))}catch(e){}
     addM('a',`Квартира №${a.num} (${a.rooms}-комн., ${ar(a.area)} м²) — ${fmt(P)} сом.\n• взнос ${dn}% = ${fmt(dS)} сом\n• ${mo} мес. по ≈ ${fmt(m)} сом\n• или гибко: ${fmt(Math.round(m*0.6/1000)*1000)} в месяц + крупный платёж раз в 3 месяца\n${aptStatus(a.num)!=='free'?'⚠️ Квартира сейчас не свободна.\n':''}<a href="#" class="gold-t" onclick="go('calc');return false">Открыть в калькуляторе и распечатать →</a>`);return true}
   // договор
-  if(/договор/.test(t)&&!/переведи|в договор|оформи договор/.test(t)){const c=pickClient(t);if(!c)return true;contract(c.id);addM('a',`Договор для ${esc(c.name)} собран — открыл его. Можно скачать Word или распечатать.`);return true}
+  if(/договор/.test(t)&&!/переведи|в договор|оформи договор/.test(t)){if(!can('contract'))return denyAI();const c=pickClient(t);if(!c)return true;contract(c.id);addM('a',`Договор для ${esc(c.name)} собран — открыл его. Можно скачать Word или распечатать.`);return true}
   // бронь -> договор / снять бронь
-  if(/переведи.*договор|в договор|оформи договор/.test(t)){const c=pickClient(t);if(!c)return true;if(c.status==='sold'){addM('a',`У ${esc(c.name)} уже договор.`);return true}
-    confirmCard(`Перевести ${esc(c.name)} (кв №${c.apt}) из брони в договор?`,()=>{c.status='sold';c.contract=c.contract||'BL-'+(1000+c.id);if(!c.docs.includes('Договор'))c.docs.push('Договор','График платежей');save();addM('a',`Готово: ${esc(c.name)} — договор ${c.contract}, шахматка обновлена.`);if(view.name==='client'||view.name==='chess')go(view.name,view.arg)});return true}
-  if(/сним\w*\s+бронь|сня\w*\s+бронь|отмени\w*\s+бронь/.test(t)){const c=pickClient(t);if(!c)return true;if(c.status!=='reserved'){addM('a',`У ${esc(c.name)} не бронь, а договор — его отменяет только директор (расторжение).`);return true}
-    confirmCard(`Снять бронь ${esc(c.name)} с квартиры №${c.apt}? Квартира станет свободной, клиент уйдёт в «Снятые брони».`,()=>{DB.clients=DB.clients.filter(x=>x.id!==c.id);save();buildNav();addM('a',`Бронь снята, квартира №${c.apt} свободна.`);go(view.name==='client'?'clients':view.name,view.arg)});return true}
+  if(/переведи.*договор|в договор|оформи договор/.test(t)){if(!can('status'))return denyAI();const c=pickClient(t);if(!c)return true;if(c.status==='sold'){addM('a',`У ${esc(c.name)} уже договор.`);return true}
+    confirmCard(`Перевести ${esc(c.name)} (кв №${c.apt}) из брони в договор?`,()=>{c.status='sold';c.contract=c.contract||'BL-'+(1000+c.id);if(!c.docs.includes('Договор'))c.docs.push('Договор','График платежей');audit(`Бронь → договор: ${c.name}, кв ${c.apt}`);save();addM('a',`Готово: ${esc(c.name)} — договор ${c.contract}, шахматка обновлена.`);if(view.name==='client'||view.name==='chess')go(view.name,view.arg)});return true}
+  if(/(?:сним|сня|отмени)\S*\s+бронь/.test(t)){if(!can('status'))return denyAI();const c=pickClient(t);if(!c)return true;if(c.status!=='reserved'){addM('a',`У ${esc(c.name)} не бронь, а договор — его отменяет только директор (расторжение).`);return true}
+    confirmCard(`Снять бронь ${esc(c.name)} с квартиры №${c.apt}? Квартира станет свободной, клиент уйдёт в «Снятые брони».`,()=>{DB.clients=DB.clients.filter(x=>x.id!==c.id);audit(`Снята бронь: ${c.name}, кв ${c.apt}`);save();buildNav();addM('a',`Бронь снята, квартира №${c.apt} свободна.`);go(view.name==='client'?'clients':view.name,view.arg)});return true}
   // встреча
-  if(/(запиши|назначь|поставь).*(показ|встреч|подписан)/.test(t)){const w=parseWhen(t);const nm=(v.match(/(?:[Зз]апиши|[Нн]азначь|[Пп]оставь)\s+([А-ЯЁ][а-яё]+(?:\s+[А-ЯЁ][а-яё]+)?)/)||[])[1];if(!nm){addM('a','Кого записать? Например: «запиши Жылдыз на показ в субботу в 12».');return true}
+  if(/(запиши|назначь|поставь).*(показ|встреч|подписан)/.test(t)){if(!can('meet'))return denyAI();const w=parseWhen(t);const nm=(v.match(/(?:[Зз]апиши|[Нн]азначь|[Пп]оставь)\s+([А-ЯЁ][а-яё]+(?:\s+[А-ЯЁ][а-яё]+)?)/)||[])[1];if(!nm){addM('a','Кого записать? Например: «запиши Жылдыз на показ в субботу в 12».');return true}
     const ch=myChats().find(c=>c.name.toLowerCase().startsWith(nm.toLowerCase().slice(0,4)));const cl=findClients(nm.toLowerCase())[0];
     const x={id:'M'+Date.now(),mgr:me.m,name:nm,phone:ch?ch.phone:cl?cl.phone:'',t:w.t,what:/подписан/.test(t)?'Подписание договора':'Показ BELES',st:'plan',chat:ch&&ch.id};DB.meet.push(x);save();
     addM('a',`Записал: ${esc(nm)} — ${x.what[0].toLowerCase()+x.what.slice(1)} ${dayName(w.t)} в ${hm(w.t)}.\n${ch?`Ассистент ${DB.asst[me.m].name} отправил клиенту подтверждение и напомнит за день и за 2 часа.`:'Добавлено в «Встречи».'}`);return true}
   // поиск
-  if(/найди|покажи|открой|карточк/.test(t)){const L=findClients(t);if(!L.length){addM('a','Не нашёл. Напишите фамилию или номер квартиры.');return true}
+  if(/найди|покажи|открой|карточк/.test(t)){if(!can('clients'))return denyAI();const L=findClients(t);if(!L.length){addM('a','Не нашёл. Напишите фамилию или номер квартиры.');return true}
     addM('a',L.slice(0,6).map(c=>`• <a href="#" class="gold-t" onclick="go('client',${c.id});return false">${esc(c.name)}</a> — кв №${c.apt}, ${c.status==='sold'?'договор':'бронь'}${debtOf(c)?`, долг ${fmt(debtOf(c))}`:''}`).join('\n'));if(L.length===1)go('client',L[0].id);return true}
   return false;
 }
@@ -1015,9 +1057,22 @@ const NOTIF_DIR=[
   ['login','Неудачные попытки входа','5 неверных кодов: Нурлан Асанов, Android, 22:14 — вход заблокирован'],
   ['ai','Расходы на ИИ: 80% лимита','Израсходовано $40 из $50 за ноябрь'],
   ['bot','Ассистент выключен или не отвечает','Ассистент Айсулуу (0771 124 659) выключен 2 часа']];
-const nKey=()=>me.role==='dir'?'dir':'m'+me.m;
-function nState(){DB.notif=DB.notif||{};if(!DB.notif[nKey()]){const L=me.role==='dir'?NOTIF_DIR:NOTIF_MGR;DB.notif[nKey()]={on:Object.fromEntries(L.map(([k])=>[k,true])),quiet:true,tg:false}}return DB.notif[nKey()]}
-function notif(){const S=nState(),L=me.role==='dir'?NOTIF_DIR:NOTIF_MGR;
+const NOTIF_ACC=[
+  ['newdown','Новый клиент: ждём первый взнос','Тимур Исаков оформил кв 212: первый взнос 2 727 900 сом'],
+  ['cancel','Платёж отменён','Директор: отменён платёж 145 000 сом, кв 374'],
+  ['morning','Утренняя сводка в 9:00','Вчера поступило 4,2 млн, первых взносов ждём 6'],
+  ['expect','Ожидаемые платежи на сегодня','Сегодня ждём 9 платежей на 1,9 млн сом'],
+  ['late30','Долг больше 30 дней','Иманалиева Айгерим, кв 54: просрочка 31 день, 1,27 млн сом'],
+  ['deal','Расторжение или снятие брони','Кв 212: договор расторгнут — проверьте возврат']];
+const NOTIF_KEY=[
+  ['full','Клиент оплатил полностью','Омуралиев Нурбек, кв 511: можно выдавать ключи'],
+  ['plan','Выдача ключей: за день и за 1 час','Завтра 11:00 — Усенова Айгерим, кв 374'],
+  ['sign','Акт не подписан больше 3 дней','Акт АПП-214, кв 120'],
+  ['note','Замечания не устранены','Кв 120: царапина на окне в кухне']];
+const NOTIFS=()=>({dir:NOTIF_DIR,acc:NOTIF_ACC,key:NOTIF_KEY,mgr:NOTIF_MGR})[me.role];
+const nKey=()=>me.role==='mgr'?'m'+me.m:me.role;
+function nState(){DB.notif=DB.notif||{};if(!DB.notif[nKey()]){const L=NOTIFS();DB.notif[nKey()]={on:Object.fromEntries(L.map(([k])=>[k,true])),quiet:true,tg:false}}return DB.notif[nKey()]}
+function notif(){const S=nState(),L=NOTIFS();
   const perm=('Notification' in window)?Notification.permission:'none';
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const ios=/iPhone|iPad/.test(navigator.userAgent);
@@ -1043,51 +1098,227 @@ function bell(){const ev=[];
   myChats().filter(c=>c.unread).forEach(c=>ev.push([c.msgs[c.msgs.length-1].t,'chat',`${c.name}: ${c.msgs[c.msgs.length-1].x.slice(0,70)}`,`go('chats','${c.id}')`]));
   myMeet().filter(x=>x.st==='plan'&&['сегодня','завтра'].includes(dayName(x.t))).forEach(x=>ev.push([x.t,'cal',`${x.what}: ${x.name}, ${dayName(x.t)} ${hm(x.t)}`,`go('meet')`]));
   myTasks().filter(x=>!x.done).forEach(x=>ev.push([x.t,'task',`Задача: ${x.text}, ${dayName(x.t)} ${hm(x.t)}`,`go('today')`]));
-  mine().filter(c=>overdueDays(c)>0).sort((a,b)=>overdueDays(b)-overdueDays(a)).slice(0,me.role==='dir'?5:8).forEach(c=>ev.push([+TODAY-overdueDays(c)*DAY,'coins',`Просрочка ${overdueDays(c)} дн.: ${c.name}, кв ${c.apt} — ${fmt(debtOf(c))} сом`,`go('client',${c.id})`]));
+  if(me.role==='acc'&&can('clients'))downList().slice(0,6).forEach(c=>ev.push([c.deal,'coins',`Ждём первый взнос ${fmt(downLeft(c))} сом — ${c.name}, кв ${c.apt}`,`go('client',${c.id})`]));
+  if(me.role==='key'&&can('keys')){keyList('plan').forEach(c=>ev.push([c.key.t,'keys',`Выдача ключей: ${c.name}, кв ${c.apt}, ${dayName(c.key.t)} ${hm(c.key.t)}`,`keyF='plan';go('keys')`]));keyList('ready').forEach(c=>ev.push([+TODAY,'keys',`Можно выдавать ключи: ${c.name}, кв ${c.apt}`,`keyF='ready';go('keys')`]))}
+  if(can('clients')&&me.role!=='key')mine().filter(c=>overdueDays(c)>0).sort((a,b)=>overdueDays(b)-overdueDays(a)).slice(0,seeAll()?5:8).forEach(c=>ev.push([+TODAY-overdueDays(c)*DAY,'coins',`Просрочка ${overdueDays(c)} дн.: ${c.name}, кв ${c.apt} — ${fmt(debtOf(c))} сом`,`go('client',${c.id})`]));
   ev.sort((a,b)=>b[0]-a[0]);
   modal(`<div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row">${GI('bell')}<b>Уведомления</b></div><button class="btn sm" onclick="closeM();go('notif')">${I('gear')}Настроить</button></div>`+
     ev.slice(0,14).map(([t,i,x,a])=>`<div class="citem" onclick="closeM();${a}">${GI(i)}<div style="flex:1;min-width:0"><div style="font-size:14px">${esc(x)}</div><div class="mute" style="font-size:12px">${dayName(t)} ${hm(t)}</div></div></div>`).join('')||'<div class="mute">Новых уведомлений нет</div>')}
 
 
 /* =================== МИНИМАЛИЗМ: 4 раздела, всё остальное внутри =================== */
-NAV_DIR.length=0; NAV_DIR.push(['dash','dash','Главная'],['clients','clients','Клиенты'],['chats','chat','Диалоги'],['chess','chess','Шахматка']);
-NAV_MGR.length=0; NAV_MGR.push(['today','today','Главная'],['clients','clients','Клиенты'],['chats','chat','Диалоги'],['chess','chess','Шахматка']);
-const MENU_MGR=[['asst','gear','Мой ассистент'],['meet','cal','Все встречи'],['calc','calc','Калькулятор рассрочки'],['notif','bell','Уведомления']];
-const MENU_DIR=[['cab','keys','Ассистенты и кабинеты'],['meet','cal','Встречи'],['calc','calc','Калькулятор рассрочки'],['usage','bot','Расходы на ИИ'],['logins','logins','Журнал входов'],['notif','bell','Уведомления']];
+/* =================== РОЛИ И ДОСТУПЫ =================== */
+const ROLE={dir:['Директор','Директор · видит всё'],mgr:['Менеджер','Менеджер · видит только своих'],acc:['Бухгалтерия','Бухгалтерия · принимает платежи'],key:['Ключи','Выдача ключей и акты']};
+const ROLES=['dir','mgr','acc','key'];
+// [ключ, название, пояснение, менеджер, бухгалтерия, выдача ключей]; null — закрыто для роли навсегда.
+const PERMS=[
+ ['Клиенты и сделки',[
+  ['clients','Клиенты и должники','Список, карточка, график платежей',1,1,1],
+  ['clientAdd','Оформлять клиента','В том числе по фото паспорта',1,0,0],
+  ['status','Бронь → договор, снять бронь','С подтверждением',1,0,0],
+  ['passport','ПИН и паспорт клиента','Номер документа и скан',1,0,1],
+  ['docs','Договоры и документы','Открыть файлы в карточке клиента',1,1,1],
+  ['contract','Составить договор','По шаблону NOBEL',1,0,0],
+  ['transfer','Передать клиента другому менеджеру','',0,0,0],
+  ['cancelDeal','Расторгнуть договор','Кнопка в карточке клиента',0,0,0]]],
+ ['Деньги',[
+  ['payAdd','Принять платёж','Менеджер платежи не принимает',null,1,null],
+  ['payCancel','Отменить платёж','С указанием причины, остаётся в журнале',null,1,null],
+  ['pays','Платежи','Журнал поступлений; менеджер — только свои',0,1,0],
+  ['export','Выгрузка в Excel','Список платежей за период',0,1,0],
+  ['remind','Напоминания должникам','Рассылка в WhatsApp',1,1,0]]],
+ ['Ключи и акты',[
+  ['keys','Выдача ключей','Очередь, записи, выданные',0,0,1],
+  ['keysAct','Составить акт и выдать ключи','Сотрудник выдачи ключей',null,null,1]]],
+ ['Квартиры и расчёты',[
+  ['chess','Шахматка','',1,1,1],
+  ['calc','Калькулятор рассрочки','',1,1,0]]],
+ ['Диалоги и ассистенты',[
+  ['chats','Диалоги WhatsApp и Instagram','Чтение переписки',1,0,0],
+  ['chatSend','Отвечать клиентам','И ставить ассистента на паузу',1,0,0],
+  ['meet','Встречи','',1,0,0],
+  ['asst','Настройки своего ассистента','',1,null,null],
+  ['cab','Все ассистенты и кабинеты','И общий выключатель',0,0,0]]],
+ ['Управление',[
+  ['dash','Сводка и рейтинг менеджеров','',0,0,0],
+  ['ai','ИИ-помощник','Отвечает и выполняет в пределах доступов роли',1,1,1],
+  ['usage','Расходы на ИИ','',0,0,0],
+  ['logins','Журнал входов и действий','',0,0,0],
+  ['access','Роли и доступы, сотрудники','Только директор',null,null,null]]]];
+const PERM_DEF={};PERMS.forEach(([,L])=>L.forEach(([k,,,m,a,e])=>PERM_DEF[k]={mgr:m,acc:a,key:e}));
+// действие не работает без своего раздела
+const PERM_REQ={clientAdd:'clients',status:'clients',passport:'clients',docs:'clients',contract:'clients',transfer:'clients',cancelDeal:'clients',payAdd:'clients',remind:'clients',keysAct:'keys',keys:'clients',payCancel:'pays',export:'pays',chatSend:'chats'};
+const permOwn=(r,k)=>PERM_DEF[k][r]===null?false:!!((DB.perm[r]||{})[k]??PERM_DEF[k][r]);
+const permOf=(r,k)=>permOwn(r,k)&&(!PERM_REQ[k]||permOf(r,PERM_REQ[k]));
+const can=k=>!!me&&(me.role==='dir'||permOf(me.role,k));
+const need=k=>{if(can(k))return true;toast('Нет доступа: это действие закрыто для вашей роли');return false};
+const seeAll=()=>me.role!=='mgr';
+const seeClient=c=>seeAll()||c.mgr===me.m;
+const home=()=>({dir:'dash',acc:'acc',mgr:'today',key:can('keys')?'keys':'notif'})[me.role];
+function goHome(){if(!me)return;closeM();toggleMore(false);closeAI();go(home())}
+const noAccess=()=>`<div class="card glass">${I('lock')} Этот раздел закрыт для вашей роли. Доступ открывает директор.</div>`;
+function audit(x){DB.audit.unshift({t:NOW(),who:me.name,role:ROLE[me.role][0],x});DB.audit.length=Math.min(DB.audit.length,300)}
+const SEC_PERM={clients:'clients',client:'clients',debt:'clients',chess:'chess',chats:'chats',leads:'chats',calc:'calc',meet:'meet',cab:'cab',usage:'usage',logins:'logins',dash:'dash',mgrs:'dash',mgr:'dash',pays:'pays',keys:'keys',access:'access'};
+const SECS=[['clients','clients','Клиенты'],['pays','coins','Платежи'],['keys','keys','Выдача ключей'],['chats','chat','Диалоги'],['chess','chess','Шахматка'],['dash','dash','Сводка'],['asst','gear','Мой ассистент'],['cab','keys','Ассистенты и кабинеты'],['meet','cal','Встречи'],['calc','calc','Калькулятор рассрочки'],['usage','bot','Расходы на ИИ'],['access','lock','Роли и доступы'],['logins','logins','Журнал'],['notif','bell','Уведомления']];
+const NAVS={dir:['clients','chats','chess'],mgr:['clients','chats','chess'],acc:['pays','clients','chess'],key:['clients','chess']};
+const sec=k=>SECS.find(x=>x[0]===k);
+const navList=()=>[[home(),me.role==='mgr'?'today':me.role==='key'?'keys':'dash',me.role==='key'?(can('keys')?'Ключи':'Главная'):'Главная']].concat(NAVS[me.role].filter(can).map(sec));
+const menuList=()=>{const N=navList().map(x=>x[0]);return SECS.filter(([k])=>!N.includes(k)&&(k==='asst'?me.role==='mgr'&&can('asst'):!SEC_PERM[k]||can(SEC_PERM[k])))};
 function buildNav(){
-  const L=me.role==='dir'?NAV_DIR:NAV_MGR;
-  const unread=myChats().filter(c=>c.unread).length;
-  const badge=k=>k==='chats'&&unread?`<span class="bd">${unread}</span>`:'';
-  document.getElementById('nav').innerHTML=L.map(([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t}${badge(k)}</button>`).join('');
-  const b=([k,i,t])=>`<button data-k="${k}" onclick="go('${k}')">${GI(i)}${t}${badge(k)?'<i class="mdot"></i>':''}</button>`;
-  document.getElementById('mnav').innerHTML=b(L[0])+b(L[1])+`<button class="aitab" onclick="openAI()">${GI('bot')}ИИ</button>`+b(L[2])+b(L[3]);
-  const nb=myChats().filter(c=>c.unread).length+myMeet().filter(x=>x.st==='plan'&&dayName(x.t)==='сегодня').length+myTasks().filter(x=>!x.done).length;
+  const L=navList(),unread=myChats().filter(c=>c.unread).length,wait=me.role==='acc'&&can('clients')?downList().length:me.role==='key'&&can('keys')?keyList('plan').filter(c=>dayName(c.key.t)==='сегодня').length:0;
+  const badge=k=>k==='chats'&&unread?`<span class="bd">${unread}</span>`:(k==='acc'||k==='keys')&&wait?`<span class="bd">${wait}</span>`:'';
+  const on=k=>view.name===k?'class="on"':'';
+  document.getElementById('nav').innerHTML=L.map(([k,i,t])=>`<button data-k="${k}" ${on(k)} onclick="go('${k}')">${GI(i)}${t}${badge(k)}</button>`).join('');
+  const M=L.map(([k,i,t])=>`<button data-k="${k}" ${on(k)} onclick="go('${k}')">${GI(i)}${t}${badge(k)?'<i class="mdot"></i>':''}</button>`);
+  if(can('ai'))M.splice(Math.ceil(M.length/2),0,`<button class="aitab" onclick="openAI()">${GI('bot')}ИИ</button>`);
+  document.getElementById('mnav').innerHTML=M.join('');
+  const nb=unread+wait+myMeet().filter(x=>x.st==='plan'&&dayName(x.t)==='сегодня').length+myTasks().filter(x=>!x.done).length;
   document.getElementById('topx').innerHTML=`<button class="ib" style="width:38px;height:38px;border-radius:50%;position:relative" title="Уведомления" onclick="bell()">${I('bell')}${nb?`<span class="bd" style="position:absolute;top:-4px;right:-6px">${nb}</span>`:''}</button>`;
   window._rest={d:[],m:[],badge:()=>''};
 }
 function toggleMore(v){const m=document.getElementById('more');const on=v===undefined?!m.classList.contains('on'):v;
-  if(on){const R=me.role==='dir'?MENU_DIR:MENU_MGR;
-    m.innerHTML=`<div class="pm-head"><div class="av">${me.role==='dir'?'АТ':initials(me.name)}</div><div><b>${esc(me.name)}</b><div class="mute" style="font-size:12px">${me.role==='dir'?'Директор · видит всех':'Менеджер · видит только своих'}</div></div></div>`+
-    (me.role==='dir'?`<label class="sw pm-sw"><span class="t">Ассистенты отвечают клиентам</span><input type="checkbox" ${DB.botOn?'checked':''} onchange="DB.botOn=this.checked;save();toast(this.checked?'Ассистенты отвечают клиентам':'Все ассистенты выключены')"></label>`:
-      `<label class="sw pm-sw"><span class="t">Мой ассистент отвечает</span><input type="checkbox" ${DB.asst[me.m].on?'checked':''} onchange="DB.asst[me.m].on=this.checked;save();toast(this.checked?'Ассистент отвечает клиентам':'Ассистент выключен — отвечаете вы')"></label>`)+
-    R.map(([k,i,t])=>`<button data-k="${k}" class="${view.name===k?'on':''}" onclick="toggleMore(false);go('${k}')">${GI(i)}<span class="t">${t}</span></button>`).join('')+
+  if(on){
+    m.innerHTML=`<div class="pm-head"><div class="av">${initials(me.name)}</div><div><b>${esc(me.name)}</b><div class="mute" style="font-size:12px">${ROLE[me.role][1]}</div></div></div>`+
+    (me.role==='mgr'?(can('asst')?`<label class="sw pm-sw"><span class="t">Мой ассистент отвечает</span><input type="checkbox" ${DB.asst[me.m].on?'checked':''} onchange="DB.asst[me.m].on=this.checked;save();toast(this.checked?'Ассистент отвечает клиентам':'Ассистент выключен — отвечаете вы')"></label>`:''):
+      can('cab')?`<label class="sw pm-sw"><span class="t">Ассистенты отвечают клиентам</span><input type="checkbox" ${DB.botOn?'checked':''} onchange="DB.botOn=this.checked;audit(this.checked?'Все ассистенты включены':'Все ассистенты выключены');save();toast(this.checked?'Ассистенты отвечают клиентам':'Все ассистенты выключены')"></label>`:'')+
+    menuList().map(([k,i,t])=>`<button data-k="${k}" class="${view.name===k?'on':''}" onclick="toggleMore(false);go('${k}')">${GI(i)}<span class="t">${t}</span></button>`).join('')+
     `<div class="pm-foot"><button onclick="toggleMore(false);resetDemo()">${I('reset')}<span class="t">Демо-данные</span></button><button onclick="toggleMore(false);logout()">${I('logout')}<span class="t">Выйти</span></button></div>`}
   m.classList.toggle('on',on)}
 
+/* ---- Роли и доступы (директор) ---- */
+let accTab='perm';
+function access(){
+  const tabs=`<div class="seg glass" style="margin-bottom:12px">${[['perm','Доступы'],['staff','Сотрудники']].map(([k,t])=>`<button class="${accTab===k?'on':''}" onclick="accTab='${k}';go('access')">${t}</button>`).join('')}</div>`;
+  const box=(r,k,t)=>r==='dir'?`<input type="checkbox" checked disabled aria-label="Директор: ${t}">`:PERM_DEF[k][r]===null?'<span class="mute">—</span>':`<input type="checkbox" aria-label="${ROLE[r][0]}: ${t}" ${permOf(r,k)?'checked':''} ${PERM_REQ[k]&&!permOf(r,PERM_REQ[k])?'disabled title="Сначала откройте раздел"':''} onchange="setPerm('${r}','${k}',this.checked)">`;
+  if(accTab==='staff'){
+    const L=[['dir',DIRECTOR,'dir'],['acc',ACC,'acc'],['key',KEYM,'key']].concat(MANAGERS.map((m,i)=>[String(i),m,'mgr']));
+    return `<div class="st-wide"><h1>Роли и доступы</h1><div class="sub">У каждого сотрудника одна роль и свой вход: пароль и код из Telegram.</div>${tabs}
+    <div class="feed glass">${L.map(([id,n,r])=>{const b=DB.blocked.includes(id),l=DB.log.find(x=>x.ok&&(x.who===n||r==='dir'&&x.who==='Директор'));return `<div class="fi" style="cursor:default"><div class="av" style="width:34px;height:34px;font-size:12px">${initials(n)}</div><div class="fx"><b>${n}</b><div class="mute" style="font-size:12.5px">${r==='key'?'Выдача ключей':ROLE[r][0]} · ${b?'<span class="bad-t">вход закрыт</span>':'последний вход '+(l?tstr(l.t):'—')}</div></div>
+      ${r==='dir'?'':`<button class="btn sm" onclick="staffBlock('${id}','${n}')">${b?'Открыть вход':'Закрыть вход'}</button>`}</div>`}).join('')}</div></div>`}
+  return `<div class="st-wide"><h1>Роли и доступы</h1><div class="sub">Отметьте, что открыто каждой роли. Закрытые разделы и кнопки у сотрудников не показываются.</div>${tabs}
+  <div class="tbl glass permt"><table><thead><tr><th>Доступ</th>${ROLES.map(r=>`<th class="pc">${ROLE[r][0].replace(/^(Дирек|Менед|Бухгал)/,"$1&shy;")}</th>`).join('')}</tr></thead><tbody>
+  <tr class="pg"><td colspan="5">Чьи данные видит</td></tr><tr><td>Клиенты, платежи, диалоги</td><td class="pc">Все</td><td class="pc">Свои</td><td class="pc">Все</td><td class="pc">Все</td></tr>
+  ${PERMS.map(([g,L])=>`<tr class="pg"><td colspan="5">${g}</td></tr>`+L.map(([k,t,h])=>`<tr><td>${t}${h?`<div class="mute" style="font-size:12px">${h}</div>`:''}</td>${ROLES.map(r=>`<td class="pc">${box(r,k,t)}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="btn sm" onclick="permReset()">${I('reset')}Вернуть стандартные</button></div></div>`;
+}
+function permReset(){if(!need('access'))return;DB.perm={mgr:{},acc:{},key:{}};audit('Доступы возвращены к стандартным');save();go('access');toast('Стандартные доступы возвращены')}
+function setPerm(r,k,v){if(!need('access')||PERM_DEF[k][r]===null)return;(DB.perm[r]=DB.perm[r]||{})[k]=v;const t=PERMS.flatMap(x=>x[1]).find(x=>x[0]===k)[1];audit(`${ROLE[r][0]}: ${v?'открыт':'закрыт'} доступ «${t}»`);save();keepScroll(()=>go('access'));toast(`${ROLE[r][0]}: «${t}» — ${v?'открыто':'закрыто'}`)}
+function staffBlock(id,n){if(!need('access'))return;const b=DB.blocked.includes(id);DB.blocked=b?DB.blocked.filter(x=>x!==id):[...DB.blocked,id];audit(`${n}: вход ${b?'открыт':'закрыт'}`);save();keepScroll(()=>go('access'));toast(`${n}: вход ${b?'открыт':'закрыт'}`)}
+
+/* ---- Передача клиента и расторжение ---- */
+function transferModal(id){if(!need('transfer'))return;const c=DB.clients.find(x=>x.id===id);
+  modal(`<h2 style="margin-top:0">Передать клиента — ${esc(c.name)}</h2><label class="field"><span>Новый менеджер</span><select id="trM">${MANAGERS.map((m,i)=>`<option value="${i}" ${i===c.mgr?'selected':''}>${m}</option>`).join('')}</select></label><div class="mute">Клиент и его график перейдут новому менеджеру. Прежний менеджер перестанет видеть карточку.</div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Отмена</button><button class="btn gold" onclick="transfer(${id})">Передать</button></div>`)}
+function transfer(id){if(!need('transfer'))return;const c=DB.clients.find(x=>x.id===id),to=+document.getElementById('trM').value;closeM();if(to===c.mgr)return;audit(`Клиент ${c.name}, кв ${c.apt}: ${MANAGERS[c.mgr]} → ${MANAGERS[to]}`);c.mgr=to;save();go('client',id);toast('Клиент передан: '+MANAGERS[to])}
+function cancelDeal(id){const c=DB.clients.find(x=>x.id===id),s=c.status==='sold';if(!need(s?'cancelDeal':'status'))return;
+  modal(`<h2 style="margin-top:0">${s?'Расторгнуть договор':'Снять бронь'} — ${esc(c.name)}</h2><div>Квартира №${c.apt} станет свободной. Оплачено клиентом: <b>${fmt(paidSum(c))} сом</b> — бухгалтерия получит уведомление для возврата.</div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Отмена</button><button class="btn gold" onclick="cancelDealDo(${id})">${s?'Расторгнуть':'Снять бронь'}</button></div>`)}
+function cancelDealDo(id){const c=DB.clients.find(x=>x.id===id),s=c.status==='sold';if(!need(s?'cancelDeal':'status'))return;DB.clients=DB.clients.filter(x=>x.id!==id);audit(`${s?'Расторгнут договор':'Снята бронь'}: ${c.name}, кв ${c.apt}, оплачено ${fmt(paidSum(c))} сом`);save();closeM();buildNav();go('clients');toast('Квартира №'+c.apt+' свободна')}
+
+/* =================== ВЫДАЧА КЛЮЧЕЙ И АКТЫ =================== */
+// состояния: wait (не оплачено) → ready → plan (записан) → act (акт на подписи) → done (ключи выданы)
+const KEY_ST={wait:['sold','ждём оплату'],ready:['ok','можно выдавать'],plan:['reserved','записан'],act:['reserved','акт на подписи'],done:['ok','ключи выданы']};
+const keyOk=c=>c.status==='sold'&&(DB.keyRule?paidSum(c)>=c.P||paidSum(c)>0&&debtOf(c)===0&&!downLeft(c):paidSum(c)>=c.P);
+const keySt=c=>c.key&&c.key.st==='done'?'done':!keyOk(c)?'wait':c.key&&c.key.st||'ready';
+const keyOpen=c=>c.key&&c.key.note&&!c.key.fixed;
+let keyF='ready',keyQ='';
+const keyList=f=>mine().filter(c=>c.status==='sold'&&(!f||keySt(c)===f));
+const keyShown=()=>{const ql=keyQ.toLowerCase();return keyList(keyF).filter(c=>!keyQ||c.name.toLowerCase().includes(ql)||String(c.apt)===keyQ).sort((a,b)=>keyF==='plan'?a.key.t-b.key.t:keyF==='done'?b.key.doneAt-a.key.doneAt:a.apt-b.apt)};
+function keyRow(c){const s=keySt(c),k=c.key||{},A=can('keysAct');
+  const info={wait:()=>{const l=c.P-paidSum(c);return `осталось ${fmt(l)} сом${debtOf(c)?` · <span class="bad-t">просрочка ${fmt(debtOf(c))}</span>`:''}`},ready:()=>paidSum(c)>=c.P?'оплачено полностью':'рассрочка без просрочки, осталось '+fmt(c.P-paidSum(c)),plan:()=>`<b>${dayName(k.t)} ${hm(k.t)}</b>`,act:()=>`акт ${k.act} от ${dstr(k.actAt)}`,done:()=>`${dstr(k.doneAt)} · акт ${k.act} · комплектов: ${k.n}`}[s]();
+  const btn=!A?'':s==='ready'?`<button class="btn sm" onclick="keyPlan(${c.id})">Записать</button><button class="btn gold sm" onclick="keyAct(${c.id})">Акт</button>`:s==='plan'?`<button class="btn sm" onclick="keyPlan(${c.id})">Перенести</button><button class="btn gold sm" onclick="keyAct(${c.id})">Акт</button>`:s==='act'?`<button class="btn sm" onclick="keyAct(${c.id})">Изменить</button><button class="btn gold sm" onclick="keyPaper(${c.id})">Подписать</button>`:'';
+  return `<div class="fi payr" onclick="if(!event.target.closest('button'))go('client',${c.id})"><div class="fx"><b>${esc(c.name)}</b> <span class="mute">· кв ${c.apt}</span><div class="mute" style="font-size:12.5px">${info}${keyOpen(c)?` · <span class="bad-t">замечания: ${esc(k.note)}</span>`:''}</div></div>${keyOpen(c)&&A?`<button class="btn sm" onclick="keyFixed(${c.id})">Устранено</button>`:''}${btn}${s==='done'||s==='act'&&!A?`<button class="btn sm" onclick="keyPaper(${c.id})">Акт</button>`:''}</div>`}
+function keysPage(){const n=f=>keyList(f).length,L=keyShown();
+  const td=keyList('plan').filter(c=>dayName(c.key.t)==='сегодня').length,fix=keyList().filter(keyOpen).length;
+  return `<div class="home"><h1>Выдача ключей</h1><div class="kpi"><span><b>${n('ready')}</b> можно выдавать</span><span><b>${td}</b> сегодня по записи</span><span class="ok-t"><b>${n('done')}</b> выдано</span>${fix?`<span class="bad-t"><b>${fix}</b> с замечаниями</span>`:''}</div>
+  ${me.role==='dir'?`<label class="sw" style="margin:4px 0 12px;white-space:normal"><input type="checkbox" ${DB.keyRule?'checked':''} onchange="setKeyRule(this.checked)"><span style="white-space:normal">Выдавать ключи в рассрочку, если нет просрочки (выключено — только после полной оплаты)</span></label>`:''}
+  <div class="row" style="margin-bottom:10px"><input class="search" id="keyQ" placeholder="ФИО или № квартиры" value="${esc(keyQ)}" oninput="keyQ=this.value;clearTimeout(window._kq);window._kq=setTimeout(()=>{go('keys');const s=document.getElementById('keyQ');s.focus();s.setSelectionRange(s.value.length,s.value.length)},250)"></div>
+  <div class="seg glass keyseg" style="margin-bottom:12px">${[['ready','Готовы'],['plan','Записаны'],['act','На подписи'],['done','Выданы'],['wait','Ждём оплату']].map(([k,t])=>`<button class="${keyF===k?'on':''}" onclick="keyF='${k}';go('keys')">${t} <span class="mute">${n(k)}</span></button>`).join('')}</div>
+  <div class="feed glass">${L.slice(0,60).map(keyRow).join('')||'<div class="mute" style="padding:14px">Здесь пусто</div>'}</div>${L.length>60?`<div class="mute" style="margin-top:8px">Показаны 60 из ${L.length}</div>`:''}</div>`}
+function setKeyRule(v){if(me.role!=='dir')return;DB.keyRule=v;audit('Выдача ключей: '+(v?'разрешена в рассрочку без просрочки':'только после полной оплаты'));save();go('keys')}
+const keyGuard=c=>{if(!need('keysAct'))return false;if(!keyOk(c)){toast('Ключи выдавать нельзя: оплата не завершена');return false}return true};
+const loc16=t=>{const d=new Date(t),z=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+function keyPlan(id){const c=DB.clients.find(x=>x.id===id);if(!keyGuard(c))return;const d=c.key&&c.key.st==='plan'?c.key.t:new Date(+TODAY+DAY).setHours(11,0,0,0);
+  modal(`<h2 style="margin-top:0">Запись на выдачу — ${esc(c.name)}, кв ${c.apt}</h2><label class="field"><span>Дата и время</span><input type="datetime-local" id="kT" value="${loc16(d)}"></label><div class="mute">Клиент получит приглашение в WhatsApp и напоминание за день.</div><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Отмена</button><button class="btn gold" onclick="keyPlanDo(${id})">Записать</button></div>`)}
+function keySetPlan(c,t){c.key={...(c.key||{}),st:'plan',t};audit(`Запись на ключи ${dstr(t)} ${hm(t)}: ${c.name}, кв ${c.apt}`);save()}
+function keyPlanDo(id){const c=DB.clients.find(x=>x.id===id);if(!keyGuard(c))return;const t=+new Date(document.getElementById('kT').value);if(!t){toast('Укажите дату и время');return}keySetPlan(c,t);closeM();buildNav();keepScroll(()=>go(view.name,view.arg));toast('Клиент записан, приглашение отправлено в WhatsApp')}
+function keyAct(id){const c=DB.clients.find(x=>x.id===id);if(!keyGuard(c))return;const k=c.key||{},f=(i,l,v,x='')=>`<label class="field"><span>${l}</span><input id="${i}" value="${esc(v??'')}" ${x}></label>`;
+  modal(`<h2 style="margin-top:0">Акт приёма-передачи — кв ${c.apt}</h2><div class="mute" style="margin-bottom:10px">${esc(c.name)} · договор ${c.contract}. Данные клиента и квартиры подставятся сами.</div>
+  <div class="cgrid">${f('kN','Комплектов ключей',k.n??1,'inputmode="numeric"')}${f('kE','Счётчик: электричество',k.el,'inputmode="numeric"')}${f('kC','Счётчик: холодная вода',k.cw,'inputmode="numeric"')}${f('kH','Счётчик: горячая вода',k.hw,'inputmode="numeric"')}</div>
+  <label class="field"><span>Замечания клиента (если есть)</span><textarea id="kNote" rows="2" style="width:100%" placeholder="Например: царапина на окне в кухне">${esc(k.note||'')}</textarea></label>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Отмена</button><button class="btn gold" onclick="keyActDo(${id})">${I('doc')}Собрать акт</button></div>`)}
+function keyActDo(id){const c=DB.clients.find(x=>x.id===id);if(!keyGuard(c))return;const g=i=>document.getElementById(i).value.trim(),n=+g('kN'),old=c.key||{},note=g('kNote');
+  if(!(n>0)){toast('Укажите, сколько комплектов ключей');return}if(!g('kE')||!g('kC')||!g('kH')){toast('Заполните показания счётчиков');return}
+  c.key={...old,st:'act',act:old.act||keyNo(c),actAt:NOW(),n,el:g('kE'),cw:g('kC'),hw:g('kH'),note,fixed:note===old.note&&!!old.fixed,by:me.name};audit(`Собран акт ${c.key.act}: ${c.name}, кв ${c.apt}`);save();buildNav();keepScroll(()=>go(view.name,view.arg));keyPaper(id)}
+const keyNo=c=>'АПП-'+(100+c.id);
+function keyPaperHtml(c){const a=aptByNum(c.apt),k=c.key;return `<div class="paper"><h3>АКТ № ${k.act}</h3><div class="c">приёма-передачи квартиры и ключей · г. Бишкек, ${new Date(k.doneAt||k.actAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}</div>
+  <p>Строительная компания «NOBEL» («Застройщик») передала, а <b>${esc(c.name)}</b>${can('passport')?`, ПИН ${c.pin}, паспорт ${c.passport}`:''} («Дольщик») принял(а) по договору № ${c.contract}:</p>
+  <p>1. Квартиру <b>№${c.apt}</b> в ЖК «BELES», секция ${a.sec}, этаж ${a.floor}, комнат — ${a.rooms}, площадь — ${ar(a.area)} м².</p>
+  <p>2. Ключи: <b>${k.n}</b> компл.</p>
+  <p>3. Показания счётчиков: электричество — ${esc(k.el)}, холодная вода — ${esc(k.cw)}, горячая вода — ${esc(k.hw)}.</p>
+  <p>4. Замечания: ${k.note?esc(k.note)+(k.fixed?' (устранено)':''):'нет'}.</p>
+  <p>5. Расчёты по договору: оплачено ${fmt(paidSum(c))} из ${fmt(c.P)} сом.</p>
+  <p style="color:#777">… остальные пункты — из шаблона акта NOBEL …</p>
+  <div style="display:flex;justify-content:space-between;gap:30px;margin-top:26px"><span>Передал(а): ${esc(k.by)} ____________</span><span>Принял(а): ____________</span></div></div>`}
+function keyPaper(id){const c=DB.clients.find(x=>x.id===id);if(!c||!c.key||!c.key.act||!seeClient(c)||!can('docs')&&!can('keys')){toast('Акт недоступен');return}
+  modal(keyPaperHtml(c)+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Закрыть</button><button class="btn" onclick="keyPrint(${id})">${I('print')}Печать / PDF</button>${c.key.st==='act'&&can('keysAct')?`<button class="btn gold" onclick="keyDone(${id})">Подписан — ключи выданы</button>`:''}</div>`)}
+function keyPrint(id){const c=DB.clients.find(x=>x.id===id);let el=document.getElementById('printSheet');if(!el){el=document.createElement('div');el.id='printSheet';document.body.appendChild(el)}
+  el.innerHTML=`<div class="ps-head"><img src="static/logo.svg" alt="NOBEL"><div class="ps-doc">АКТ ПРИЁМА-ПЕРЕДАЧИ<br>${c.key.act}</div></div><div style="font-size:15px">${keyPaperHtml(c).replace('class="paper"','class="paper" style="border:0;padding:0;font-size:15px"')}</div>`;setTimeout(()=>window.print(),50)}
+function keyDone(id){const c=DB.clients.find(x=>x.id===id);if(!keyGuard(c)||!c.key||c.key.st!=='act')return;Object.assign(c.key,{st:'done',doneAt:NOW(),by:me.name});if(!c.docs.includes('Акт приёма-передачи'))c.docs.push('Акт приёма-передачи');audit(`Ключи выданы, акт ${c.key.act}: ${c.name}, кв ${c.apt}`);save();closeM();buildNav();keepScroll(()=>go(view.name,view.arg));toast('Ключи выданы, акт в карточке клиента')}
+function keyFixed(id){const c=DB.clients.find(x=>x.id===id);if(!need('keysAct'))return;c.key.fixed=true;audit(`Замечания устранены: ${c.name}, кв ${c.apt}`);save();keepScroll(()=>go(view.name,view.arg));toast('Замечания устранены')}
+
+/* =================== БУХГАЛТЕРИЯ =================== */
+const PAY_HOW=['Касса','Банк','Перевод'];
+const PAY_ST={ok:['ok','проведён'],cancel:['bad','отменён']};
+function addPay(c,sum,how,a){DB.pays.push({id:DB.pays.reduce((m,x)=>Math.max(m,x.id),0)+1,cid:c.id,name:c.name,apt:c.apt,mgr:c.mgr,t:NOW(),sum,how,by:me.name,a,st:'ok'});audit(`Платёж ${fmt(sum)} сом, ${how.toLowerCase()}: ${c.name}, кв ${c.apt}`)}
+const payMine=x=>seeAll()||x.mgr===me.m;
+const payList=p=>{const f=periodStart(p);return DB.pays.filter(x=>payMine(x)&&x.t>=f&&x.t<=+TODAY+DAY).sort((a,b)=>b.t-a.t)};
+const dueSoon=n=>mine().flatMap(c=>c.sched.filter(s=>s.paid<s.sum&&s.due>+TODAY&&s.due<=+TODAY+n*DAY).map(s=>({c,s}))).sort((a,b)=>a.s.due-b.s.due);
+function payRow(x){const c=DB.clients.find(c=>c.id===x.cid),ex=c&&seeClient(c);
+  return `<div class="fi payr" ${ex&&can('clients')?`onclick="if(!event.target.closest('button'))go('client',${x.cid})"`:'style="cursor:default"'}><div class="fx"><b>${esc(x.name)}</b> <span class="mute">· кв ${x.apt}${x.a[0][0]?'':' · первый взнос'}</span><div class="mute" style="font-size:12.5px">${tstr(x.t)} · ${x.how.toLowerCase()} · ${esc(x.by)}${x.why?` · <span class="bad-t">${esc(x.why)}</span>`:''}</div></div>
+   <div class="num"><b ${x.st==='cancel'?'style="text-decoration:line-through"':''}>${fmt(x.sum)}</b><div><span class="pill ${PAY_ST[x.st][0]}" style="font-size:11px;padding:0 7px">${PAY_ST[x.st][1]}</span></div></div>
+   ${x.st!=='cancel'&&ex&&!(c.key&&c.key.st==='done')&&can('payCancel')?`<button class="ib pcx" title="Отменить платёж" aria-label="Отменить платёж" onclick="payCancelModal(${x.id})">${I('close')}</button>`:''}</div>`}
+function keepScroll(f){const m=document.getElementById('main'),y=m.scrollTop;f();m.scrollTop=y}
+function payCancelModal(id){if(!need('payCancel'))return;const x=DB.pays.find(p=>p.id===id);modal(`<h2 style="margin-top:0">Отменить платёж</h2><div>${esc(x.name)}, кв ${x.apt} — <b>${fmt(x.sum)} сом</b>. Сумма вернётся в график как неоплаченная, запись останется в журнале.</div><label class="field" style="margin-top:12px"><span>Причина</span><input id="pcWhy" placeholder="Например: ошибка в сумме"></label><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Назад</button><button class="btn gold" onclick="payCancel(${id})">Отменить платёж</button></div>`)}
+function payCancel(id){if(!need('payCancel'))return;const w=document.getElementById('pcWhy').value.trim();if(!w){toast('Укажите причину');return}
+  const x=DB.pays.find(p=>p.id===id),c=DB.clients.find(c=>c.id===x.cid);if(x.st==='cancel'||!c)return;if(c.key&&c.key.st==='done'){toast('Ключи уже выданы — отмена закрыта');return}x.a.forEach(([n,v])=>{if(!n){c.downPaid=downPaid(c)-v;return}const s=c.sched[n-1];s.paid-=v;if(s.paid<s.sum)s.paidAt=null});
+  x.st='cancel';x.why=w;audit(`Отменён платёж ${fmt(x.sum)} сом: ${x.name}, кв ${x.apt} — ${w}`);save();closeM();buildNav();keepScroll(()=>go(view.name,view.arg));toast('Платёж отменён, график пересчитан')}
+function exportPays(L){if(!need('export'))return;L=L||payShown();const cs=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv='﻿'+[['Дата','Клиент','Квартира','Сумма, сом','Способ','Принял','Менеджер','Статус','Причина отмены']].concat(L.map(x=>[new Date(x.t).toLocaleString('ru-RU'),x.name,x.apt,x.sum,x.how,x.by,MANAGERS[x.mgr],PAY_ST[x.st][1],x.why||''])).map(r=>r.map(cs).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='NOBEL-платежи.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);audit('Выгрузка платежей в Excel: '+L.length);save();toast('Выгружено платежей: '+L.length)}
+function accHome(){
+  const L=payList(period).filter(x=>x.st!=='cancel'),cl=can('clients')?mine():[],W=can('clients')?downList():[],D=cl.filter(c=>debtOf(c)>0),S=can('clients')?dueSoon(3):[],sum=A=>A.reduce((s,x)=>s+x.sum,0);
+  const row=(c,t,v)=>`<div class="fi" onclick="if(!event.target.closest('button'))go('client',${c.id})"><div class="fx"><b>${esc(c.name)}</b> <span class="mute">· кв ${c.apt} · ${t}</span></div><div class="num"><b>${fmt(v)}</b></div>${can('payAdd')?`<button class="btn gold sm" onclick="payModal(${c.id})">Принять</button>`:''}</div>`;
+  return `<div class="home"><h1>Бухгалтерия</h1>${can('pays')?`<div class="row" style="margin:6px 0 10px">${segP()}</div>
+  <div class="kpi"><span class="ok-t"><b>${fmt(sum(L))}</b> поступило</span>${PAY_HOW.map(h=>`<span><b>${fmt(sum(L.filter(x=>x.how===h)))}</b> ${h.toLowerCase()}</span>`).join('')}</div>`:''}
+  ${D.length?`<div class="kpi" style="margin-top:-4px"><span class="bad-t" style="cursor:pointer" onclick="cFilter='debt';go('clients')">${D.length} должников · ${fmt(D.reduce((s,c)=>s+debtOf(c),0))}</span></div>`:''}
+  ${cmdBar(can('ai')&&can('payAdd')?'Найти клиента или попросить ИИ: «Асанов заплатил 300 000, банк»':'Найти клиента или квартиру')}
+  ${can('clients')?`<h2>Ждём первый взнос <span class="mute" style="font-weight:500;font-size:14px">${W.length}</span></h2><div class="feed glass">${W.slice(0,10).map(c=>row(c,MANAGERS[c.mgr].split(' ')[0],downLeft(c))).join('')||'<div class="mute" style="padding:14px">Все первые взносы приняты 🎉</div>'}</div>
+  <h2>Ждём оплату · 3 дня <span class="mute" style="font-weight:500;font-size:14px">${S.length}</span></h2><div class="feed glass">${S.slice(0,10).map(({c,s})=>row(c,dstr(s.due),s.sum-s.paid)).join('')||'<div class="mute" style="padding:14px">Ближайших платежей нет</div>'}</div>`:''}</div>`}
+let payF='all',payQ='';
+const payShown=()=>{const ql=payQ.toLowerCase();return payList(period).filter(x=>(payF==='all'||x.st===payF)&&(!payQ||x.name.toLowerCase().includes(ql)||String(x.apt)===payQ))};
+function paysPage(){const P=payList(period),n=k=>k==='all'?P.length:P.filter(x=>x.st===k).length,L=payShown();
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h1 style="margin:0">Платежи</h1><div class="row">${can('export')?`<button class="btn sm" onclick="exportPays()">${I('download')}Excel</button>`:''}</div></div>
+  <div class="row" style="margin-bottom:10px">${segP()}<input class="search" id="payQ" placeholder="ФИО или № квартиры" value="${esc(payQ)}" oninput="payQ=this.value;clearTimeout(window._pq);window._pq=setTimeout(()=>{go('pays');const s=document.getElementById('payQ');s.focus();s.setSelectionRange(s.value.length,s.value.length)},250)"></div>
+  <div class="seg glass" style="margin-bottom:12px">${[['all','Все'],['ok','Проведены'],['cancel','Отменены']].map(([k,t])=>`<button class="${payF===k?'on':''}" onclick="payF='${k}';go('pays')">${t} <span class="mute">${n(k)}</span></button>`).join('')}</div>
+  <div class="mute" style="margin-bottom:8px">Итого без отменённых: <b>${fmt(L.filter(x=>x.st!=='cancel').reduce((s,x)=>s+x.sum,0))} сом</b>${L.length>80?` · показаны последние 80 из ${L.length}`:''}</div>
+  <div class="feed glass">${L.slice(0,80).map(payRow).join('')||'<div class="mute" style="padding:14px">Платежей нет</div>'}</div>`}
+
+
 /* ---- строка «найти или спросить» ---- */
-function cmdBar(ph){return `<div class="cmd glass"><span class="gi">${I('bot')}</span><input id="cmdIn" placeholder="${ph}" autocomplete="off" oninput="cmdFind(this.value)" onkeydown="if(event.key==='Enter'&&this.value.trim()){const v=this.value;this.value='';cmdFind('');openAI();aiIn.value=v;send()}"><button class="ib" title="Фото паспорта" onclick="openAI();scanPassport()">${I('camera')}</button></div><div id="cmdRes"></div>`}
+function cmdBar(ph){return `<div class="cmd glass"><span class="gi">${I('bot')}</span><input id="cmdIn" placeholder="${ph}" autocomplete="off" oninput="cmdFind(this.value)" onkeydown="if(event.key==='Enter'&&this.value.trim()&&can('ai')){const v=this.value;this.value='';cmdFind('');openAI();aiIn.value=v;send()}">${can('clientAdd')&&can('ai')?`<button class="ib" title="Фото паспорта" onclick="openAI();scanPassport()">${I('camera')}</button>`:''}</div><div id="cmdRes"></div>`}
 function cmdFind(v){const el=document.getElementById('cmdRes');if(!el)return;const q=v.trim().toLowerCase();if(q.length<2){el.innerHTML='';return}
-  const C=mine().filter(c=>c.name.toLowerCase().includes(q)||c.phone.replace(/\s/g,'').includes(q.replace(/\s/g,''))||String(c.apt)===q).slice(0,5);
+  const C=(can('clients')?mine():[]).filter(c=>c.name.toLowerCase().includes(q)||c.phone.replace(/\s/g,'').includes(q.replace(/\s/g,''))||String(c.apt)===q).slice(0,5);
   const H=myChats().filter(c=>c.name.toLowerCase().startsWith(q)).slice(0,3);
-  const A=/^\d{1,3}$/.test(q)&&aptByNum(+q)?[aptByNum(+q)]:[];
+  const A=can('chess')&&/^\d{1,3}$/.test(q)&&aptByNum(+q)?[aptByNum(+q)]:[];
   el.innerHTML=`<div class="cmdres glass">${C.map(c=>`<div class="citem" onclick="go('client',${c.id})">${GI('clients')}<div style="flex:1"><b>${esc(c.name)}</b><div class="mute" style="font-size:12.5px">кв ${c.apt} · ${c.status==='sold'?'договор':'бронь'}${debtOf(c)?' · долг '+fmt(debtOf(c)):''}</div></div></div>`).join('')}
     ${H.map(c=>`<div class="citem" onclick="go('chats','${c.id}')">${GI('chat')}<div style="flex:1"><b>${esc(c.name)}</b><div class="mute" style="font-size:12.5px">диалог · ${c.src==='wa'?'WhatsApp':'Instagram'}</div></div></div>`).join('')}
     ${A.map(a=>`<div class="citem" onclick="aptClick(${a.num})">${GI('chess')}<div style="flex:1"><b>Квартира №${a.num}</b><div class="mute" style="font-size:12.5px">${a.rooms}-комн., ${ar(a.area)} м², ${{free:'свободна',reserved:'бронь',sold:'продана'}[aptStatus(a.num)]}</div></div></div>`).join('')}
-    <div class="citem" onclick="const v=document.getElementById('cmdIn').value;document.getElementById('cmdIn').value='';cmdFind('');openAI();aiIn.value=v;send()">${GI('bot')}<div style="flex:1">Спросить ИИ: «${esc(v)}»</div><span class="mute" style="font-size:12px">Enter</span></div></div>`}
+    ${!can('ai')?(C.length||H.length||A.length?'':'<div class="mute" style="padding:10px">Ничего не найдено</div>'):`<div class="citem" onclick="const v=document.getElementById('cmdIn').value;document.getElementById('cmdIn').value='';cmdFind('');openAI();aiIn.value=v;send()">${GI('bot')}<div style="flex:1">Спросить ИИ: «${esc(v)}»</div><span class="mute" style="font-size:12px">Enter</span></div>`}</div>`}
 
 /* ---- Главная менеджера: одна лента дел ---- */
 function today(){
-  const cl=mine(),s=mgrStats(me.m,'month');
+  const cl=can('clients')?mine():[],s=mgrStats(me.m,'month');
   const it=[];
   myMeet().filter(x=>x.st==='plan'&&['сегодня','завтра'].includes(dayName(x.t))).forEach(x=>it.push({t:x.t,i:'cal',a:`<b>${dayName(x.t)} ${hm(x.t)}</b> · ${x.what}: ${esc(x.name)}`,btn:`<button class="btn sm" onclick="meetSt('${x.id}','came');go('today')">Пришёл</button>`}));
   myTasks().filter(x=>!x.done).forEach(x=>it.push({t:x.t,i:'task',a:`${esc(x.text)} <span class="mute">· ${dayName(x.t)} ${hm(x.t)}</span>`,btn:`<button class="btn sm" onclick="taskDone('${x.id}')">Готово</button>`}));
@@ -1095,8 +1326,8 @@ function today(){
   cl.filter(c=>{const n=nextDue(c);return n&&n.due<=+TODAY+3*DAY}).sort((a,b)=>overdueDays(b)-overdueDays(a)).slice(0,8).forEach(c=>{const od=overdueDays(c),n=nextDue(c);
     it.push({t:od?+TODAY-od*DAY:n.due,i:'phone',a:`<b>${esc(c.name)}</b> <span class="mute">· кв ${c.apt} ·</span> ${od?`<span class="bad-t">просрочка ${od} дн., ${fmt(debtOf(c))}</span>`:`платёж ${dstr(n.due)}, ${fmt(n.sum)}`}`,btn:`<a class="btn sm" href="tel:${c.phone.replace(/\s/g,'')}">Позвонить</a>`,go:`go('client',${c.id})`})});
   return `<div class="home"><h1>Доброе утро, ${me.name.split(' ')[0]}</h1>
-  <div class="kpi"><span><b>${cl.length}</b> клиентов</span><span><b>${s.newC}</b> сделок за месяц</span><span class="ok-t"><b>${fmt(s.coll)}</b> собрано</span>${s.debt?`<span class="bad-t" style="cursor:pointer" onclick="cFilter='debt';go('clients')"><b>${fmt(s.debt)}</b> долг</span>`:''}</div>
-  ${cmdBar('Найти клиента, квартиру или попросить ИИ: «Асанов заплатил 300 000»')}
+  <div class="kpi"><span><b>${cl.length}</b> клиентов</span><span><b>${s.newC}</b> сделок за месяц</span><span class="ok-t"><b>${fmt(s.coll)}</b> собрано</span>${s.debt&&can('clients')?`<span class="bad-t" style="cursor:pointer" onclick="cFilter='debt';go('clients')"><b>${fmt(s.debt)}</b> долг</span>`:''}</div>
+  ${cmdBar('Найти клиента, квартиру или попросить ИИ: «договор для Асанова»')}
   <h2>Сегодня <span class="mute" style="font-weight:500;font-size:14px">${it.length}</span></h2>
   <div class="feed glass">${it.map(x=>`<div class="fi" ${x.go?`onclick="if(!event.target.closest('a,button'))${x.go}"`:''}>${GI(x.i)}<div class="fx">${x.a}</div>${x.btn}</div>`).join('')||'<div class="mute" style="padding:14px">На сегодня всё сделано 🎉</div>'}</div></div>`;
 }
@@ -1125,10 +1356,10 @@ function clients(){
   if(cFilter==='res')cl=cl.filter(c=>c.status==='reserved');if(cFilter==='sold')cl=cl.filter(c=>c.status==='sold');
   if(q)cl=cl.filter(c=>c.name.toLowerCase().includes(ql)||c.phone.replace(/\s/g,'').includes(q.replace(/\s/g,''))||String(c.apt)===q);
   const n=k=>k==='debt'?mine().filter(c=>debtOf(c)>0).length:k==='res'?mine().filter(c=>c.status==='reserved').length:k==='sold'?mine().filter(c=>c.status==='sold').length:mine().length;
-  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h1 style="margin:0">Клиенты</h1><button class="btn gold sm" onclick="openAI('Новый клиент: ')">${I('plus')}Новый</button></div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h1 style="margin:0">Клиенты</h1>${can('clientAdd')&&can('ai')?`<button class="btn gold sm" onclick="openAI('Новый клиент: ')">${I('plus')}Новый</button>`:''}</div>
   <div class="row" style="margin-bottom:10px"><input class="search" placeholder="ФИО, телефон или № квартиры" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{go('clients');const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)},250)"></div>
   <div class="seg glass" style="margin-bottom:12px">${[['all','Все'],['debt','Должники'],['res','Брони'],['sold','Договоры']].map(([k,t])=>`<button class="${cFilter===k?'on':''}" onclick="cFilter='${k}';go('clients')">${t} <span class="mute">${n(k)}</span></button>`).join('')}</div>
-  <div class="feed glass">${cl.slice(0,60).map(c=>{const od=overdueDays(c);return `<div class="fi" onclick="go('client',${c.id})"><div class="av" style="width:34px;height:34px;font-size:12px">${initials(c.name)}</div><div class="fx"><b>${esc(c.name)}</b><div class="mute" style="font-size:12.5px">кв ${c.apt} · ${c.status==='sold'?'договор':'бронь'}${me.role==='dir'?' · '+MANAGERS[c.mgr].split(' ')[0]:''}</div></div>
+  <div class="feed glass">${cl.slice(0,60).map(c=>{const od=overdueDays(c);return `<div class="fi" onclick="go('client',${c.id})"><div class="av" style="width:34px;height:34px;font-size:12px">${initials(c.name)}</div><div class="fx"><b>${esc(c.name)}</b><div class="mute" style="font-size:12.5px">кв ${c.apt} · ${c.status==='sold'?'договор':'бронь'}${seeAll()?' · '+MANAGERS[c.mgr].split(' ')[0]:''}</div></div>
     <div class="num">${debtOf(c)?`<span class="bad-t"><b>${fmt(debtOf(c))}</b></span><div class="mute" style="font-size:12px">${od} дн.</div>`:`<span class="mute">${Math.round(paidSum(c)/c.P*100)}% оплачено</span>`}</div></div>`}).join('')||'<div class="mute" style="padding:14px">Ничего не найдено</div>'}</div>`;
 }
 function debt(){cFilter='debt';return clients()}
@@ -1137,7 +1368,10 @@ function debt(){cFilter='debt';return clients()}
 const _clientPage=clientPage;
 clientPage=function(id){const c=DB.clients.find(x=>x.id===id);let h=_clientPage(id);if(!c)return h;
   const ch=DB.chats.find(x=>x.phone===c.phone||x.name===c.name.split(' ')[1]&&x.mgr===c.mgr);
-  if(ch)h+=`<h2>${GI('chat')}Переписка</h2><div class="feed glass"><div class="fi" onclick="go('chats','${ch.id}')"><div class="fx">${esc(ch.msgs[ch.msgs.length-1].x.slice(0,120))}</div><button class="btn sm">Открыть</button></div></div>`;
+  if(me.role==='mgr'&&c.mgr!==me.m)return h;
+  if(ch&&can('chats'))h+=`<h2>${GI('chat')}Переписка</h2><div class="feed glass"><div class="fi" onclick="go('chats','${ch.id}')"><div class="fx">${esc(ch.msgs[ch.msgs.length-1].x.slice(0,120))}</div><button class="btn sm">Открыть</button></div></div>`;
+  const P=DB.pays.filter(x=>x.cid===c.id).sort((a,b)=>b.t-a.t);
+  if(can('pays')&&P.length)h+=`<h2>${GI('coins')}Платежи клиента</h2><div class="feed glass">${P.slice(0,8).map(payRow).join('')}</div>`;
   return h};
 SVG.plus='<path d="M12 5v14M5 12h14"/>';
 
@@ -1149,19 +1383,23 @@ function toast(t){const e=document.getElementById('toast');e.textContent=t;e.sty
 /* =================== ИИ-ПОМОЩНИК =================== */
 let draft={}, scanned=null;
 const msgs=document.getElementById('msgs'), aiIn=document.getElementById('aiIn');
+const AI_PH=aiIn.placeholder;
 aiIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-function openAI(pre){toggleMore(false);document.getElementById('ai').classList.add('on');document.getElementById('aiBtn').style.display='none';if(pre){aiIn.value=pre;}aiIn.focus();aiIn.setSelectionRange(aiIn.value.length,aiIn.value.length)}
-function closeAI(){document.getElementById('ai').classList.remove('on');if(me)document.getElementById('aiBtn').style.display='flex'}
+function openAI(pre){if(!need('ai'))return;document.querySelector('#ai .aif .ib').style.display=can('clientAdd')?'':'none';aiIn.placeholder=can('clientAdd')?AI_PH:me.role==='key'?'Например: «запиши кв 54 на ключи завтра в 12»':'Например: «Асанов заплатил 300 000, банк»';toggleMore(false);document.getElementById('ai').classList.add('on');document.getElementById('aiBtn').style.display='none';if(pre){aiIn.value=pre;}aiIn.focus();aiIn.setSelectionRange(aiIn.value.length,aiIn.value.length)}
+function closeAI(){document.getElementById('ai').classList.remove('on');if(me&&can('ai'))document.getElementById('aiBtn').style.display='flex'}
 function addM(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 function chips(list){document.getElementById('chips').innerHTML=list.map(c=>`<button class="chip" onclick="aiIn.value=this.textContent;send()">${c}</button>`).join('')}
 function resetAI(){msgs.innerHTML='';draft={};scanned=null;
-  addM('a',me.role==='dir'?'Здравствуйте! Я ИИ-помощник NOBEL. Спросите про продажи, сборы, менеджеров, встречи, диалоги ассистентов и расходы на ИИ — отвечу по данным из офисного сервера. «Что ты умеешь?» — полный список.':'Здравствуйте! Я ваш ИИ-помощник. Оформлю клиента по фото паспорта, проведу платёж, посчитаю рассрочку, соберу договор, запишу на показ, поставлю задачу и отвечу клиенту в WhatsApp. Ничего не сохраняю без вашего подтверждения. «Что ты умеешь?» — полный список.');
+  if(me.role==='key'){addM('a','Здравствуйте! Я ИИ-помощник по выдаче ключей. Покажу, кому можно выдавать, запишу клиента, подготовлю акт. Ничего не сохраняю без вашего подтверждения.');chips(['Что ты умеешь?','Кому можно выдать ключи?','Кто записан на ключи?','Кому выданы ключи?']);return}
+  if(me.role==='acc'){addM('a','Здравствуйте! Я ИИ-помощник бухгалтерии. Проведу платёж, покажу, кто не внёс первый взнос, посчитаю поступления, ожидаемые платежи и долги, выгружу в Excel. Ничего не сохраняю без вашего подтверждения.');chips(['Что ты умеешь?','Кто не внёс первый взнос?','Сколько поступило сегодня?','Какие платежи ждём на этой неделе?','Кто должен?','Выгрузи платежи']);return}
+  addM('a',me.role==='dir'?'Здравствуйте! Я ИИ-помощник NOBEL. Спросите про продажи, сборы, менеджеров, встречи, диалоги ассистентов и расходы на ИИ — отвечу по данным из офисного сервера. «Что ты умеешь?» — полный список.':'Здравствуйте! Я ваш ИИ-помощник. Оформлю клиента по фото паспорта, посчитаю рассрочку, соберу договор, запишу на показ, поставлю задачу и отвечу клиенту в WhatsApp. Ничего не сохраняю без вашего подтверждения. «Что ты умеешь?» — полный список.');
   chips(me.role==='dir'?['Что ты умеешь?','Итоги недели','Кто сегодня не заходил?','Сравни ноябрь и октябрь','Кто хуже всех по сборам за месяц?','Сколько потратили на ИИ?']:['Что ты умеешь?','Что у меня сегодня?','Темирбеков Эмир, кв '+FREE(2)+', рассрочка 24 мес, взнос 30%','Посчитай кв '+FREE(2)+' на 36 мес, взнос 30%','Напомни должникам','Напомни завтра в 11 позвонить Акылай']);
 }
 function think(fn,ms=700){const t=addM('a','<span class="typing"><i></i><i></i><i></i></span>');setTimeout(()=>{t.remove();fn()},ms)}
 function send(){const v=aiIn.value.trim();if(!v)return;aiIn.value='';addM('u',esc(v));think(()=>answer(v))}
-function voice(){addM('sys','🎤 Слушаю… (демо: распознаю речь)');setTimeout(()=>{aiIn.value='Алиева Айгерим, телефон 0555 123 456, квартира '+FREE(1)+', рассрочка на 2 года, первый взнос 40%';send()},1200)}
+function voice(){addM('sys','🎤 Слушаю… (демо: распознаю речь)');setTimeout(()=>{aiIn.value=me.role==='key'?'Кому можно выдать ключи?':!can('clientAdd')?'Сколько поступило за неделю?':'Алиева Айгерим, телефон 0555 123 456, квартира '+FREE(1)+', рассрочка на 2 года, первый взнос 40%';send()},1200)}
 function scanPassport(){
+  if(!need('clientAdd'))return;
   addM('u','📷 Фото паспорта');
   addM('sys','Распознаю на сервере в офисе — фото никуда не отправляется…');
   think(()=>{scanned={name:'Алиева Айгерим',pin:'12003199500123',passport:'ID1234567',born:'03.12.1995',issued:'МКК 211041, 15.06.2021'};
@@ -1170,7 +1408,7 @@ function scanPassport(){
     chips(['кв '+FREE(1)+', 24 мес, взнос 40%, телефон 0555 123 456','Свободные 1-комн.']);
   },1600);
 }
-function fromLead(id){const l=DB.leads.find(x=>x.id===id);openAI();addM('sys',`Заявка из ${l.src==='wa'?'WhatsApp':'Instagram'}: ${esc(l.name)}`);
+function fromLead(id){if(!need('clientAdd'))return;const l=DB.leads.find(x=>x.id===id);openAI();addM('sys',`Заявка из ${l.src==='wa'?'WhatsApp':'Instagram'}: ${esc(l.name)}`);
   const free=APT.filter(a=>aptStatus(a.num)==='free'&&(/3-комн/.test(l.text)?a.rooms===3:/1-комн/.test(l.text)?a.rooms===1:a.rooms===2)).slice(0,4);
   const months=/2 года|24/.test(l.text)?24:/12/.test(l.text)?12:/36/.test(l.text)?36:24, down=/30%/.test(l.text)?30:30, m212=/№212/.test(l.text);
   Object.assign(draft,{name:l.name,phone:l.phone,months,down,src:l.src==='wa'?'WhatsApp':'Instagram',lead:id});
@@ -1194,16 +1432,17 @@ function answer(v){
   if(smart(v))return;
   const t=v.toLowerCase(), cl=mine();
   // вопросы
-  if(/долж|просроч/.test(t)&&!/кв\s*\d/.test(t)){const d=cl.filter(c=>debtOf(c)>0).sort((a,b)=>debtOf(b)-debtOf(a)).slice(0,5);
-    return addM('a',`${me.role==='dir'?'Самые большие долги':'Ваши должники'} (${cl.filter(c=>debtOf(c)>0).length} всего):\n`+d.map((c,i)=>`${i+1}. <a href="#" onclick="go('client',${c.id});return false" class="gold-t">${esc(c.name)}</a> — ${fmt(debtOf(c))} сом, ${overdueDays(c)} дн.${me.role==='dir'?' · '+MANAGERS[c.mgr].split(' ')[0]:''}`).join('\n')+'\n\nНапоминания в WhatsApp этим клиентам уже отправлены.')}
-  if(/свободн/.test(t)){const r=t.match(/(\d)\s*-?\s*(?:комн|к\b|х)/),mx=t.match(/до\s*(\d+)\s*м/);const L=APT.filter(a=>aptStatus(a.num)==='free'&&(!r||a.rooms===+r[1])&&(!mx||a.area<=+mx[1]));
-    return addM('a',`Свободно ${L.length} квартир${r?' '+r[1]+'-комн':''}${mx?' до '+mx[1]+' м²':''}. Например:\n`+L.slice(0,6).map(a=>`№${a.num} — ${ar(a.area)} м², ${a.floor} эт., секция ${a.sec}, ${fmt(priceOf(a))} сом`).join('\n')+'\n\nНапишите «оформить кв …», и я заведу клиента.')}
-  if(/собрал|сбор|собрали/.test(t)&&!/хуж|лучш/.test(t)){if(me.role==='dir'){const S=MANAGERS.map((_,i)=>mgrStats(i,'month'));return addM('a',`За ноябрь собрано ${fmt(S.reduce((s,x)=>s+x.coll,0))} сом. Больше всех — ${MANAGERS[S.sort((a,b)=>b.coll-a.coll)[0].m]}.`)}
+  if(/долж|просроч/.test(t)&&!/кв\s*\d/.test(t)){if(!can('clients'))return denyAI();const d=cl.filter(c=>debtOf(c)>0).sort((a,b)=>debtOf(b)-debtOf(a)).slice(0,5);
+    return addM('a',`${seeAll()?'Самые большие долги':'Ваши должники'} (${cl.filter(c=>debtOf(c)>0).length} всего):\n`+d.map((c,i)=>`${i+1}. <a href="#" onclick="go('client',${c.id});return false" class="gold-t">${esc(c.name)}</a> — ${fmt(debtOf(c))} сом, ${overdueDays(c)} дн.${seeAll()?' · '+MANAGERS[c.mgr].split(' ')[0]:''}`).join('\n')+'\n\nНапоминания в WhatsApp этим клиентам уже отправлены.')}
+  if(/свободн/.test(t)){if(!can('chess'))return denyAI();const r=t.match(/(\d)\s*-?\s*(?:комн|к\b|х)/),mx=t.match(/до\s*(\d+)\s*м/);const L=APT.filter(a=>aptStatus(a.num)==='free'&&(!r||a.rooms===+r[1])&&(!mx||a.area<=+mx[1]));
+    return addM('a',`Свободно ${L.length} квартир${r?' '+r[1]+'-комн':''}${mx?' до '+mx[1]+' м²':''}. Например:\n`+L.slice(0,6).map(a=>`№${a.num} — ${ar(a.area)} м², ${a.floor} эт., секция ${a.sec}, ${fmt(priceOf(a))} сом`).join('\n')+(can('clientAdd')?'\n\nНапишите «оформить кв …», и я заведу клиента.':''))}
+  if(/собрал|сбор|собрали/.test(t)&&!/хуж|лучш/.test(t)){if(seeAll()){if(!can('dash'))return denyAI();const S=MANAGERS.map((_,i)=>mgrStats(i,'month'));return addM('a',`За ноябрь собрано ${fmt(S.reduce((s,x)=>s+x.coll,0))} сом. Больше всех — ${MANAGERS[S.sort((a,b)=>b.coll-a.coll)[0].m]}.`)}
     const s=mgrStats(me.m,'month');return addM('a',`За ноябрь вы собрали ${fmt(s.coll)} сом, оформили ${s.newC} сделок. Долг ваших клиентов — ${fmt(s.debt)} сом.`)}
-  if(/хуж|лучш|рейтинг/.test(t)){if(me.role!=='dir')return addM('a','Рейтинг менеджеров видит только директор.');
+  if(/хуж|лучш|рейтинг/.test(t)){if(!can('dash'))return addM('a','Рейтинг менеджеров закрыт для вашей роли. Доступ открывает директор.');
     const S=MANAGERS.map((_,i)=>mgrStats(i,'month')).sort((a,b)=>a.coll-b.coll);const w=S[0],b=S[S.length-1];
     return addM('a',`За месяц меньше всех собрал(а) <b>${MANAGERS[w.m]}</b> — ${fmt(w.coll)} сом, ${w.newC} сделок, долг клиентов ${fmt(w.debt)} сом.\nЛучше всех — <b>${MANAGERS[b.m]}</b>: ${fmt(b.coll)} сом.\n<a href="#" class="gold-t" onclick="go('mgr',${w.m});return false">Открыть кабинет ${MANAGERS[w.m].split(' ')[0]} →</a>`)}
   // регистрация клиента
+  if(!can('clientAdd'))return addM('a','Не понял. Напишите «Что ты умеешь?» — покажу команды. Оформление клиентов для вашей роли закрыто.');
   // директор тоже оформляет клиентов — выбирает менеджера в карточке
   Object.assign(draft,Object.fromEntries(Object.entries(parse(v)).filter(([k,x])=>x!=null)));
   if(/полн|100%|без рассроч/.test(t)){draft.down=100;draft.months=0}
@@ -1233,15 +1472,16 @@ ${dup?'<div class="bad-t" style="font-size:12px;margin-top:6px">⚠️ Клие�
 function mgrSelect(){const l=DB.leads.find(x=>x.id===draft.lead);const cnt=MANAGERS.map((_,i)=>DB.clients.filter(c=>c.mgr===i).length);const def=l?l.mgr:cnt.indexOf(Math.min(...cnt));
   return `<select id="pM" style="width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 6px">${MANAGERS.map((m,i)=>`<option value="${i}" ${i===def?'selected':''}>${m}${!l&&i===def?' — меньше всех клиентов':''}</option>`).join('')}</select>`}
 function commit(btn){
+  if(!need('clientAdd'))return;
   draft.name=document.getElementById('pN').value.trim()||draft.name;draft.phone=document.getElementById('pP').value.trim()||draft.phone||'—';draft.pin=document.getElementById('pI').value.trim()||draft.pin||'';
   btn.closest('.row').innerHTML='<span class="ok-t">Сохранено ✓</span>';
   const a=aptByNum(draft.apt),P=priceOf(a);
-  const c=mkClient({name:draft.name,phone:draft.phone,pin:draft.pin,passport:draft.passport||'',apt:a.num,status:'reserved',mgr:me.role==='dir'?+document.getElementById('pM').value:me.m,P,down:draft.down,months:Math.max(draft.months,1),deal:new Date(TODAY),bad:0,src:draft.src||'Офис',docs:scanned?['Паспорт (скан)']:[]},DB);
+  const c=mkClient({name:draft.name,phone:draft.phone,pin:draft.pin,passport:draft.passport||'',apt:a.num,status:'reserved',mgr:me.role!=='mgr'?+document.getElementById('pM').value:me.m,P,down:draft.down,months:Math.max(draft.months,1),deal:new Date(TODAY),bad:0,src:draft.src||'Офис',docs:scanned?['Паспорт (скан)']:[]},DB);
   c.contract='BL-'+(1000+c.id);c.docs.push('Договор','График платежей');
-  DB.clients.push(c); if(draft.lead)DB.leads=DB.leads.filter(l=>l.id!==draft.lead); save(); buildNav();
-  addM('a',`Готово ✅\n• Клиент заведён в базу (сервер в офисе)${me.role==='dir'?'\n• Закреплён за менеджером '+MANAGERS[c.mgr]+', ему пришло уведомление':''}\n• Квартира №${a.num} — в брони, шахматка обновлена\n• График на ${c.months} мес. создан, напоминания включены\n• Договор ${c.contract} собран\n<a href="#" class="gold-t" onclick="go('client',${c.id});return false">Открыть карточку →</a> · <a href="#" class="gold-t" onclick="contract(${c.id});return false">Договор →</a>`);
+  DB.clients.push(c); c.downPaid=0; audit(`Оформлен клиент: ${c.name}, кв ${c.apt}`); if(draft.lead)DB.leads=DB.leads.filter(l=>l.id!==draft.lead); save(); buildNav();
+  addM('a',`Готово ✅\n• Клиент заведён в базу (сервер в офисе)${me.role!=='mgr'?'\n• Закреплён за менеджером '+MANAGERS[c.mgr]+', ему пришло уведомление':''}\n• Квартира №${a.num} — в брони, шахматка обновлена\n• График на ${c.months} мес. создан, напоминания включены\n• Договор ${c.contract} собран${c.downSum?`\n• Бухгалтерия получила уведомление: первый взнос ${fmt(c.downSum)} сом`:''}\n<a href="#" class="gold-t" onclick="go('client',${c.id});return false">Открыть карточку →</a>${can('contract')?` · <a href="#" class="gold-t" onclick="contract(${c.id});return false">Договор →</a>`:''}`);
   draft={};scanned=null; if(view.name!=='client')go(view.name,view.arg);
-  chips(['Кто из моих должен?','Сколько я собрал за месяц?']);
+  chips(me.role!=='mgr'?['Кто должен?']:['Кто из моих должен?','Сколько я собрал за месяц?']);
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');</script>
