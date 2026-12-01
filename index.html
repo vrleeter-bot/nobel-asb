@@ -1160,13 +1160,13 @@ const noAccess=()=>`<div class="card glass">${I('lock')} Этот раздел �
 function audit(x){DB.audit.unshift({t:NOW(),who:me.name,role:ROLE[me.role][0],x});DB.audit.length=Math.min(DB.audit.length,300)}
 const SEC_PERM={clients:'clients',client:'clients',debt:'clients',chess:'chess',chats:'chats',leads:'chats',calc:'calc',meet:'meet',cab:'cab',usage:'usage',logins:'logins',dash:'dash',mgrs:'dash',mgr:'dash',pays:'pays',keys:'keys',access:'access'};
 const SECS=[['clients','clients','Клиенты'],['pays','coins','Платежи'],['keys','keys','Выдача ключей'],['chats','chat','Диалоги'],['chess','chess','Шахматка'],['dash','dash','Сводка'],['asst','gear','Мой ассистент'],['cab','keys','Ассистенты и кабинеты'],['meet','cal','Встречи'],['calc','calc','Калькулятор рассрочки'],['usage','bot','Расходы на ИИ'],['access','lock','Роли и доступы'],['logins','logins','Журнал'],['notif','bell','Уведомления']];
-const NAVS={dir:['clients','chats','chess'],mgr:['clients','chats','chess'],acc:['pays','clients','chess'],key:['clients','chess']};
+const NAVS={dir:['clients','chats','chess'],mgr:['clients','chats','chess'],acc:['pays','clients','chess'],key:['keys','clients','chess']};
 const sec=k=>SECS.find(x=>x[0]===k);
-const navList=()=>[[home(),me.role==='mgr'?'today':me.role==='key'?'keys':'dash',me.role==='key'?(can('keys')?'Ключи':'Главная'):'Главная']].concat(NAVS[me.role].filter(can).map(sec));
-const menuList=()=>{const N=navList().map(x=>x[0]);return SECS.filter(([k])=>!N.includes(k)&&(k==='asst'?me.role==='mgr'&&can('asst'):!SEC_PERM[k]||can(SEC_PERM[k])))};
+const navList=()=>NAVS[me.role].filter(can).map(k=>k==='keys'?['keys','keys','Ключи']:sec(k)); // главная открывается по логотипу
+const menuList=()=>{const N=[home(),...navList().map(x=>x[0])].filter(k=>k!=='notif');return SECS.filter(([k])=>!N.includes(k)&&(k==='asst'?me.role==='mgr'&&can('asst'):!SEC_PERM[k]||can(SEC_PERM[k])))};
 function buildNav(){
   const L=navList(),unread=myChats().filter(c=>c.unread).length,wait=me.role==='acc'&&can('clients')?downList().length:me.role==='key'&&can('keys')?keyList('plan').filter(c=>dayName(c.key.t)==='сегодня').length:0;
-  const badge=k=>k==='chats'&&unread?`<span class="bd">${unread}</span>`:(k==='acc'||k==='keys')&&wait?`<span class="bd">${wait}</span>`:'';
+  const badge=k=>k==='chats'&&unread?`<span class="bd">${unread}</span>`:k==='keys'&&wait?`<span class="bd">${wait}</span>`:'';
   const on=k=>view.name===k?'class="on"':'';
   document.getElementById('nav').innerHTML=L.map(([k,i,t])=>`<button data-k="${k}" ${on(k)} onclick="go('${k}')">${GI(i)}${t}${badge(k)}</button>`).join('');
   const M=L.map(([k,i,t])=>`<button data-k="${k}" ${on(k)} onclick="go('${k}')">${GI(i)}${t}${badge(k)?'<i class="mdot"></i>':''}</button>`);
