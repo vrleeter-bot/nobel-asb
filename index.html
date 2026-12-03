@@ -136,6 +136,93 @@ tr.click:hover td{background:var(--gold-wash)}
 .ap.reserved{background:var(--res-bg);color:var(--res-tx)}
 .ap.sold{background:var(--sold-bg);color:var(--sold-tx)}
 .ap.mine{border-color:var(--gold)}
+.cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.cstat{background:var(--glass);border:1px solid var(--glass-bd);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.cstat b{font-size:12px;color:var(--mute);font-weight:600}.cstat span{font-size:22px;font-weight:800}.cstat small{font-size:11.5px;color:var(--mute)}
+.lvbar.glass{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;overflow-x:auto;padding:8px 10px;border-radius:14px;scrollbar-width:thin}
+.lvbar .mute{font-size:12px;white-space:nowrap}
+.lvbar .lv{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:34px;height:32px;border-radius:9px;border:1px solid var(--glass-bd);background:var(--glass);cursor:pointer;font-weight:700;font-size:13px;flex:none;padding:0 8px}
+.lvbar .lv.pk{color:var(--mute)}.lvbar .lv.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.house{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr 1.15fr;grid-template-rows:auto 1fr auto;gap:10px}
+.blk{border-radius:14px;padding:10px}.blk.empty{border:1px dashed var(--line);opacity:.6}
+.blk h3{font-size:12px;margin:0 0 8px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.unit{border-radius:10px;padding:6px 8px;cursor:pointer;border:1.5px solid transparent;display:flex;flex-direction:column;line-height:1.2;transition:transform .1s}
+.unit:hover{transform:translateY(-1px)}.unit b{font-size:15px}.unit small{font-size:11px;opacity:.85}
+.unit.big{grid-column:1/-1}
+.unit.free{background:var(--free-bg);color:var(--free-tx)}.unit.reserved{background:var(--res-bg);color:var(--res-tx)}.unit.sold{background:var(--sold-bg);color:var(--sold-tx)}
+.unit.mine{border-color:var(--gold)}
+.yard{grid-area:2/2/4/5;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);min-height:120px;gap:2px}
+.yard div{font-weight:700}.yard small{font-size:12px}
+.pkwrap{border-radius:14px;padding:8px;overflow-x:auto}
+.pk{position:relative;min-width:900px;width:100%}
+.pk img{width:100%;height:100%;display:block;border-radius:8px;opacity:.9}
+@media (prefers-color-scheme:dark){.pk img{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.9)}}
+.pdot,.sdot{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;cursor:pointer;border:1px solid rgba(0,0,0,.15)}
+.pdot{width:2.1%;height:4.4%;min-width:16px;border-radius:5px}.pdot.h{width:4.4%;height:2.1%}
+.sdot{padding:1px 4px;border-radius:5px;font-size:9px}
+.pdot.free,.sdot.free{background:var(--free-bg);color:var(--free-tx)}.pdot.reserved,.sdot.reserved{background:var(--res-bg);color:var(--res-tx)}.pdot.sold,.sdot.sold{background:var(--sold-bg);color:var(--sold-tx)}
+@media (max-width:760px){.cstats{grid-template-columns:1fr 1fr}.house{grid-template-columns:1fr 1fr;grid-template-rows:none}.house .blk{grid-area:auto!important}.yard{display:none}}
+
+/* ---- ночной чертёж: паркинг и 1 этаж ---- */
+.pkwrap.night{background:linear-gradient(160deg,#1b2326,#12181a);border:1px solid #2a3437;padding:10px;box-shadow:0 18px 40px -22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
+.pk.night{container-type:inline-size;animation:pkIn .45s cubic-bezier(.2,.8,.2,1)}
+.pk.night img,.pk.night img{filter:invert(1) hue-rotate(180deg) grayscale(1) brightness(.78) contrast(1.25)!important;opacity:.62;mix-blend-mode:screen}
+@keyframes pkIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+.pkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.pkbar .chip2{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-bd);font-size:13px}
+.pkbar .chip2 i{width:10px;height:18px;border-radius:3px;display:inline-block}
+.car{position:absolute;transform:translate(-50%,-50%);cursor:pointer;transition:transform .18s,filter .18s;animation:carIn .5s cubic-bezier(.2,.8,.2,1) var(--d,0ms) backwards;display:flex;align-items:center;justify-content:center}
+.car span{position:relative;font-size:max(6.5px,.6cqw);font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);letter-spacing:-.02em}
+.car.sold,.car.reserved{-webkit-mask:var(--cm) center/100% 100% no-repeat;mask:var(--cm) center/100% 100% no-repeat}
+.car.sold{background:var(--cw) center/100% 100% no-repeat,linear-gradient(90deg,#4f585c,#a3acb0 45%,#7c868a 60%,#4f585c)}
+.car.reserved{background:var(--cw) center/100% 100% no-repeat,linear-gradient(90deg,#b5741c,#ffd38a 45%,#e7a443 60%,#b5741c)}
+.car.free{border:1.5px dashed rgba(111,220,160,.95);border-radius:3px;background:rgba(111,220,160,.14);box-shadow:0 0 10px rgba(111,220,160,.35),inset 0 0 6px rgba(111,220,160,.25)}
+.car.free span{color:#9ff0c2;text-shadow:0 0 6px rgba(111,220,160,.8)}
+.car:hover{transform:translate(-50%,-50%) scale(1.4);z-index:3;filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
+@keyframes carIn{from{opacity:0;transform:translate(-50%,-50%) translateY(-14px) scale(.7)}}
+.pk.night .sdot{border:1px solid;font-size:max(7px,.6cqw);padding:2px 5px;border-radius:5px;backdrop-filter:blur(2px);transition:transform .15s}
+.pk.night .sdot:hover{transform:translate(-50%,-50%) scale(1.25);z-index:3}
+.pk.night .sdot.free{background:rgba(111,220,160,.16);color:#9ff0c2;border-color:rgba(111,220,160,.8)}
+.pk.night .sdot.reserved{background:rgba(240,184,90,.2);color:#ffd38a;border-color:rgba(240,184,90,.85)}
+.pk.night .sdot.sold{background:rgba(140,150,154,.25);color:#c3cacd;border-color:rgba(160,170,174,.6)}
+.gsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gsvg polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke;transition:fill-opacity .2s,filter .2s;animation:gIn .7s ease both}
+.gsvg polygon.free{fill:#6fdca0;fill-opacity:.22;stroke:#7ff0b0;filter:drop-shadow(0 0 6px rgba(111,220,160,.6))}
+.gsvg polygon.reserved{fill:#f0b85a;fill-opacity:.25;stroke:#ffcf7a;filter:drop-shadow(0 0 6px rgba(240,184,90,.55))}
+.gsvg polygon.sold{fill:#8a9498;fill-opacity:.3;stroke:#b5bec2}
+.gsvg polygon:hover{fill-opacity:.5}
+@keyframes gIn{from{fill-opacity:0;stroke-opacity:0}}
+.glab{position:absolute;transform:translate(-50%,-50%);background:rgba(18,24,26,.82);border:1px solid rgba(255,255,255,.12);color:#eef2f2;border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.25;text-align:center;cursor:pointer;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:pkIn .5s .25s both}
+.glab b{display:block;font-size:13.5px}.glab small{color:#aab4b6}
+.glab .pill{margin-top:4px;display:inline-block;font-size:11px}
+.bpin{position:absolute;transform:translate(-50%,-50%);background:var(--gold);color:var(--on-gold);font-weight:800;font-size:12px;border-radius:999px;padding:5px 10px;cursor:pointer;box-shadow:0 0 0 4px rgba(224,181,128,.25),0 6px 16px rgba(0,0,0,.4);white-space:nowrap;transition:transform .15s;animation:pkIn .5s .35s both}
+.bpin:hover{transform:translate(-50%,-50%) scale(1.1)}
+.blk.tw-go{cursor:pointer;transition:transform .15s,box-shadow .15s}.blk.tw-go:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
+.blk h3 .tw-ic{float:right;color:var(--gold);font-weight:800;letter-spacing:0;text-transform:none}
+/* ---- башня блока ---- */
+.modal.tower-m{width:min(560px,100%);padding:18px 18px 0;animation:twUp .55s cubic-bezier(.16,1,.3,1)}
+@keyframes twUp{from{transform:translateY(70vh);opacity:.2}}
+.tw-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}.tw-head h2{margin:0}.tw-head .mute{font-size:13px}
+.tower{position:relative;margin:0 auto;width:min(440px,100%);padding:0 14px;background:linear-gradient(90deg,#222b2e,#344246 50%,#222b2e);border-radius:6px 6px 0 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 30px 50px -30px rgba(0,0,0,.6)}
+.tw-roof{height:18px;margin:0 -22px;background:linear-gradient(#45555a,#2b3639);border-radius:6px 6px 2px 2px;position:relative;animation:twRow .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*38ms) backwards}
+.tw-roof:after{content:'BELES';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#e0b580;font-size:10px;font-weight:800;letter-spacing:.35em}
+.tw-fl{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:2px solid #1a2124;animation:twRow .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*38ms) backwards;transform-origin:bottom}
+.tw-fl.cur{box-shadow:0 0 0 2px var(--gold);border-radius:6px}
+.tw-n{width:22px;flex:none;text-align:right;color:#8b989b;font-size:11px;font-weight:700}
+.tw-w{display:flex;gap:6px;flex:1}
+.tw-a{flex:1;min-width:0;height:34px;border-radius:4px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:transform .15s,box-shadow .15s;font:inherit}
+.tw-a b{font-size:12.5px}.tw-a small{font-size:9.5px;opacity:.85}
+.tw-a.free{background:linear-gradient(160deg,#c9f7dc,#6fcf9b);color:#14402a;box-shadow:0 0 12px rgba(111,220,160,.45)}
+.tw-a.reserved{background:linear-gradient(160deg,#ffe2a8,#e9a646);color:#4a300a;box-shadow:0 0 12px rgba(240,184,90,.4)}
+.tw-a.sold{background:linear-gradient(160deg,#55666b,#2c373a);color:#a9b5b8}
+.tw-a.mine{outline:2px solid var(--gold);outline-offset:1px}
+.tw-a:hover{transform:scale(1.08);z-index:2}
+.tw-g{background:linear-gradient(#3e4d52,#2a3437);padding:8px 0}
+.tw-g .tw-a{height:46px}
+.tw-base{height:14px;margin:0 -16px;background:linear-gradient(#5a5248,#3a342d);border-radius:3px}
+.tw-scroll{max-height:68vh;overflow:auto;padding:4px 0 18px;margin:0 -18px;padding-left:18px;padding-right:18px}
+@keyframes twRow{from{opacity:0;transform:translateY(26px) scaleY(.4)}}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:8px 0 14px;flex-wrap:wrap}
 .legend i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 /* modal */
@@ -416,7 +503,7 @@ main.full .bub{max-width:min(70%,720px)}
 <div class="ov" id="ov" onclick="if(event.target===this)closeM()"><div class="modal glass" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js"></script>
+<script src="objects.js"></script>
 <script>
 /* =================== иконки (как в ассистенте NOBEL + линейные SVG) =================== */
 const SVG={
@@ -449,7 +536,7 @@ const TODAY = new Date(2026,10,28);
 const DAY = 864e5;
 const NOW = () => { const n=new Date(), d=new Date(TODAY); d.setHours(n.getHours(), n.getMinutes(), n.getSeconds()); return +d; };
 const MANAGERS = ['Айжан Токтосунова','Нурлан Асанов','Бектур Жумабаев','Эльмира Садыкова','Тимур Исаков','Гульназ Абдыкадырова','Азамат Мамытов','Динара Осмонова','Улан Бакиров','Мээрим Шаршеева'];
-const DIRECTOR='Алмаз Темиров', ACC='Салтанат Орозбаева', KEYM='Жаныбек Сыдыков';
+const DIRECTOR='Алмаз Темиров', ACC='Салтанат Орозбаева', KEYM='Жаныбек Сыдыков', LAW='Айпери Мамбетова';
 const FIRST = ['Нурбек','Айгерим','Бакыт','Жылдыз','Эрлан','Чолпон','Максат','Асель','Данияр','Каныкей','Руслан','Айпери','Самат','Нургуль','Адилет','Бермет','Талант','Акылай','Марат','Элиза','Канат','Салтанат','Ислам','Айдай'];
 const LAST = ['Асанов','Алиева','Абдыкеримов','Токтогулова','Мамбетов','Иманалиева','Кадыров','Сыдыкова','Омуралиев','Жээнбекова','Бейшеналиев','Турдубаева','Эсенов','Касымова','Акматов','Усенова','Рысбаев','Орозова','Байышев','Капарова'];
 
@@ -461,8 +548,15 @@ function rnd(seed){let s=seed>>>0||1;return()=>((s=Math.imul(s^(s>>>15),22468225
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const initials = n => n.split(' ').map(x=>x[0]).slice(0,2).join('');
 
-const sortedA = [...APTS].sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[3]-b[3]);
-const APT = sortedA.map((x,i)=>({id:x[0],sec:x[1],floor:x[2],n:x[3],rooms:x[4],area:x[5],num:i+1}));
+/* шахматка BELES по корректуре проекта (objects.js): 516 квартир, 1 этаж, паркинг −2/−1/+1 */
+const APT = OBJECTS.apts.map((x,i)=>({id:x[0]+'-'+x[1]+'-'+x[2],sec:x[0],floor:x[1],n:x[2],rooms:x[3],area:x[4],studio:x[5],num:i+1}));
+const KIND = {office:'Офис',commerce:'Коммерческое помещение',storage:'Кладовая',parking:'Машиноместо'};
+const OBJ = [
+  ...OBJECTS.ground.map(([n,k,a,b])=>({key:'G'+n,kind:k,n,area:a,sec:b,level:'1'})),
+  ...OBJECTS.storages.map(([l,n,a,x,y])=>({key:'S'+l+'_'+n,kind:'storage',n,area:a,level:l,x,y})),
+  ...OBJECTS.parking.map(([l,n,x,y,h])=>({key:'P'+l+'_'+n,kind:'parking',n,level:l,x,y,h}))];
+const objByKey = k => OBJ.find(o=>o.key===k);
+const objName = o => o.kind==='parking'?`Машиноместо ${o.level} / №${o.n}`:o.kind==='storage'?`Кладовая ${o.level} / №${o.n}`:`${KIND[o.kind]} №${o.n}`;
 const aptByNum = n => APT.find(a=>a.num===+n);
 const ar = x => String(x).replace('.',',');
 const FREE = r => APT.find(a=>a.rooms===r&&a.floor>6&&aptStatus(a.num)==='free').num;
@@ -499,7 +593,7 @@ function mkClient(o,db){
   dueNow.forEach((s,i)=>{ if(i < dueNow.length-(o.bad||0)){s.paid=s.sum;s.paidAt=s.due+((hash(o.name+i)%5)-2)*DAY} });
   return {id:db.nextId++,name:o.name,phone:o.phone,pin:o.pin||'',passport:o.passport||'',apt:o.apt,status:o.status,mgr:o.mgr,P:o.P,down:o.down,downSum:down,months:o.months,deal:+o.deal,sched,src:o.src||'Офис',contract:o.status==='sold'?'BL-'+String(1000+db.nextId):null,docs:o.docs||['Паспорт (скан)'].concat(o.status==='sold'?['Договор','График платежей']:[])};
 }
-const KEY='nobel_asb_proto_v1';
+const KEY='nobel_asb_proto_v2';
 let DB; try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!DB||!DB.clients) DB=genDB();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));
 function resetDemo(){DB=genDB();save();buildNav();go(view.name,view.arg);toast('Демо-данные восстановлены')}
@@ -512,6 +606,7 @@ const debtOf = c => c.sched.filter(s=>s.due<=+TODAY&&s.paid<s.sum).reduce((s,x)=
 const overdueDays = c => {const f=c.sched.find(s=>s.due<=+TODAY&&s.paid<s.sum);return f?Math.floor((+TODAY-f.due)/DAY):0};
 const nextDue = c => c.sched.find(s=>s.paid<s.sum);
 const aptStatus = n => {const c=DB.clients.find(c=>c.apt===n);return c?c.status:'free'};
+const objStatus = o => {if(DB.obj&&DB.obj[o.key])return DB.obj[o.key];const h=hash(o.key)%100;return h<(o.kind==='parking'?30:o.kind==='storage'?25:34)?'sold':h<(o.kind==='parking'?40:42)?'reserved':'free'};
 const mine = () => seeAll()?DB.clients:DB.clients.filter(c=>c.mgr===me.m);
 function periodStart(p){return p==='day'?+TODAY:p==='week'?+TODAY-6*DAY:p==='month'?+new Date(2026,10,1):+new Date(2026,0,1)}
 function mgrStats(m,p){
@@ -528,11 +623,11 @@ function mgrStats(m,p){
 /* =================== вход =================== */
 let me=null, code='';
 const lwho=document.getElementById('lwho');
-lwho.innerHTML=`<option value="dir">Директор — ${DIRECTOR}</option><option value="acc">Бухгалтерия — ${ACC}</option><option value="key">Выдача ключей — ${KEYM}</option>`+MANAGERS.map((m,i)=>`<option value="${i}">Менеджер — ${m}</option>`).join('');
+lwho.innerHTML=`<option value="dir">Директор — ${DIRECTOR}</option><option value="acc">Бухгалтерия — ${ACC}</option><option value="key">Отдел по работе с клиентами — ${KEYM}</option><option value="law">Юрист — ${LAW}</option>`+MANAGERS.map((m,i)=>`<option value="${i}">Менеджер — ${m}</option>`).join('');
 function step2(){if(DB.blocked.includes(lwho.value)){toast('Вход закрыт директором');return}code=String(1000+Math.floor(Math.random()*9000));document.getElementById('tgcode').textContent=code;document.getElementById('l1').style.display='none';document.getElementById('l2').style.display='block';const i=document.getElementById('lcode');i.value='';i.focus();setTimeout(()=>{i.value=code},900)}
 function enter(){
   if(document.getElementById('lcode').value!==code){toast('Неверный код');return}
-  const v=lwho.value; me = v==='dir'?{role:'dir',name:DIRECTOR}:v==='acc'?{role:'acc',name:ACC}:v==='key'?{role:'key',name:KEYM}:{role:'mgr',m:+v,name:MANAGERS[+v]};
+  const v=lwho.value; me = v==='dir'?{role:'dir',name:DIRECTOR}:v==='acc'?{role:'acc',name:ACC}:v==='key'?{role:'key',name:KEYM}:v==='law'?{role:'law',name:LAW}:{role:'mgr',m:+v,name:MANAGERS[+v]};
   DB.log.unshift({t:NOW(),who:me.role==='dir'?'Директор':me.name,dev:/Mobi/.test(navigator.userAgent)?'Телефон · сейчас':'ПК · сейчас',ok:true});save();
   document.getElementById('login').style.display='none';document.getElementById('app').style.display='flex';document.getElementById('aiBtn').style.display=can('ai')?'flex':'none';
   document.getElementById('meAv').textContent=initials(me.name);document.getElementById('meName').textContent=me.name;document.getElementById('meRole').textContent=ROLE[me.role][1];
@@ -639,20 +734,95 @@ function debt(){
   <div class="tbl glass"><table><thead><tr><th>Клиент</th><th>Кв.</th><th class="num">Долг</th><th>Просрочка</th>${seeAll()?'<th class="hide-m">Менеджер</th>':''}<th class="hide-m">Напоминание</th></tr></thead><tbody>
   ${cl.map(c=>{const od=overdueDays(c);return `<tr class="click" onclick="go('client',${c.id})"><td>${esc(c.name)}</td><td>№${c.apt}</td><td class="num bad-t">${fmt(debtOf(c))}</td><td><span class="pill ${od>30?'bad':'reserved'}">${od} дн.</span></td>${seeAll()?`<td class="hide-m mute">${MANAGERS[c.mgr]}</td>`:''}<td class="hide-m mute">WhatsApp · ${dstr(+TODAY-(od%3)*DAY)}</td></tr>`}).join('')}</tbody></table></div>`;
 }
-function chess(){
-  const secs=[...new Set(APT.map(a=>a.sec))];
-  const cnt={free:0,reserved:0,sold:0}; APT.forEach(a=>cnt[aptStatus(a.num)]++);
-  return `<h1>Шахматка BELES</h1><div class="sub">606 квартир · свободно ${cnt.free} · бронь ${cnt.reserved} · продано ${cnt.sold}</div>
-  <div class="legend"><span><i style="background:#173a2a"></i>Свободна</span><span><i style="background:#4a3712"></i>Бронь</span><span><i style="background:#2b2e33"></i>Продана</span>${me.role==='mgr'?'<span><i style="border:1px solid var(--gold)"></i>Мой клиент</span>':''}</div>
-  <div class="chess glass">${secs.map(s=>{const A=APT.filter(a=>a.sec===s),F=[...new Set(A.map(a=>a.floor))].sort((a,b)=>b-a);
-   return `<div class="sec"><h3>Секция ${s}</h3>${F.map(f=>`<div class="fl"><span class="fn">${f}</span>${A.filter(a=>a.floor===f).sort((a,b)=>a.n-b.n).map(a=>{const st=aptStatus(a.num),c=DB.clients.find(c=>c.apt===a.num);
-     return `<div class="ap ${st} ${c&&me.role==='mgr'&&c.mgr===me.m?'mine':''}" title="№${a.num} · ${a.rooms}-комн. · ${ar(a.area)} м² · ${fmt(priceOf(a))} сом" onclick="aptClick(${a.num})">${a.num}</div>`}).join('')}</div>`).join('')}</div>`}).join('')}</div>`;
+let CH={lv:'3'};
+const LEVELS=['-2','-1','+1',...Array.from({length:23},(_,i)=>String(i+1))];
+const LV_NAME=l=>l==='-2'?'Паркинг −2':l==='-1'?'Паркинг −1':l==='+1'?'Паркинг +1':l+' этаж';
+// блоки на плане дома: буква П, как на чертежах (Блок 1 — левый нижний, по часовой стрелке)
+const BLOCK_POS={2:'1/1/3/2',1:'3/1/4/2',3:'1/2/2/3',4:'1/3/2/4',5:'1/4/2/5',6:'1/5/3/6',7:'3/5/4/6'};
+function chessCounts(){
+  const c={apt:{free:0,reserved:0,sold:0},com:{free:0,reserved:0,sold:0},storage:{free:0,reserved:0,sold:0},parking:{free:0,reserved:0,sold:0}};
+  APT.forEach(a=>c.apt[aptStatus(a.num)]++);
+  OBJ.forEach(o=>c[o.kind==='office'||o.kind==='commerce'?'com':o.kind][objStatus(o)]++);
+  return c;
 }
+function chess(){
+  const c=chessCounts(), L=CH.lv, sum=k=>c[k].free+c[k].reserved+c[k].sold;
+  const stat=(t,k)=>`<div class="cstat"><b>${t}</b><span>${sum(k)}</span><small>свободно ${c[k].free} · бронь ${c[k].reserved} · продано ${c[k].sold}</small></div>`;
+  const lvBtn=l=>`<button class="lv ${l===L?'on':''} ${/^[-+]/.test(l)?'pk':''}" onclick="CH.lv='${l}';keepScroll(()=>go('chess'))">${l.replace('-','−')}</button>`;
+  return `<h1>Шахматка BELES</h1><div class="sub">по корректуре проекта · ${APT.length} квартир, 1 этаж, паркинг на 3 уровнях</div>
+  <div class="cstats">${stat('Квартиры','apt')}${stat('Офисы и коммерция','com')}${stat('Кладовые','storage')}${stat('Машиноместа','parking')}</div>
+  <div class="lvbar glass"><span class="mute">Паркинг</span>${['-2','-1','+1'].map(lvBtn).join('')}<span class="mute" style="margin-left:8px">Этаж</span>${LEVELS.slice(3).map(lvBtn).join('')}</div>
+  <div class="row" style="justify-content:space-between;align-items:center;margin:10px 0 6px"><h2 style="margin:0">${LV_NAME(L)}</h2>
+  <div class="legend" style="margin:0"><span><i style="background:var(--free-bg)"></i>Свободно</span><span><i style="background:var(--res-bg)"></i>Бронь</span><span><i style="background:var(--sold-bg)"></i>Продано</span>${me.role==='mgr'?'<span><i style="border:1.5px solid var(--gold)"></i>Мой клиент</span>':''}</div></div>
+  ${/^[-+]/.test(L)?chessParking(L):L==='1'?chessGround():chessFloor(+L)}`;
+}
+function chessFloor(f){
+  const blocks=[1,2,3,4,5,6,7].map(b=>{
+    let tiles;
+    if(f===1){const G=OBJ.filter(o=>o.level==='1'&&o.sec===b);
+      tiles=G.length?G.map(o=>{const st=objStatus(o);return `<div class="unit big ${st}" onclick="objClick('${o.key}')"><b>${o.kind==='office'?'Офис':'Коммерция'} ${o.n}</b><small>${ar(o.area)} м²</small></div>`}).join(''):`<div class="mute" style="font-size:12px">${b===4?'Главный вход, холл':'Подъезд, холл'}</div>`}
+    else{const A=APT.filter(a=>a.sec===b&&a.floor===f).sort((x,y)=>x.n-y.n);
+      if(!A.length) return `<div class="blk empty" style="grid-area:${BLOCK_POS[b]}"><h3>Блок ${b}</h3><div class="mute" style="font-size:12px">${f>16?'нет этажа':''}</div></div>`;
+      tiles=A.map(a=>{const st=aptStatus(a.num),cl=DB.clients.find(x=>x.apt===a.num);
+        return `<div class="unit ${st} ${cl&&me.role==='mgr'&&cl.mgr===me.m?'mine':''}" onclick="aptClick(${a.num})" title="№${a.num} · ${a.rooms}-комн.${a.studio?' '+a.studio:''} · ${ar(a.area)} м²"><b>${a.num}</b><small>${a.rooms}к${a.studio?'с':''} · ${ar(a.area)}</small></div>`}).join('')}
+    return `<div class="blk glass tw-go" style="grid-area:${BLOCK_POS[b]}" title="Показать весь блок" onclick="if(!event.target.closest('.unit'))tower(${b})"><h3>Блок ${b}<span class="tw-ic">башня ↑</span></h3><div class="units">${tiles}</div></div>`}).join('');
+  const onF=f===1?OBJ.filter(o=>o.level==='1').length+' помещений':APT.filter(a=>a.floor===f).length+' квартир';
+  return `<div class="house">${blocks}<div class="yard"><div>Двор</div><small>${onF} на этаже</small>${f===1?'':`<small>${f===2?'план 2 этажа':f<=16?'типовой этаж 3–16':'этажи 17–23'}</small>`}</div></div>`;
+}
+const CAR_PT={'-2':[23,53,150],'-1':[23,53,150],'+1':[29,68,170]}; // значок машины на чертеже, pt и dpi листа
+const CAR_SVG=(h,win)=>{const g=win?'<path d="M3.6 18.2h12.8l-1.5-5.6q-4.9-1.6-9.8 0z" fill="rgba(16,24,30,.8)"/><path d="M4.4 31h11.2l-.6 4.2q-5 1.3-10 0z" fill="rgba(16,24,30,.75)"/><rect x="5" y="19.5" width="10" height="10.5" rx="2" fill="rgba(255,255,255,.16)"/><path d="M3 4q7-3 14 0" stroke="rgba(255,255,255,.5)" stroke-width="1" fill="none"/><rect x="3" y="41.6" width="3.5" height="1.2" rx=".5" fill="#ff5b4d"/><rect x="13.5" y="41.6" width="3.5" height="1.2" rx=".5" fill="#ff5b4d"/>':'<path d="M4 1.5Q10-.3 16 1.5q3.2 1.2 3.2 6.5v30q0 5.2-4 5.6H4.8q-4-.4-4-5.6V8q0-5.3 3.2-6.5z"/><ellipse cx="0.6" cy="15" rx="1.2" ry="1.6"/><ellipse cx="19.4" cy="15" rx="1.2" ry="1.6"/>';
+  const svg=h?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 0 46 20" preserveAspectRatio="none"><g transform="translate(44 0) rotate(90)">${g}</g></svg>`:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 0 22 44" preserveAspectRatio="none">${g}</svg>`;
+  return `url('data:image/svg+xml,${encodeURIComponent(svg)}')`};
+const CARV=CAR_SVG(0,0),CARH=CAR_SVG(1,0),WINV=CAR_SVG(0,1),WINH=CAR_SVG(1,1);
+function chessParking(L){
+  const P=OBJECTS.plans[L], O=OBJ.filter(o=>o.level===L), [cw,ch,dpi]=CAR_PT[L];
+  const W=cw*dpi/72/P.w*100, H=ch*dpi/72/P.h*100, Wh=ch*dpi/72/P.w*100, Hh=cw*dpi/72/P.h*100;
+  const cnt={free:0,reserved:0,sold:0};let i=0;
+  const dots=O.map(o=>{const st=objStatus(o);
+    if(o.kind==='parking'){cnt[st]++;const d=(i++%48)*14;
+      return `<div class="car ${st}" style="left:${o.x}%;top:${o.y}%;width:${o.h?Wh:W}%;height:${o.h?Hh:H}%;--d:${d}ms;--cm:${o.h?CARH:CARV};--cw:${o.h?WINH:WINV}" title="Машиноместо №${o.n} · ${{free:'свободно',reserved:'бронь',sold:'продано'}[st]}" onclick="objClick('${o.key}')"><span>${o.n}</span></div>`}
+    return `<div class="sdot ${st}" style="left:${o.x}%;top:${o.y}%" title="Кладовая №${o.n} · ${ar(o.area)} м²" onclick="objClick('${o.key}')">К${o.n}</div>`}).join('');
+  const np=O.filter(o=>o.kind==='parking').length, ns=O.filter(o=>o.kind==='storage').length;
+  return `<div class="pkbar"><span class="chip2"><i style="border:1.5px dashed #3f9d6c;background:#e3f0e8"></i>свободно <b>${cnt.free}</b></span><span class="chip2"><i style="background:linear-gradient(90deg,#b5741c,#ffd38a,#b5741c)"></i>бронь <b>${cnt.reserved}</b></span><span class="chip2"><i style="background:linear-gradient(90deg,#4f585c,#a3acb0,#4f585c)"></i>продано <b>${cnt.sold}</b></span><span class="mute" style="font-size:12.5px">${np} машиномест${ns?` · ${ns} кладовых`:''} · номера временные, придут из АСБ</span></div>
+  <div class="pkwrap night"><div class="pk night" style="aspect-ratio:${P.w}/${P.h}"><img src="${P.img}" alt="${LV_NAME(L)}">${dots}</div></div>`;
+}
+// 1 этаж по чертежу: помещения подсвечены, подъезды — входы в башни блоков
+const G1_ENT={1:[0.191,0.67],2:[0.171,0.297],3:[0.314,0.126],4:[0.512,0.172],5:[0.706,0.122],6:[0.836,0.293],7:[0.825,0.67]}; // подписи «Подъезд» на листе АР-6
+const G1_CLIP=[0.06,0.045,0.955,0.815];
+function chessGround(){
+  const P=OBJECTS.ground1, O=OBJ.filter(o=>o.level==='1'), C=G1_CLIP, stN={free:'Свободно',reserved:'Бронь',sold:'Продано'};
+  const pts=o=>P.rooms[o.n]||[], cen=o=>{const p=pts(o);return [p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length]};
+  const poly=O.map((o,i)=>`<polygon class="${objStatus(o)}" style="animation-delay:${i*90}ms" points="${pts(o).map(q=>q.join(',')).join(' ')}" onclick="objClick('${o.key}')"><title>${objName(o)}</title></polygon>`).join('');
+  const labs=O.map(o=>{const [x,y]=cen(o),st=objStatus(o);return `<div class="glab" style="left:${x}%;top:${y}%" onclick="objClick('${o.key}')"><b>${o.kind==='office'?'Офис':'Коммерция'} ${o.n}</b><small>${ar(o.area)} м² · блок ${o.sec}</small><br><span class="pill ${st}">${stN[st]}</span></div>`}).join('');
+  const pins=Object.entries(G1_ENT).map(([b,[fx,fy]])=>`<div class="bpin" style="left:${(fx-C[0])/(C[2]-C[0])*100+2}%;top:${(fy-C[1])/(C[3]-C[1])*100}%" title="Показать весь блок ${b}" onclick="tower(${b})">Блок ${b} ↑</div>`).join('');
+  return `<div class="pkbar"><span class="mute" style="font-size:12.5px">${O.length} помещений: ${O.filter(o=>o.kind==='office').length} офиса и ${O.filter(o=>o.kind==='commerce').length} коммерции · по чертежу корректуры (лист АР-6) · нажмите на «Блок», чтобы открыть всю башню</span></div>
+  <div class="pkwrap night"><div class="pk night" style="aspect-ratio:${P.w}/${P.h}"><img src="${P.img}" alt="1 этаж"><svg class="gsvg" viewBox="0 0 100 100" preserveAspectRatio="none">${poly}</svg>${labs}${pins}</div></div>`;
+}
+// башня блока: все этажи снизу вверх
+function tower(b){
+  const A=APT.filter(a=>a.sec===b), fl=[...new Set(A.map(a=>a.floor))].sort((x,y)=>y-x), G=OBJ.filter(o=>o.level==='1'&&o.sec===b);
+  const st=a=>aptStatus(a.num), c={free:0,reserved:0,sold:0};A.forEach(a=>c[st(a)]++);
+  const n=fl.length+1, cur=+CH.lv;
+  const row=(f,i)=>{const L=A.filter(a=>a.floor===f).sort((x,y)=>x.n-y.n);
+    return `<div class="tw-fl ${f===cur?'cur':''}" style="--i:${i}"><span class="tw-n">${f}</span><div class="tw-w">${L.map(a=>{const cl=DB.clients.find(x=>x.apt===a.num);return `<button class="tw-a ${st(a)} ${cl&&me.role==='mgr'&&cl.mgr===me.m?'mine':''}" title="№${a.num} · ${a.rooms}-комн. · ${ar(a.area)} м²" onclick="closeM();aptClick(${a.num})"><b>${a.num}</b><small>${a.rooms}к · ${ar(a.area)}</small></button>`}).join('')}</div></div>`};
+  modal(`<div class="tw-head"><div style="flex:1"><h2>Блок ${b}</h2><div class="mute">${fl.length+1} ${[2,3,4].includes((fl.length+1)%10)&&![12,13,14].includes((fl.length+1)%100)?'этажа':'этажей'} · ${A.length} квартир · свободно ${c.free} · бронь ${c.reserved} · продано ${c.sold}</div></div><button class="ib" onclick="closeM()" title="Закрыть">✕</button></div>
+  <div class="tw-scroll"><div class="tower"><div class="tw-roof" style="--i:${n}"></div>${fl.map((f,k)=>row(f,n-1-k)).join('')}
+  <div class="tw-fl tw-g ${cur===1?'cur':''}" style="--i:0"><span class="tw-n">1</span><div class="tw-w">${G.length?G.map(o=>`<button class="tw-a ${objStatus(o)}" onclick="objClick('${o.key}')"><b>${o.kind==='office'?'Офис':'Коммерция'} ${o.n}</b><small>${ar(o.area)} м²</small></button>`).join(''):`<div class="tw-a sold" style="cursor:default"><b>Подъезд</b><small>${b===4?'главный вход, холл':'холл'}</small></div>`}</div></div></div><div class="tw-base"></div></div>`);
+  const m=document.getElementById('modal');m.classList.add('tower-m');
+  const sc=m.querySelector('.tw-scroll'),cr=m.querySelector('.tw-fl.cur');sc.scrollTop=cr?cr.offsetTop-sc.clientHeight/2:sc.scrollHeight;
+}
+function objClick(key){
+  const o=objByKey(key), st=objStatus(o), stN={free:'Свободно',reserved:'Бронь',sold:'Продано'}[st];
+  const where=o.kind==='parking'||o.kind==='storage'?`Паркинг, уровень ${o.level.replace('-','−')}`:`1 этаж, блок ${o.sec}`;
+  modal(`<h2 style="margin-top:0">${objName(o)}</h2><div class="kv"><div>Где</div><div>${where}</div>${o.area?`<div>Площадь</div><div>${ar(o.area)} м²</div>`:''}<div>Статус</div><div><span class="pill ${st}">${stN}</span></div></div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Закрыть</button>${st==='free'&&can('clientAdd')?`<button class="btn gold" onclick="objReserve('${key}')">Забронировать</button>`:''}</div>`);
+}
+function objReserve(key){const o=objByKey(key);DB.obj=DB.obj||{};DB.obj[key]='reserved';audit(`Бронь: ${objName(o)}`);save();closeM();keepScroll(()=>go('chess'));toast(objName(o)+' — в брони')}
 function aptClick(n){
   const a=aptByNum(n),c=DB.clients.find(c=>c.apt===n);
   if(c&&can('clients')&&seeClient(c)) return go('client',c.id);
-  modal(`<h2 style="margin-top:0">Квартира №${n}</h2><div class="kv"><div>Секция / этаж</div><div>${a.sec} / ${a.floor}</div><div>Комнат</div><div>${a.rooms}</div><div>Площадь</div><div>${ar(a.area)} м²</div><div>Цена</div><div>${fmt(priceOf(a))} сом <span class="mute">(демо-цена)</span></div><div>Статус</div><div><span class="pill ${aptStatus(n)}">${{free:'Свободна',reserved:'Бронь',sold:'Продана'}[aptStatus(n)]}</span>${c?` <span class="mute">· ${seeClient(c)?'карточка клиента закрыта для вашей роли':'клиент другого менеджера'}</span>`:''}</div></div>
-   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Закрыть</button>${can('calc')?`<button class="btn" onclick="closeM();go('calc',{apt:${n}})">${I('calc')}Рассчитать рассрочку</button>`:''}${c||!can('clientAdd')||!can('ai')?'':`<button class="btn gold" onclick="closeM();openAI('Оформить квартиру №${n}: ')">Оформить через ИИ</button>`}</div>`);
+  modal(`<h2 style="margin-top:0">Квартира №${n}</h2><div class="kv"><div>Блок / этаж</div><div>${a.sec} / ${a.floor}</div><div>Комнат</div><div>${a.rooms}${a.studio?' ('+a.studio+')':''}</div><div>Площадь</div><div>${ar(a.area)} м²</div><div>Цена</div><div>${fmt(priceOf(a))} сом <span class="mute">(демо-цена)</span></div><div>Статус</div><div><span class="pill ${aptStatus(n)}">${{free:'Свободна',reserved:'Бронь',sold:'Продана'}[aptStatus(n)]}</span>${c?` <span class="mute">· ${seeClient(c)?'карточка клиента закрыта для вашей роли':'клиент другого менеджера'}</span>`:''}</div></div>
+   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeM()">Закрыть</button>${!c&&can('clientAdd')&&can('calc')?`<button class="btn gold" onclick="closeM();calcStart(${n})">${I('calc')}Оформить в рассрочку</button>`:''}${c||!can('clientAdd')||!can('ai')?'':`<button class="btn" onclick="closeM();openAI('Оформить квартиру №${n}: ')">${I('bot')}Через ИИ</button>`}</div>`);
 }
 function clientPage(id){
   const c=DB.clients.find(x=>x.id===id); if(!c) return '<div class="mute">Клиент не найден</div>';
@@ -662,7 +832,7 @@ function clientPage(id){
   <div class="row" style="margin:14px 0 14px;justify-content:space-between"><div class="row"><div class="av" style="width:44px;height:44px">${initials(c.name)}</div><div><h1 style="margin:0">${esc(c.name)}</h1><div class="mute">${c.phone} · источник: ${c.src} · менеджер: ${MANAGERS[c.mgr]}</div></div></div>
   <div class="row">${can('keysAct')&&['ready','plan','act'].includes(keySt(c))?`<button class="btn" onclick="keyPlan(${c.id})" ${keySt(c)==='act'?'hidden style="display:none"':''}>${I('cal')}Записать на ключи</button><button class="btn gold" onclick="${keySt(c)==='act'?'keyPaper':'keyAct'}(${c.id})">${I('keys')}${keySt(c)==='act'?'Акт на подпись':'Составить акт'}</button>`:''}${can('transfer')?`<button class="btn" onclick="transferModal(${c.id})">${I('clients')}Передать</button>`:''}${can(c.status==='sold'?'cancelDeal':'status')?`<button class="btn" onclick="cancelDeal(${c.id})">${I('close')}${c.status==='sold'?'Расторгнуть':'Снять бронь'}</button>`:''}${can('calc')?`<button class="btn" onclick="go('calc',{apt:${c.apt},client:DB.clients.find(x=>x.id===${c.id})})">${I('print')}График на печать</button>`:''}${can('payAdd')?`<button class="btn ${me.role==='acc'?'gold':''}" onclick="payModal(${c.id})">${I('coins')}Принять платёж</button>`:''}${can('contract')?`<button class="btn gold" onclick="contract(${c.id})">${I('doc')}Договор в один клик</button>`:''}</div></div>
   <div class="grid2"><div class="card glass"><div class="kv">
-    <div>Квартира</div><div>№${c.apt} · секция ${a.sec}, этаж ${a.floor} · ${a.rooms}-комн., ${ar(a.area)} м²</div>
+    <div>Квартира</div><div>№${c.apt} · блок ${a.sec}, этаж ${a.floor} · ${a.rooms}-комн., ${ar(a.area)} м²</div>
     <div>Статус</div><div><span class="pill ${c.status}">${c.status==='sold'?'Договор':'Бронь'}</span> с ${dstr(c.deal)}</div>
     <div>Стоимость</div><div>${fmt(c.P)} сом</div><div>Первый взнос</div><div>${c.down}% · ${fmt(c.downSum)} сом</div>
     <div>Рассрочка</div><div>${c.months} мес. по ${fmt(monthly)} сом</div>
@@ -696,7 +866,7 @@ function contract(id){if(!need('contract'))return;const c=DB.clients.find(x=>x.i
   modal(`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row">${GI('doc')}<b>Договор собран автоматически</b></div><span class="mute" style="font-size:12px">шаблон NOBEL · данные из карточки</span></div>
   <div class="paper"><h3>ДОГОВОР № ${c.contract}</h3><div class="c">о долевом участии в строительстве · г. Бишкек, ${TODAY.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}</div>
   <p>Строительная компания «NOBEL», именуемая в дальнейшем «Застройщик», и гражданин(ка) <b>${esc(c.name)}</b>, ПИН ${c.pin}, паспорт ${c.passport}, именуемый(ая) в дальнейшем «Дольщик», заключили настоящий договор о нижеследующем.</p>
-  <p>1. Застройщик передаёт Дольщику квартиру <b>№${c.apt}</b> в ЖК «BELES», секция ${a.sec}, этаж ${a.floor}, количество комнат — ${a.rooms}, проектная площадь — ${ar(a.area)} м².</p>
+  <p>1. Застройщик передаёт Дольщику квартиру <b>№${c.apt}</b> в ЖК «BELES», блок ${a.sec}, этаж ${a.floor}, количество комнат — ${a.rooms}, проектная площадь — ${ar(a.area)} м².</p>
   <p>2. Стоимость квартиры составляет <b>${fmt(c.P)} (${words(c.P)}) сом</b>.</p>
   <p>3. Первоначальный взнос — ${fmt(c.downSum)} (${words(c.downSum)}) сом. Остаток оплачивается в рассрочку на ${c.months} мес. ежемесячными платежами по ${fmt(c.sched[0].sum)} сом согласно Приложению № 1 (график платежей).</p>
   <p class="mute" style="color:#777">… остальные пункты — из шаблона договора NOBEL …</p></div>
@@ -730,18 +900,19 @@ function calc(arg){
   if(arg&&arg.apt){const a=aptByNum(arg.apt);Object.assign(CP,{apt:a.num,area:ar(a.area),price:priceOf(a)});if(arg.client){const c=arg.client;Object.assign(CP,{client:c.name,phone:c.phone,down:c.downSum,term:c.months,base:c.sched[0].sum,every:0,mode:'add'})}}
   const f=(k,l,t='number',x='')=>`<label class="field" style="margin:0"><span>${l}</span><input data-c="${k}" type="${t}" value="${esc(CP[k])}" ${x} oninput="calcSet(this)"></label>`;
   const sel=(k,l,o)=>`<label class="field" style="margin:0"><span>${l}</span><select data-c="${k}" onchange="calcSet(this)">${o.map(([v,t])=>`<option value="${v}" ${String(CP[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
-  return `<h1>Калькулятор рассрочки</h1><div class="sub">Гибкий график: ежемесячный платёж + крупный платёж каждые 2, 3 или 6 месяцев. Печать на A4 для клиента.</div>
+  return `<div class="row" style="align-items:center;gap:10px"><button class="btn sm" onclick="calcBack()">← Назад</button><h1 style="margin:0">Оформление рассрочки${CP.apt?' · кв №'+esc(CP.apt):''}</h1></div><div class="sub">Клиент, квартира и график платежей. Гибкий график: ежемесячный платёж + крупный платёж каждые 2, 3 или 6 месяцев. Сохраняется только по кнопке «Оформить клиента».</div>
   <div class="card glass"><div class="cgrid">
     ${f('client','ФИО клиента','text','placeholder="Иванов Иван"')}${f('phone','Телефон','text','placeholder="+996 …"')}
-    <label class="field" style="margin:0"><span>Квартира № (BELES)</span><div class="row" style="flex-wrap:nowrap;gap:6px"><input data-c="apt" type="number" value="${esc(CP.apt)}" oninput="calcApt(this)" style="flex:1"><button class="btn sm" onclick="go('chess')" title="Выбрать в шахматке">${I('chess')}</button></div></label>
+    <label class="field" style="margin:0"><span>Квартира № (BELES)</span><div class="row" style="flex-wrap:nowrap;gap:6px"><input data-c="apt" type="number" value="${esc(CP.apt)}" oninput="calcApt(this)" style="flex:1"><button class="btn sm" onclick="calcPick=1;go('chess')" title="Выбрать в шахматке">${I('chess')}</button></div></label>
     ${f('area','Площадь, м²','text')}${f('price','Стоимость, сом')}${f('down','Первый взнос, сом')}${f('term','Срок, месяцев','number','min="1"')}${f('base','Ежемесячный платёж, сом')}
     ${sel('every','Крупный платёж',[[0,'нет — равные платежи'],[2,'каждый 2-й месяц'],[3,'каждый 3-й месяц'],[6,'каждый 6-й месяц']])}
     ${sel('mode','В месяц крупного платежа',[['add','ежемесячный + доля остатка'],['replace','только доля остатка']])}
     ${f('start','Дата первого платежа','date')}
     ${sel('round','Округлять до, сом',[[1,'1'],[100,'100'],[1000,'1 000'],[10000,'10 000']])}
+    ${me.role!=='mgr'&&can('clientAdd')?sel('mgr','Менеджер',MANAGERS.map((m,i)=>[i,m])):''}
   </div>
   <div class="row" style="margin-top:14px"><button class="btn sm" onclick="calcEqual()">Равные платежи на весь срок</button>
-  <div class="sp"></div><button class="btn" onclick="CP=calcDefaults();go('calc')">${I('reset')}Очистить</button>${can('clientAdd')&&can('ai')?`<button class="btn" onclick="calcToAI()">${I('bot')}Оформить клиента</button>`:''}<button class="btn gold" onclick="calcPrint()">${I('print')}Печать / PDF</button></div></div>
+  <div class="sp"></div><button class="btn" onclick="CP=calcDefaults();go('calc')">${I('reset')}Очистить</button><button class="btn" onclick="calcPrint()">${I('print')}График на печать</button>${can('clientAdd')?`<button class="btn gold" onclick="calcCommit()">✓ Оформить клиента</button>`:''}</div></div>
   <div id="calcOut">${calcOut()}</div>`;
 }
 function calcSet(el){CP[el.dataset.c]=el.value;try{localStorage.setItem('nobel_calc_v1',JSON.stringify(CP))}catch(e){}document.getElementById('calcOut').innerHTML=calcOut()}
@@ -775,7 +946,7 @@ function calcPrint(){
   let el=document.getElementById('printSheet');if(!el){el=document.createElement('div');el.id='printSheet';document.body.appendChild(el)}
   el.style.setProperty('--rh',rh.toFixed(2)+'mm');el.style.setProperty('--fs',Math.min(13,Math.max(8,rh*1.65)).toFixed(1)+'px');
   el.innerHTML=`<div class="ps-head"><img src="static/logo.svg" alt="NOBEL"><div class="ps-doc">ГРАФИК ПЛАТЕЖЕЙ ПО РАССРОЧКЕ<br>от ${dstr(TODAY)}</div></div>
-  <div class="ps-info"><div>Клиент: <b>${esc(CP.client||'—')}</b></div><div>Телефон: <b>${esc(CP.phone||'—')}</b></div><div>Объект: <b>ЖК BELES</b></div><div>Квартира №: <b>${esc(CP.apt||'—')}</b> ${CP.area?'('+esc(CP.area)+' м²)':''}${a?', секция '+a.sec+', этаж '+a.floor:''}</div></div>
+  <div class="ps-info"><div>Клиент: <b>${esc(CP.client||'—')}</b></div><div>Телефон: <b>${esc(CP.phone||'—')}</b></div><div>Объект: <b>ЖК BELES</b></div><div>Квартира №: <b>${esc(CP.apt||'—')}</b> ${CP.area?'('+esc(CP.area)+' м²)':''}${a?', блок '+a.sec+', этаж '+a.floor:''}</div></div>
   <div class="ps-sum"><div><span>Стоимость</span><b>${fmt(p.price)} с</b></div><div><span>Первый взнос</span><b>${fmt(p.down)} с</b></div><div><span>Ежемесячно</span><b>${fmt(p.base)} с</b></div><div><span>${+CP.every?'Каждый '+CP.every+'-й месяц':'Срок'}</span><b>${+CP.every?fmt(p.bigAmt)+' с':p.term+' мес.'}</b></div></div>
   <div class="ps-tables" style="grid-template-columns:repeat(${cols},1fr)">${t}</div>
   <div class="ps-total">ИТОГО к оплате: <b>${fmt(p.price)} сом</b> · платежей: ${p.sched.length}${p.down>0?' + первый взнос':''} · срок ${p.term} мес.</div>
@@ -783,6 +954,26 @@ function calcPrint(){
   <div class="ps-sign"><div>Продавец: ______________________ / подпись</div><div>Покупатель: ______________________ / подпись</div></div>`;
   setTimeout(()=>window.print(),50);
 }
+let calcFrom=null,calcPick=0;
+function calcStart(apt,extra){if(calcPick&&CP){calcPick=0;go('calc',apt?{apt}:undefined);return}const cnt=MANAGERS.map((_,i)=>DB.clients.filter(c=>c.mgr===i).length);calcFrom=view&&view.name!=='calc'?{name:view.name,arg:view.arg}:calcFrom;
+  CP=Object.assign(calcDefaults(),{mgr:cnt.indexOf(Math.min(...cnt))},extra||{});go('calc',apt?{apt}:undefined)}
+function calcBack(){const f=calcFrom||{name:'chess'};calcFrom=null;go(f.name,f.arg)}
+function calcCommit(){
+  if(!need('clientAdd'))return;
+  const a=aptByNum(+CP.apt),nm=(CP.client||'').trim(),ph=(CP.phone||'').trim();
+  if(!nm){toast('Укажите ФИО клиента');return}
+  if(!ph){toast('Укажите телефон клиента');return}
+  if(!a){toast('Выберите квартиру');return}
+  if(aptStatus(a.num)!=='free'){toast('Квартира №'+a.num+' уже не свободна — выберите другую');return}
+  const p=planCalc(CP);if(p.warn.length){toast('Проверьте график: '+p.warn[0]);return}
+  if(!(p.price>0)||p.down<0||p.down>p.price){toast('Проверьте стоимость и первый взнос');return}
+  const mgr=me.role==='mgr'?me.m:+CP.mgr||0;
+  const c=mkClient({name:nm,phone:ph,apt:a.num,status:'reserved',mgr,P:p.price,down:Math.round(p.down/p.price*100),months:p.sched.length,deal:new Date(TODAY),bad:0,src:'Офис',docs:[]},DB);
+  c.downSum=p.down;c.sched=p.sched.map((r,i)=>({n:i+1,due:+r.date,sum:r.amt,paid:0,paidAt:null}));
+  c.contract='BL-'+(1000+c.id);c.docs.push('Договор','График платежей');c.downPaid=0;
+  DB.clients.push(c);audit(`Оформлен клиент: ${c.name}, кв ${c.apt}, рассрочка ${c.months} мес.`);save();buildNav();
+  CP=calcDefaults();calcFrom=null;go('client',c.id);
+  toast(`Клиент оформлен: кв №${a.num} в брони, график на ${c.months} мес. создан`+(me.role!=='mgr'?', менеджер '+MANAGERS[mgr]:''))}
 function calcToAI(){const p=planCalc(CP);openAI();aiIn.value=`${CP.client?CP.client+', ':''}${CP.phone?'телефон '+CP.phone+', ':''}кв ${CP.apt}, рассрочка ${p.term} мес, взнос ${p.price?Math.round(p.down/p.price*100):0}%`;}
 
 
@@ -819,7 +1010,7 @@ function ensureExtras(db){
   }
   if(!db.meet){db.meet=[];const r2=rnd(55);db.chats.forEach(c=>{if(/субботу|завтра|выходные/.test(c.msgs.map(m=>m.x).join(' '))){const d=new Date(TODAY);d.setDate(d.getDate()+(/завтра/.test(c.msgs.map(m=>m.x).join(' '))?1:7-d.getDay()||7));d.setHours(/15:00/.test(c.msgs.map(m=>m.x).join(' '))?15:12,0,0,0);db.meet.push({id:'M'+db.meet.length,mgr:c.mgr,name:c.name,phone:c.phone,t:+d,what:'Показ BELES',st:'plan',chat:c.id})}});
     for(let i=0;i<12;i++){const d=new Date(+TODAY+Math.floor(r2()*6-2)*DAY);d.setHours(10+Math.floor(r2()*8),r2()<.5?0:30,0,0);db.meet.push({id:'M'+db.meet.length,mgr:i%10,name:['Эрлан','Чолпон','Максат','Акылай','Марат','Салтанат'][i%6],phone:'+996 700 '+(100+i)+' '+(200+i),t:+d,what:['Показ BELES','Подписание договора','Расчёт рассрочки'][i%3],st:+d<+TODAY?(r2()<.7?'came':'miss'):'plan'})}}
-  if(!db.perm)db.perm={mgr:{},acc:{},key:{}};
+  if(!db.perm)db.perm={mgr:{},acc:{},key:{},law:{}};
   if(!db.blocked)db.blocked=[];
   if(!db.audit)db.audit=[];
   if(db.keyRule==null){db.keyRule=false;db.pays=[];let id=1;const H=['Касса','Банк','Перевод'],cap=t=>Math.min(t,+TODAY);
@@ -829,7 +1020,7 @@ function ensureExtras(db){
     db.clients.filter(c=>c.status==='sold'&&paidSum(c)>=c.P).forEach((c,i)=>{const m=i%4;if(!m)return;const act='АПП-'+(100+c.id),r={n:2,el:String(120+i*7),cw:String(3+i),hw:String(2+i),by:KEYM};
       c.key=m===1?{st:'plan',t:new Date(+TODAY+(i%3)*DAY).setHours(10+i%6,0,0,0)}:m===2?{st:'act',act,actAt:+TODAY+9*36e5,...r,note:i%8===2?'Царапина на окне в кухне':''}:{st:'done',act,actAt:+TODAY-(i+2)*DAY,doneAt:+TODAY-(i+1)*DAY+11*36e5,...r,note:''};
       if(m===3&&!c.docs.includes('Акт приёма-передачи'))c.docs.push('Акт приёма-передачи')});
-    [[ACC,8.6,0],[ACC,8.9,1],[KEYM,9.1,0],[KEYM,9.2,1]].forEach(([who,h,d])=>db.log.push({t:+TODAY-d*DAY+h*36e5,who,dev:'ПК · офис',ok:true}));db.log.sort((a,b)=>b.t-a.t)}
+    [[ACC,8.6,0],[ACC,8.9,1],[KEYM,9.1,0],[KEYM,9.2,1],[LAW,9.4,0],[LAW,9.3,1]].forEach(([who,h,d])=>db.log.push({t:+TODAY-d*DAY+h*36e5,who,dev:'ПК · офис',ok:true}));db.log.sort((a,b)=>b.t-a.t)}
   if(!db.usage){db.usage=[];const r3=rnd(9);for(let i=13;i>=0;i--){const inp=120000+Math.floor(r3()*90000),out=18000+Math.floor(r3()*12000);db.usage.push({d:+TODAY-i*DAY,inp,out,n:60+Math.floor(r3()*80)})}}
   return db;
 }
@@ -967,9 +1158,15 @@ const AI_HELP_KEY=`Я умею:
 • <b>акт</b> — «акт для Асанова» — данные клиента и квартиры подставлю сам
 • <b>итоги</b> — «кому выданы ключи?»
 • <b>клиент</b> — «найди Асанова», «чья квартира 54?»`;
+const AI_HELP_LAW=`Я умею:
+• <b>должники</b> — «кто должен?», «самые большие должники»
+• <b>клиент</b> — «найди Асанова», «чья квартира 54?»
+• <b>напомнить о платеже</b> — «напомни должникам»
+• <b>квартиры</b> — «свободные 3-комн.»
+Договоры, документы и расторжение — в карточке клиента.`;
 function denyAI(){addM('a','Это действие закрыто для вашей роли. Доступ открывает директор.');return true}
 function smart(v){window._lastQ=v;const t=v.toLowerCase();
-  if(/что ты умеешь|помощь|команды|что умеешь/.test(t)){addM('a',{dir:AI_HELP_DIR,acc:AI_HELP_ACC,mgr:AI_HELP_MGR,key:AI_HELP_KEY}[me.role]);return true}
+  if(/что ты умеешь|помощь|команды|что умеешь/.test(t)){addM('a',{dir:AI_HELP_DIR,acc:AI_HELP_ACC,mgr:AI_HELP_MGR,key:AI_HELP_KEY,law:AI_HELP_LAW}[me.role]);return true}
   // ассистент вкл/выкл/приветствие
   if(/(выключи|отключи|включи)\s+ассистент/.test(t)){if(!can(me.role==='mgr'?'asst':'cab'))return denyAI();let i=me.m;if(me.role!=='mgr'){const k=MANAGERS.findIndex(m=>t.includes(m.split(' ')[0].toLowerCase().slice(0,4)));if(k<0){addM('a','Чьего ассистента? Например: «выключи ассистента Нурлана».');return true}i=k}
     const on=/включи/.test(t)&&!/выключи|отключи/.test(t);DB.asst[i].on=on;save();addM('a',`Ассистент ${DB.asst[i].name} (${LINE(i)}) ${on?'включён — снова отвечает клиентам':'выключен — клиентам отвечает '+MANAGERS[i].split(' ')[0]}.`);return true}
@@ -1018,7 +1215,7 @@ function smart(v){window._lastQ=v;const t=v.toLowerCase();
   if(/посчитай|рассчитай|расч[её]т|сколько в месяц|какой платеж|какой платёж/.test(t)){if(!can('calc'))return denyAI();const p=parse(v);const a=p.apt&&aptByNum(p.apt);if(!a){addM('a','Для какой квартиры? Например: «посчитай кв '+FREE(2)+' на 36 мес, взнос 30%».');return true}
     const P=priceOf(a),dn=p.down!=null?p.down:30,mo=p.months||36,dS=Math.round(P*dn/100),m=Math.ceil((P-dS)/mo/1000)*1000;
     CP=Object.assign(calcDefaults(),{apt:a.num,area:ar(a.area),price:P,down:dS,term:mo,base:m,every:0});try{localStorage.setItem('nobel_calc_v1',JSON.stringify(CP))}catch(e){}
-    addM('a',`Квартира №${a.num} (${a.rooms}-комн., ${ar(a.area)} м²) — ${fmt(P)} сом.\n• взнос ${dn}% = ${fmt(dS)} сом\n• ${mo} мес. по ≈ ${fmt(m)} сом\n• или гибко: ${fmt(Math.round(m*0.6/1000)*1000)} в месяц + крупный платёж раз в 3 месяца\n${aptStatus(a.num)!=='free'?'⚠️ Квартира сейчас не свободна.\n':''}<a href="#" class="gold-t" onclick="go('calc');return false">Открыть в калькуляторе и распечатать →</a>`);return true}
+    addM('a',`Квартира №${a.num} (${a.rooms}-комн., ${ar(a.area)} м²) — ${fmt(P)} сом.\n• взнос ${dn}% = ${fmt(dS)} сом\n• ${mo} мес. по ≈ ${fmt(m)} сом\n• или гибко: ${fmt(Math.round(m*0.6/1000)*1000)} в месяц + крупный платёж раз в 3 месяца\n${aptStatus(a.num)!=='free'?'⚠️ Квартира сейчас не свободна.\n':''}${can('clientAdd')&&aptStatus(a.num)==='free'?`<a href="#" class="gold-t" onclick="closeAI&&closeAI();go('calc');return false">Оформить рассрочку на эту квартиру →</a>`:''}`);return true}
   // договор
   if(/договор/.test(t)&&!/переведи|в договор|оформи договор/.test(t)){if(!can('contract'))return denyAI();const c=pickClient(t);if(!c)return true;contract(c.id);addM('a',`Договор для ${esc(c.name)} собран — открыл его. Можно скачать Word или распечатать.`);return true}
   // бронь -> договор / снять бронь
@@ -1069,7 +1266,12 @@ const NOTIF_KEY=[
   ['plan','Выдача ключей: за день и за 1 час','Завтра 11:00 — Усенова Айгерим, кв 374'],
   ['sign','Акт не подписан больше 3 дней','Акт АПП-214, кв 120'],
   ['note','Замечания не устранены','Кв 120: царапина на окне в кухне']];
-const NOTIFS=()=>({dir:NOTIF_DIR,acc:NOTIF_ACC,key:NOTIF_KEY,mgr:NOTIF_MGR})[me.role];
+const NOTIF_LAW=[
+  ['late30','Долг больше 30 дней — пора претензию','Иманалиева Айгерим, кв 54: просрочка 31 день, 1,27 млн сом'],
+  ['late90','Долг больше 90 дней — основание для расторжения','Кв 212: просрочка 94 дня'],
+  ['deal','Расторжение или снятие брони','Кв 212: договор расторгнут — подготовьте соглашение'],
+  ['contract','Новый договор на проверку','Тимур Исаков, кв 212: договор BL-1212']];
+const NOTIFS=()=>({dir:NOTIF_DIR,acc:NOTIF_ACC,key:NOTIF_KEY,law:NOTIF_LAW,mgr:NOTIF_MGR})[me.role];
 const nKey=()=>me.role==='mgr'?'m'+me.m:me.role;
 function nState(){DB.notif=DB.notif||{};if(!DB.notif[nKey()]){const L=NOTIFS();DB.notif[nKey()]={on:Object.fromEntries(L.map(([k])=>[k,true])),quiet:true,tg:false}}return DB.notif[nKey()]}
 function notif(){const S=nState(),L=NOTIFS();
@@ -1108,44 +1310,44 @@ function bell(){const ev=[];
 
 /* =================== МИНИМАЛИЗМ: 4 раздела, всё остальное внутри =================== */
 /* =================== РОЛИ И ДОСТУПЫ =================== */
-const ROLE={dir:['Директор','Директор · видит всё'],mgr:['Менеджер','Менеджер · видит только своих'],acc:['Бухгалтерия','Бухгалтерия · принимает платежи'],key:['Ключи','Выдача ключей и акты']};
-const ROLES=['dir','mgr','acc','key'];
-// [ключ, название, пояснение, менеджер, бухгалтерия, выдача ключей]; null — закрыто для роли навсегда.
+const ROLE={dir:['Директор','Директор · видит всё'],mgr:['Менеджер','Менеджер · видит только своих'],acc:['Бухгалтерия','Бухгалтерия · принимает платежи'],key:['Работа с клиентами','Отдел по работе с клиентами · ключи и акты'],law:['Юрист','Юрист · договоры, расторжения, должники']};
+const ROLES=['dir','mgr','acc','key','law'];
+// [ключ, название, пояснение, менеджер, бухгалтерия, отдел по работе с клиентами, юрист]; null — закрыто для роли навсегда.
 const PERMS=[
  ['Клиенты и сделки',[
-  ['clients','Клиенты и должники','Список, карточка, график платежей',1,1,1],
-  ['clientAdd','Оформлять клиента','В том числе по фото паспорта',1,0,0],
-  ['status','Бронь → договор, снять бронь','С подтверждением',1,0,0],
-  ['passport','ПИН и паспорт клиента','Номер документа и скан',1,0,1],
-  ['docs','Договоры и документы','Открыть файлы в карточке клиента',1,1,1],
-  ['contract','Составить договор','По шаблону NOBEL',1,0,0],
-  ['transfer','Передать клиента другому менеджеру','',0,0,0],
-  ['cancelDeal','Расторгнуть договор','Кнопка в карточке клиента',0,0,0]]],
+  ['clients','Клиенты и должники','Список, карточка, график платежей',1,1,1,1],
+  ['clientAdd','Оформлять клиента','В том числе по фото паспорта',1,0,0,0],
+  ['status','Бронь → договор, снять бронь','С подтверждением',1,0,0,0],
+  ['passport','ПИН и паспорт клиента','Номер документа и скан',1,0,1,1],
+  ['docs','Договоры и документы','Открыть файлы в карточке клиента',1,1,1,1],
+  ['contract','Составить договор','По шаблону NOBEL',1,0,0,1],
+  ['transfer','Передать клиента другому менеджеру','',0,0,0,0],
+  ['cancelDeal','Расторгнуть договор','Кнопка в карточке клиента',0,0,0,1]]],
  ['Деньги',[
-  ['payAdd','Принять платёж','Менеджер платежи не принимает',null,1,null],
-  ['payCancel','Отменить платёж','С указанием причины, остаётся в журнале',null,1,null],
-  ['pays','Платежи','Журнал поступлений; менеджер — только свои',0,1,0],
-  ['export','Выгрузка в Excel','Список платежей за период',0,1,0],
-  ['remind','Напоминания должникам','Рассылка в WhatsApp',1,1,0]]],
+  ['payAdd','Принять платёж','Менеджер платежи не принимает',null,1,null,null],
+  ['payCancel','Отменить платёж','С указанием причины, остаётся в журнале',null,1,null,null],
+  ['pays','Платежи','Журнал поступлений; менеджер — только свои',0,1,0,1],
+  ['export','Выгрузка в Excel','Список платежей за период',0,1,0,0],
+  ['remind','Напоминания должникам','Рассылка в WhatsApp',1,1,0,1]]],
  ['Ключи и акты',[
-  ['keys','Выдача ключей','Очередь, записи, выданные',0,0,1],
-  ['keysAct','Составить акт и выдать ключи','Сотрудник выдачи ключей',null,null,1]]],
+  ['keys','Выдача ключей','Очередь, записи, выданные',0,0,1,0],
+  ['keysAct','Составить акт и выдать ключи','Отдел по работе с клиентами',null,null,1,null]]],
  ['Квартиры и расчёты',[
-  ['chess','Шахматка','',1,1,1],
-  ['calc','Калькулятор рассрочки','',1,1,0]]],
+  ['chess','Шахматка','',1,1,1,1],
+  ['calc','Расчёт графика при оформлении рассрочки','',1,1,0,0]]],
  ['Диалоги и ассистенты',[
-  ['chats','Диалоги WhatsApp и Instagram','Чтение переписки',1,0,0],
-  ['chatSend','Отвечать клиентам','И ставить ассистента на паузу',1,0,0],
-  ['meet','Встречи','',1,0,0],
-  ['asst','Настройки своего ассистента','',1,null,null],
-  ['cab','Все ассистенты и кабинеты','И общий выключатель',0,0,0]]],
+  ['chats','Диалоги WhatsApp и Instagram','Чтение переписки',1,0,0,0],
+  ['chatSend','Отвечать клиентам','И ставить ассистента на паузу',1,0,0,0],
+  ['meet','Встречи','',1,0,0,0],
+  ['asst','Настройки своего ассистента','',1,null,null,null],
+  ['cab','Все ассистенты и кабинеты','И общий выключатель',0,0,0,0]]],
  ['Управление',[
-  ['dash','Сводка и рейтинг менеджеров','',0,0,0],
-  ['ai','ИИ-помощник','Отвечает и выполняет в пределах доступов роли',1,1,1],
-  ['usage','Расходы на ИИ','',0,0,0],
-  ['logins','Журнал входов и действий','',0,0,0],
-  ['access','Роли и доступы, сотрудники','Только директор',null,null,null]]]];
-const PERM_DEF={};PERMS.forEach(([,L])=>L.forEach(([k,,,m,a,e])=>PERM_DEF[k]={mgr:m,acc:a,key:e}));
+  ['dash','Сводка и рейтинг менеджеров','',0,0,0,0],
+  ['ai','ИИ-помощник','Отвечает и выполняет в пределах доступов роли',1,1,1,1],
+  ['usage','Расходы на ИИ','',0,0,0,0],
+  ['logins','Журнал входов и действий','',0,0,0,0],
+  ['access','Роли и доступы, сотрудники','Только директор',null,null,null,null]]]];
+const PERM_DEF={};PERMS.forEach(([,L])=>L.forEach(([k,,,m,a,e,l])=>PERM_DEF[k]={mgr:m,acc:a,key:e,law:l}));
 // действие не работает без своего раздела
 const PERM_REQ={clientAdd:'clients',status:'clients',passport:'clients',docs:'clients',contract:'clients',transfer:'clients',cancelDeal:'clients',payAdd:'clients',remind:'clients',keysAct:'keys',keys:'clients',payCancel:'pays',export:'pays',chatSend:'chats'};
 const permOwn=(r,k)=>PERM_DEF[k][r]===null?false:!!((DB.perm[r]||{})[k]??PERM_DEF[k][r]);
@@ -1154,13 +1356,13 @@ const can=k=>!!me&&(me.role==='dir'||permOf(me.role,k));
 const need=k=>{if(can(k))return true;toast('Нет доступа: это действие закрыто для вашей роли');return false};
 const seeAll=()=>me.role!=='mgr';
 const seeClient=c=>seeAll()||c.mgr===me.m;
-const home=()=>({dir:'dash',acc:'acc',mgr:'today',key:can('keys')?'keys':'notif'})[me.role];
+const home=()=>({dir:'dash',acc:'acc',mgr:'today',key:can('keys')?'keys':'notif',law:can('clients')?'clients':'notif'})[me.role];
 function goHome(){if(!me)return;closeM();toggleMore(false);closeAI();go(home())}
 const noAccess=()=>`<div class="card glass">${I('lock')} Этот раздел закрыт для вашей роли. Доступ открывает директор.</div>`;
 function audit(x){DB.audit.unshift({t:NOW(),who:me.name,role:ROLE[me.role][0],x});DB.audit.length=Math.min(DB.audit.length,300)}
 const SEC_PERM={clients:'clients',client:'clients',debt:'clients',chess:'chess',chats:'chats',leads:'chats',calc:'calc',meet:'meet',cab:'cab',usage:'usage',logins:'logins',dash:'dash',mgrs:'dash',mgr:'dash',pays:'pays',keys:'keys',access:'access'};
-const SECS=[['clients','clients','Клиенты'],['pays','coins','Платежи'],['keys','keys','Выдача ключей'],['chats','chat','Диалоги'],['chess','chess','Шахматка'],['dash','dash','Сводка'],['asst','gear','Мой ассистент'],['cab','keys','Ассистенты и кабинеты'],['meet','cal','Встречи'],['calc','calc','Калькулятор рассрочки'],['usage','bot','Расходы на ИИ'],['access','lock','Роли и доступы'],['logins','logins','Журнал'],['notif','bell','Уведомления']];
-const NAVS={dir:['clients','chats','chess'],mgr:['clients','chats','chess'],acc:['pays','clients','chess'],key:['keys','clients','chess']};
+const SECS=[['clients','clients','Клиенты'],['pays','coins','Платежи'],['keys','keys','Выдача ключей'],['chats','chat','Диалоги'],['chess','chess','Шахматка'],['dash','dash','Сводка'],['asst','gear','Мой ассистент'],['cab','keys','Ассистенты и кабинеты'],['meet','cal','Встречи'],['usage','bot','Расходы на ИИ'],['access','lock','Роли и доступы'],['logins','logins','Журнал'],['notif','bell','Уведомления']];
+const NAVS={dir:['clients','chats','chess'],mgr:['clients','chats','chess'],acc:['pays','clients','chess'],key:['keys','clients','chess'],law:['clients','pays','chess']};
 const sec=k=>SECS.find(x=>x[0]===k);
 const navList=()=>NAVS[me.role].filter(can).map(k=>k==='keys'?['keys','keys','Ключи']:sec(k)); // главная открывается по логотипу
 const menuList=()=>{const N=[home(),...navList().map(x=>x[0])].filter(k=>k!=='notif');return SECS.filter(([k])=>!N.includes(k)&&(k==='asst'?me.role==='mgr'&&can('asst'):!SEC_PERM[k]||can(SEC_PERM[k])))};
@@ -1191,17 +1393,17 @@ function access(){
   const tabs=`<div class="seg glass" style="margin-bottom:12px">${[['perm','Доступы'],['staff','Сотрудники']].map(([k,t])=>`<button class="${accTab===k?'on':''}" onclick="accTab='${k}';go('access')">${t}</button>`).join('')}</div>`;
   const box=(r,k,t)=>r==='dir'?`<input type="checkbox" checked disabled aria-label="Директор: ${t}">`:PERM_DEF[k][r]===null?'<span class="mute">—</span>':`<input type="checkbox" aria-label="${ROLE[r][0]}: ${t}" ${permOf(r,k)?'checked':''} ${PERM_REQ[k]&&!permOf(r,PERM_REQ[k])?'disabled title="Сначала откройте раздел"':''} onchange="setPerm('${r}','${k}',this.checked)">`;
   if(accTab==='staff'){
-    const L=[['dir',DIRECTOR,'dir'],['acc',ACC,'acc'],['key',KEYM,'key']].concat(MANAGERS.map((m,i)=>[String(i),m,'mgr']));
+    const L=[['dir',DIRECTOR,'dir'],['acc',ACC,'acc'],['key',KEYM,'key'],['law',LAW,'law']].concat(MANAGERS.map((m,i)=>[String(i),m,'mgr']));
     return `<div class="st-wide"><h1>Роли и доступы</h1><div class="sub">У каждого сотрудника одна роль и свой вход: пароль и код из Telegram.</div>${tabs}
-    <div class="feed glass">${L.map(([id,n,r])=>{const b=DB.blocked.includes(id),l=DB.log.find(x=>x.ok&&(x.who===n||r==='dir'&&x.who==='Директор'));return `<div class="fi" style="cursor:default"><div class="av" style="width:34px;height:34px;font-size:12px">${initials(n)}</div><div class="fx"><b>${n}</b><div class="mute" style="font-size:12.5px">${r==='key'?'Выдача ключей':ROLE[r][0]} · ${b?'<span class="bad-t">вход закрыт</span>':'последний вход '+(l?tstr(l.t):'—')}</div></div>
+    <div class="feed glass">${L.map(([id,n,r])=>{const b=DB.blocked.includes(id),l=DB.log.find(x=>x.ok&&(x.who===n||r==='dir'&&x.who==='Директор'));return `<div class="fi" style="cursor:default"><div class="av" style="width:34px;height:34px;font-size:12px">${initials(n)}</div><div class="fx"><b>${n}</b><div class="mute" style="font-size:12.5px">${r==='key'?'Отдел по работе с клиентами':ROLE[r][0]} · ${b?'<span class="bad-t">вход закрыт</span>':'последний вход '+(l?tstr(l.t):'—')}</div></div>
       ${r==='dir'?'':`<button class="btn sm" onclick="staffBlock('${id}','${n}')">${b?'Открыть вход':'Закрыть вход'}</button>`}</div>`}).join('')}</div></div>`}
   return `<div class="st-wide"><h1>Роли и доступы</h1><div class="sub">Отметьте, что открыто каждой роли. Закрытые разделы и кнопки у сотрудников не показываются.</div>${tabs}
   <div class="tbl glass permt"><table><thead><tr><th>Доступ</th>${ROLES.map(r=>`<th class="pc">${ROLE[r][0].replace(/^(Дирек|Менед|Бухгал)/,"$1&shy;")}</th>`).join('')}</tr></thead><tbody>
-  <tr class="pg"><td colspan="5">Чьи данные видит</td></tr><tr><td>Клиенты, платежи, диалоги</td><td class="pc">Все</td><td class="pc">Свои</td><td class="pc">Все</td><td class="pc">Все</td></tr>
-  ${PERMS.map(([g,L])=>`<tr class="pg"><td colspan="5">${g}</td></tr>`+L.map(([k,t,h])=>`<tr><td>${t}${h?`<div class="mute" style="font-size:12px">${h}</div>`:''}</td>${ROLES.map(r=>`<td class="pc">${box(r,k,t)}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
+  <tr class="pg"><td colspan="6">Чьи данные видит</td></tr><tr><td>Клиенты, платежи, диалоги</td><td class="pc">Все</td><td class="pc">Свои</td><td class="pc">Все</td><td class="pc">Все</td><td class="pc">Все</td></tr>
+  ${PERMS.map(([g,L])=>`<tr class="pg"><td colspan="6">${g}</td></tr>`+L.map(([k,t,h])=>`<tr><td>${t}${h?`<div class="mute" style="font-size:12px">${h}</div>`:''}</td>${ROLES.map(r=>`<td class="pc">${box(r,k,t)}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
   <div class="row" style="margin-top:12px"><button class="btn sm" onclick="permReset()">${I('reset')}Вернуть стандартные</button></div></div>`;
 }
-function permReset(){if(!need('access'))return;DB.perm={mgr:{},acc:{},key:{}};audit('Доступы возвращены к стандартным');save();go('access');toast('Стандартные доступы возвращены')}
+function permReset(){if(!need('access'))return;DB.perm={mgr:{},acc:{},key:{},law:{}};audit('Доступы возвращены к стандартным');save();go('access');toast('Стандартные доступы возвращены')}
 function setPerm(r,k,v){if(!need('access')||PERM_DEF[k][r]===null)return;(DB.perm[r]=DB.perm[r]||{})[k]=v;const t=PERMS.flatMap(x=>x[1]).find(x=>x[0]===k)[1];audit(`${ROLE[r][0]}: ${v?'открыт':'закрыт'} доступ «${t}»`);save();keepScroll(()=>go('access'));toast(`${ROLE[r][0]}: «${t}» — ${v?'открыто':'закрыто'}`)}
 function staffBlock(id,n){if(!need('access'))return;const b=DB.blocked.includes(id);DB.blocked=b?DB.blocked.filter(x=>x!==id):[...DB.blocked,id];audit(`${n}: вход ${b?'открыт':'закрыт'}`);save();keepScroll(()=>go('access'));toast(`${n}: вход ${b?'открыт':'закрыт'}`)}
 
@@ -1253,7 +1455,7 @@ function keyActDo(id){const c=DB.clients.find(x=>x.id===id);if(!keyGuard(c))retu
 const keyNo=c=>'АПП-'+(100+c.id);
 function keyPaperHtml(c){const a=aptByNum(c.apt),k=c.key;return `<div class="paper"><h3>АКТ № ${k.act}</h3><div class="c">приёма-передачи квартиры и ключей · г. Бишкек, ${new Date(k.doneAt||k.actAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}</div>
   <p>Строительная компания «NOBEL» («Застройщик») передала, а <b>${esc(c.name)}</b>${can('passport')?`, ПИН ${c.pin}, паспорт ${c.passport}`:''} («Дольщик») принял(а) по договору № ${c.contract}:</p>
-  <p>1. Квартиру <b>№${c.apt}</b> в ЖК «BELES», секция ${a.sec}, этаж ${a.floor}, комнат — ${a.rooms}, площадь — ${ar(a.area)} м².</p>
+  <p>1. Квартиру <b>№${c.apt}</b> в ЖК «BELES», блок ${a.sec}, этаж ${a.floor}, комнат — ${a.rooms}, площадь — ${ar(a.area)} м².</p>
   <p>2. Ключи: <b>${k.n}</b> компл.</p>
   <p>3. Показания счётчиков: электричество — ${esc(k.el)}, холодная вода — ${esc(k.cw)}, горячая вода — ${esc(k.hw)}.</p>
   <p>4. Замечания: ${k.note?esc(k.note)+(k.fixed?' (устранено)':''):'нет'}.</p>
@@ -1376,7 +1578,7 @@ clientPage=function(id){const c=DB.clients.find(x=>x.id===id);let h=_clientPage(
 SVG.plus='<path d="M12 5v14M5 12h14"/>';
 
 /* ===== модалка / тост ===== */
-function modal(h){document.getElementById('modal').innerHTML=h;document.getElementById('ov').classList.add('on')}
+function modal(h){const m=document.getElementById('modal');m.className='modal glass';m.innerHTML=h;document.getElementById('ov').classList.add('on')}
 function closeM(){document.getElementById('ov').classList.remove('on')}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 
@@ -1385,19 +1587,20 @@ let draft={}, scanned=null;
 const msgs=document.getElementById('msgs'), aiIn=document.getElementById('aiIn');
 const AI_PH=aiIn.placeholder;
 aiIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-function openAI(pre){if(!need('ai'))return;document.querySelector('#ai .aif .ib').style.display=can('clientAdd')?'':'none';aiIn.placeholder=can('clientAdd')?AI_PH:me.role==='key'?'Например: «запиши кв 54 на ключи завтра в 12»':'Например: «Асанов заплатил 300 000, банк»';toggleMore(false);document.getElementById('ai').classList.add('on');document.getElementById('aiBtn').style.display='none';if(pre){aiIn.value=pre;}aiIn.focus();aiIn.setSelectionRange(aiIn.value.length,aiIn.value.length)}
+function openAI(pre){if(!need('ai'))return;document.querySelector('#ai .aif .ib').style.display=can('clientAdd')?'':'none';aiIn.placeholder=can('clientAdd')?AI_PH:me.role==='key'?'Например: «запиши кв 54 на ключи завтра в 12»':me.role==='law'?'Например: «кто должен?», «чья квартира 54?»':'Например: «Асанов заплатил 300 000, банк»';toggleMore(false);document.getElementById('ai').classList.add('on');document.getElementById('aiBtn').style.display='none';if(pre){aiIn.value=pre;}aiIn.focus();aiIn.setSelectionRange(aiIn.value.length,aiIn.value.length)}
 function closeAI(){document.getElementById('ai').classList.remove('on');if(me&&can('ai'))document.getElementById('aiBtn').style.display='flex'}
 function addM(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 function chips(list){document.getElementById('chips').innerHTML=list.map(c=>`<button class="chip" onclick="aiIn.value=this.textContent;send()">${c}</button>`).join('')}
 function resetAI(){msgs.innerHTML='';draft={};scanned=null;
-  if(me.role==='key'){addM('a','Здравствуйте! Я ИИ-помощник по выдаче ключей. Покажу, кому можно выдавать, запишу клиента, подготовлю акт. Ничего не сохраняю без вашего подтверждения.');chips(['Что ты умеешь?','Кому можно выдать ключи?','Кто записан на ключи?','Кому выданы ключи?']);return}
+  if(me.role==='key'){addM('a','Здравствуйте! Я ИИ-помощник отдела по работе с клиентами. Покажу, кому можно выдавать, запишу клиента, подготовлю акт. Ничего не сохраняю без вашего подтверждения.');chips(['Что ты умеешь?','Кому можно выдать ключи?','Кто записан на ключи?','Кому выданы ключи?']);return}
+  if(me.role==='law'){addM('a','Здравствуйте! Я ИИ-помощник юриста. Покажу должников и просрочки, найду клиента, договор и документы по квартире. Ничего не сохраняю без вашего подтверждения.');chips(['Что ты умеешь?','Кто должен?','Самые большие должники','Чья квартира 54?']);return}
   if(me.role==='acc'){addM('a','Здравствуйте! Я ИИ-помощник бухгалтерии. Проведу платёж, покажу, кто не внёс первый взнос, посчитаю поступления, ожидаемые платежи и долги, выгружу в Excel. Ничего не сохраняю без вашего подтверждения.');chips(['Что ты умеешь?','Кто не внёс первый взнос?','Сколько поступило сегодня?','Какие платежи ждём на этой неделе?','Кто должен?','Выгрузи платежи']);return}
   addM('a',me.role==='dir'?'Здравствуйте! Я ИИ-помощник NOBEL. Спросите про продажи, сборы, менеджеров, встречи, диалоги ассистентов и расходы на ИИ — отвечу по данным из офисного сервера. «Что ты умеешь?» — полный список.':'Здравствуйте! Я ваш ИИ-помощник. Оформлю клиента по фото паспорта, посчитаю рассрочку, соберу договор, запишу на показ, поставлю задачу и отвечу клиенту в WhatsApp. Ничего не сохраняю без вашего подтверждения. «Что ты умеешь?» — полный список.');
   chips(me.role==='dir'?['Что ты умеешь?','Итоги недели','Кто сегодня не заходил?','Сравни ноябрь и октябрь','Кто хуже всех по сборам за месяц?','Сколько потратили на ИИ?']:['Что ты умеешь?','Что у меня сегодня?','Темирбеков Эмир, кв '+FREE(2)+', рассрочка 24 мес, взнос 30%','Посчитай кв '+FREE(2)+' на 36 мес, взнос 30%','Напомни должникам','Напомни завтра в 11 позвонить Акылай']);
 }
 function think(fn,ms=700){const t=addM('a','<span class="typing"><i></i><i></i><i></i></span>');setTimeout(()=>{t.remove();fn()},ms)}
 function send(){const v=aiIn.value.trim();if(!v)return;aiIn.value='';addM('u',esc(v));think(()=>answer(v))}
-function voice(){addM('sys','🎤 Слушаю… (демо: распознаю речь)');setTimeout(()=>{aiIn.value=me.role==='key'?'Кому можно выдать ключи?':!can('clientAdd')?'Сколько поступило за неделю?':'Алиева Айгерим, телефон 0555 123 456, квартира '+FREE(1)+', рассрочка на 2 года, первый взнос 40%';send()},1200)}
+function voice(){addM('sys','🎤 Слушаю… (демо: распознаю речь)');setTimeout(()=>{aiIn.value=me.role==='key'?'Кому можно выдать ключи?':me.role==='law'?'Кто должен?':!can('clientAdd')?'Сколько поступило за неделю?':'Алиева Айгерим, телефон 0555 123 456, квартира '+FREE(1)+', рассрочка на 2 года, первый взнос 40%';send()},1200)}
 function scanPassport(){
   if(!need('clientAdd'))return;
   addM('u','📷 Фото паспорта');
@@ -1435,7 +1638,7 @@ function answer(v){
   if(/долж|просроч/.test(t)&&!/кв\s*\d/.test(t)){if(!can('clients'))return denyAI();const d=cl.filter(c=>debtOf(c)>0).sort((a,b)=>debtOf(b)-debtOf(a)).slice(0,5);
     return addM('a',`${seeAll()?'Самые большие долги':'Ваши должники'} (${cl.filter(c=>debtOf(c)>0).length} всего):\n`+d.map((c,i)=>`${i+1}. <a href="#" onclick="go('client',${c.id});return false" class="gold-t">${esc(c.name)}</a> — ${fmt(debtOf(c))} сом, ${overdueDays(c)} дн.${seeAll()?' · '+MANAGERS[c.mgr].split(' ')[0]:''}`).join('\n')+'\n\nНапоминания в WhatsApp этим клиентам уже отправлены.')}
   if(/свободн/.test(t)){if(!can('chess'))return denyAI();const r=t.match(/(\d)\s*-?\s*(?:комн|к\b|х)/),mx=t.match(/до\s*(\d+)\s*м/);const L=APT.filter(a=>aptStatus(a.num)==='free'&&(!r||a.rooms===+r[1])&&(!mx||a.area<=+mx[1]));
-    return addM('a',`Свободно ${L.length} квартир${r?' '+r[1]+'-комн':''}${mx?' до '+mx[1]+' м²':''}. Например:\n`+L.slice(0,6).map(a=>`№${a.num} — ${ar(a.area)} м², ${a.floor} эт., секция ${a.sec}, ${fmt(priceOf(a))} сом`).join('\n')+(can('clientAdd')?'\n\nНапишите «оформить кв …», и я заведу клиента.':''))}
+    return addM('a',`Свободно ${L.length} квартир${r?' '+r[1]+'-комн':''}${mx?' до '+mx[1]+' м²':''}. Например:\n`+L.slice(0,6).map(a=>`№${a.num} — ${ar(a.area)} м², ${a.floor} эт., блок ${a.sec}, ${fmt(priceOf(a))} сом`).join('\n')+(can('clientAdd')?'\n\nНапишите «оформить кв …», и я заведу клиента.':''))}
   if(/собрал|сбор|собрали/.test(t)&&!/хуж|лучш/.test(t)){if(seeAll()){if(!can('dash'))return denyAI();const S=MANAGERS.map((_,i)=>mgrStats(i,'month'));return addM('a',`За ноябрь собрано ${fmt(S.reduce((s,x)=>s+x.coll,0))} сом. Больше всех — ${MANAGERS[S.sort((a,b)=>b.coll-a.coll)[0].m]}.`)}
     const s=mgrStats(me.m,'month');return addM('a',`За ноябрь вы собрали ${fmt(s.coll)} сом, оформили ${s.newC} сделок. Долг ваших клиентов — ${fmt(s.debt)} сом.`)}
   if(/хуж|лучш|рейтинг/.test(t)){if(!can('dash'))return addM('a','Рейтинг менеджеров закрыт для вашей роли. Доступ открывает директор.');
@@ -1466,9 +1669,12 @@ function propose(){
 <div>Рассрочка</div><div>${draft.months?draft.months+' мес. по '+fmt(m)+' сом':'без рассрочки'}</div>
 <div>Менеджер</div><div>${me.role==='mgr'?me.name+' (закреплён)':mgrSelect()}</div></div>
 ${dup?'<div class="bad-t" style="font-size:12px;margin-top:6px">⚠️ Клиент с таким ФИО уже есть в базе — проверьте, не дубль ли.</div>':''}
-<div class="row" style="margin-top:10px"><button class="btn gold sm" onclick="commit(this)">✓ Сохранить, бронь и договор</button><button class="btn sm" onclick="this.closest('.m').remove();addM('a','Хорошо, напишите, что поправить.')">Изменить</button></div></div>`);
+<div class="row" style="margin-top:10px"><button class="btn gold sm" onclick="commit(this)">✓ Сохранить, бронь и договор</button><button class="btn sm" onclick="draftToCalc()">Настроить график</button><button class="btn sm" onclick="this.closest('.m').remove();addM('a','Хорошо, напишите, что поправить.')">Изменить</button></div></div>`);
   chips([]);
 }
+function draftToCalc(){const a=aptByNum(draft.apt),P=priceOf(a),dS=Math.round(P*draft.down/100),mo=Math.max(draft.months||1,1);
+  const nm=(document.getElementById('pN')||{}).value||draft.name,ph=(document.getElementById('pP')||{}).value||draft.phone||'',mg=document.getElementById('pM');
+  if(typeof closeAI==='function')closeAI();calcStart(a.num,{client:nm,phone:ph,down:dS,term:mo,base:Math.ceil((P-dS)/mo/1000)*1000,every:0,...(mg?{mgr:+mg.value}:{})});draft={};scanned=null}
 function mgrSelect(){const l=DB.leads.find(x=>x.id===draft.lead);const cnt=MANAGERS.map((_,i)=>DB.clients.filter(c=>c.mgr===i).length);const def=l?l.mgr:cnt.indexOf(Math.min(...cnt));
   return `<select id="pM" style="width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 6px">${MANAGERS.map((m,i)=>`<option value="${i}" ${i===def?'selected':''}>${m}${!l&&i===def?' — меньше всех клиентов':''}</option>`).join('')}</select>`}
 function commit(btn){
