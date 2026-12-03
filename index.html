@@ -506,7 +506,7 @@ main.full .bub{max-width:min(70%,720px)}
 <div class="ov" id="ov" onclick="if(event.target===this)closeM()"><div class="modal glass" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="objects.js"></script>
+<script src="objects.js?v=15"></script>
 <script>
 /* =================== иконки (как в ассистенте NOBEL + линейные SVG) =================== */
 const SVG={
@@ -787,19 +787,19 @@ function chessParking(L){
     return `<div class="sdot ${st}" style="left:${o.x}%;top:${o.y}%" title="Кладовая №${o.n} · ${ar(o.area)} м²" onclick="objClick('${o.key}')">К${o.n}</div>`}).join('');
   const np=O.filter(o=>o.kind==='parking').length, ns=O.filter(o=>o.kind==='storage').length;
   return `<div class="pkbar"><span class="chip2"><i style="border:1.5px dashed #3f9d6c;background:#e3f0e8"></i>свободно <b>${cnt.free}</b></span><span class="chip2"><i style="background:linear-gradient(90deg,#b5741c,#ffd38a,#b5741c)"></i>бронь <b>${cnt.reserved}</b></span><span class="chip2"><i style="background:linear-gradient(90deg,#4f585c,#a3acb0,#4f585c)"></i>продано <b>${cnt.sold}</b></span><span class="mute" style="font-size:12.5px">${np} машиномест${ns?` · ${ns} кладовых`:''} · номера временные, придут из АСБ</span></div>
-  <div class="pkwrap night"><div class="pk night" style="aspect-ratio:${P.w}/${P.h}"><img src="${P.img}" alt="${LV_NAME(L)}">${dots}</div></div>`;
+  <div class="pkwrap night"><div class="pk night" style="aspect-ratio:${P.w}/${P.h}"><img src="${P.img}?v=15" alt="${LV_NAME(L)}">${dots}</div></div>`;
 }
 // 1 этаж по чертежу: помещения подсвечены, подъезды — входы в башни блоков
 const G1_ENT={1:[0.191,0.67],2:[0.171,0.297],3:[0.314,0.126],4:[0.512,0.172],5:[0.706,0.122],6:[0.836,0.293],7:[0.825,0.67]}; // подписи «Подъезд» на листе АР-6
 const G1_CLIP=[0.06,0.045,0.955,0.815];
 function chessGround(){
   const P=OBJECTS.ground1, O=OBJ.filter(o=>o.level==='1'), C=G1_CLIP, stN={free:'Свободно',reserved:'Бронь',sold:'Продано'};
-  const pts=o=>P.rooms[o.n]||[], cen=o=>P.labels[o.n], sq=O.reduce((s,o)=>s+o.area,0), vs=P.vest.reduce((s,x)=>s+x,0);
+  const pts=o=>P.rooms[o.n]||[], cen=o=>(P.labels&&P.labels[o.n])||(p=>[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length])(pts(o)), vest=P.vest||[], sq=O.reduce((s,o)=>s+o.area,0), vs=vest.reduce((s,x)=>s+x,0);
   const poly=O.map((o,i)=>`<polygon class="${objStatus(o)}" style="animation-delay:${i*90}ms" points="${pts(o).map(q=>q.join(',')).join(' ')}" onclick="objClick('${o.key}')"><title>${objName(o)}</title></polygon>`).join('');
   const labs=O.map(o=>{const [x,y]=cen(o),st=objStatus(o);return `<div class="glab" style="left:${x}%;top:${y}%" onclick="objClick('${o.key}')"><b>${o.kind==='office'?'Офис':'Коммерция'} ${o.n}</b><small>${ar(o.area)} м² · блок ${o.sec}</small><br><span class="pill ${st}">${stN[st]}</span></div>`}).join('');
   const pins=Object.entries(G1_ENT).map(([b,[fx,fy]])=>`<div class="bpin" style="left:${(fx-C[0])/(C[2]-C[0])*100+2}%;top:${(fy-C[1])/(C[3]-C[1])*100}%" title="Показать весь блок ${b}" onclick="tower(${b})">Блок ${b} ↑</div>`).join('');
-  return `<div class="pkbar"><span class="chip2">${O.filter(o=>o.kind==='office').length} офиса и ${O.filter(o=>o.kind==='commerce').length} коммерции: <b>${ar(sq.toFixed(2))} м²</b></span><span class="chip2">тамбуры (${P.vest.length}): <b>${ar(vs.toFixed(2))} м²</b></span><span class="chip2">всего СКБ: <b>${ar((sq+vs).toFixed(2))} м²</b></span><span class="mute" style="font-size:12.5px">площади — по экспликации листа АР-6 · нажмите на «Блок», чтобы открыть всю башню</span></div>
-  <div class="pkwrap night"><div class="pk night" style="aspect-ratio:${P.w}/${P.h}"><img src="${P.img}" alt="1 этаж"><svg class="gsvg" viewBox="0 0 100 100" preserveAspectRatio="none">${poly}</svg>${labs}${pins}</div></div>`;
+  return `<div class="pkbar"><span class="chip2">${O.filter(o=>o.kind==='office').length} офиса и ${O.filter(o=>o.kind==='commerce').length} коммерции: <b>${ar(sq.toFixed(2))} м²</b></span><span class="chip2">тамбуры (${vest.length}): <b>${ar(vs.toFixed(2))} м²</b></span><span class="chip2">всего СКБ: <b>${ar((sq+vs).toFixed(2))} м²</b></span><span class="mute" style="font-size:12.5px">площади — по экспликации листа АР-6 · нажмите на «Блок», чтобы открыть всю башню</span></div>
+  <div class="pkwrap night"><div class="pk night" style="aspect-ratio:${P.w}/${P.h}"><img src="${P.img}?v=15" alt="1 этаж"><svg class="gsvg" viewBox="0 0 100 100" preserveAspectRatio="none">${poly}</svg>${labs}${pins}</div></div>`;
 }
 // башня блока: все этажи снизу вверх
 function tower(b){
