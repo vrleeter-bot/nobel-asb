@@ -201,27 +201,30 @@ tr.click:hover td{background:var(--gold-wash)}
 .blk.tw-go{cursor:pointer;transition:transform .15s,box-shadow .15s}.blk.tw-go:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
 .blk h3 .tw-ic{float:right;color:var(--gold);font-weight:800;letter-spacing:0;text-transform:none}
 /* ---- башня блока ---- */
-.modal.tower-m{width:min(560px,100%);padding:18px 18px 0;animation:twUp .55s cubic-bezier(.16,1,.3,1)}
-@keyframes twUp{from{transform:translateY(70vh);opacity:.2}}
+.ov.tw-ov{align-items:flex-end;padding:0 12px;background:rgba(12,17,19,.6)}
+.modal.tower-m{width:min(420px,100%);padding:0;max-height:none;overflow:visible;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0;animation:twUp .8s cubic-bezier(.16,1,.3,1)}
+.tw-sign{text-align:center;color:#f3efe7;margin:0 0 6px;animation:pkIn .5s .55s both}.tw-sign h2{margin:0;font-size:22px;color:#fff;text-align:center;justify-content:center;display:block}.tw-sign div{font-size:12.5px;color:#c9c2b6}
+.tw-x{position:fixed;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(20,26,28,.7);color:#fff;font-size:18px;cursor:pointer;z-index:2;animation:pkIn .4s .4s both}
+@keyframes twUp{from{transform:translateY(105vh)}}
 .tw-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}.tw-head h2{margin:0}.tw-head .mute{font-size:13px}
 .tower{position:relative;margin:0 auto;width:min(440px,100%);padding:0 14px;background:linear-gradient(90deg,#222b2e,#344246 50%,#222b2e);border-radius:6px 6px 0 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 30px 50px -30px rgba(0,0,0,.6)}
-.tw-roof{height:18px;margin:0 -22px;background:linear-gradient(#45555a,#2b3639);border-radius:6px 6px 2px 2px;position:relative;animation:twRow .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*38ms) backwards}
+.tw-roof{height:14px;margin:0 -22px;background:linear-gradient(#45555a,#2b3639);border-radius:6px 6px 2px 2px;position:relative;animation:twRow .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*38ms) backwards}
 .tw-roof:after{content:'BELES';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#e0b580;font-size:10px;font-weight:800;letter-spacing:.35em}
-.tw-fl{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:2px solid #1a2124;animation:twRow .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*38ms) backwards;transform-origin:bottom}
+.tw-fl{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:2px solid #1a2124;animation:twRow .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*38ms) backwards;transform-origin:bottom}
 .tw-fl.cur{box-shadow:0 0 0 2px var(--gold);border-radius:6px}
 .tw-n{width:22px;flex:none;text-align:right;color:#8b989b;font-size:11px;font-weight:700}
 .tw-w{display:flex;gap:6px;flex:1}
-.tw-a{flex:1;min-width:0;height:34px;border-radius:4px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:transform .15s,box-shadow .15s;font:inherit}
-.tw-a b{font-size:12.5px}.tw-a small{font-size:9.5px;opacity:.85}
+.tw-a{flex:1;min-width:0;height:calc(var(--rh,40px) - 6px);border-radius:4px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:transform .15s,box-shadow .15s;font:inherit}
+.tw-a b{font-size:clamp(9px,calc(var(--rh,40px)*.34),12.5px)}.tw-a small{font-size:9px;opacity:.85}.tower.tiny .tw-a small{display:none}
 .tw-a.free{background:linear-gradient(160deg,#c9f7dc,#6fcf9b);color:#14402a;box-shadow:0 0 12px rgba(111,220,160,.45)}
 .tw-a.reserved{background:linear-gradient(160deg,#ffe2a8,#e9a646);color:#4a300a;box-shadow:0 0 12px rgba(240,184,90,.4)}
 .tw-a.sold{background:linear-gradient(160deg,#55666b,#2c373a);color:#a9b5b8}
 .tw-a.mine{outline:2px solid var(--gold);outline-offset:1px}
 .tw-a:hover{transform:scale(1.08);z-index:2}
 .tw-g{background:linear-gradient(#3e4d52,#2a3437);padding:8px 0}
-.tw-g .tw-a{height:46px}
-.tw-base{height:14px;margin:0 -16px;background:linear-gradient(#5a5248,#3a342d);border-radius:3px}
-.tw-scroll{max-height:68vh;overflow:auto;padding:4px 0 18px;margin:0 -18px;padding-left:18px;padding-right:18px}
+.tw-g .tw-a{height:calc(var(--rh,40px)*1.15)}
+.tw-base{height:10px;margin:0 -16px;background:linear-gradient(#5a5248,#3a342d);border-radius:3px}
+.tw-scroll{max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow:auto;padding:4px 18px 0;margin:0 -12px;scrollbar-width:none}.tw-scroll::-webkit-scrollbar{display:none}
 @keyframes twRow{from{opacity:0;transform:translateY(26px) scaleY(.4)}}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:8px 0 14px;flex-wrap:wrap}
 .legend i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-2px}
@@ -791,11 +794,11 @@ const G1_ENT={1:[0.191,0.67],2:[0.171,0.297],3:[0.314,0.126],4:[0.512,0.172],5:[
 const G1_CLIP=[0.06,0.045,0.955,0.815];
 function chessGround(){
   const P=OBJECTS.ground1, O=OBJ.filter(o=>o.level==='1'), C=G1_CLIP, stN={free:'Свободно',reserved:'Бронь',sold:'Продано'};
-  const pts=o=>P.rooms[o.n]||[], cen=o=>{const p=pts(o);return [p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length]};
+  const pts=o=>P.rooms[o.n]||[], cen=o=>P.labels[o.n], sq=O.reduce((s,o)=>s+o.area,0), vs=P.vest.reduce((s,x)=>s+x,0);
   const poly=O.map((o,i)=>`<polygon class="${objStatus(o)}" style="animation-delay:${i*90}ms" points="${pts(o).map(q=>q.join(',')).join(' ')}" onclick="objClick('${o.key}')"><title>${objName(o)}</title></polygon>`).join('');
   const labs=O.map(o=>{const [x,y]=cen(o),st=objStatus(o);return `<div class="glab" style="left:${x}%;top:${y}%" onclick="objClick('${o.key}')"><b>${o.kind==='office'?'Офис':'Коммерция'} ${o.n}</b><small>${ar(o.area)} м² · блок ${o.sec}</small><br><span class="pill ${st}">${stN[st]}</span></div>`}).join('');
   const pins=Object.entries(G1_ENT).map(([b,[fx,fy]])=>`<div class="bpin" style="left:${(fx-C[0])/(C[2]-C[0])*100+2}%;top:${(fy-C[1])/(C[3]-C[1])*100}%" title="Показать весь блок ${b}" onclick="tower(${b})">Блок ${b} ↑</div>`).join('');
-  return `<div class="pkbar"><span class="mute" style="font-size:12.5px">${O.length} помещений: ${O.filter(o=>o.kind==='office').length} офиса и ${O.filter(o=>o.kind==='commerce').length} коммерции · по чертежу корректуры (лист АР-6) · нажмите на «Блок», чтобы открыть всю башню</span></div>
+  return `<div class="pkbar"><span class="chip2">${O.filter(o=>o.kind==='office').length} офиса и ${O.filter(o=>o.kind==='commerce').length} коммерции: <b>${ar(sq.toFixed(2))} м²</b></span><span class="chip2">тамбуры (${P.vest.length}): <b>${ar(vs.toFixed(2))} м²</b></span><span class="chip2">всего СКБ: <b>${ar((sq+vs).toFixed(2))} м²</b></span><span class="mute" style="font-size:12.5px">площади — по экспликации листа АР-6 · нажмите на «Блок», чтобы открыть всю башню</span></div>
   <div class="pkwrap night"><div class="pk night" style="aspect-ratio:${P.w}/${P.h}"><img src="${P.img}" alt="1 этаж"><svg class="gsvg" viewBox="0 0 100 100" preserveAspectRatio="none">${poly}</svg>${labs}${pins}</div></div>`;
 }
 // башня блока: все этажи снизу вверх
@@ -805,11 +808,12 @@ function tower(b){
   const n=fl.length+1, cur=+CH.lv;
   const row=(f,i)=>{const L=A.filter(a=>a.floor===f).sort((x,y)=>x.n-y.n);
     return `<div class="tw-fl ${f===cur?'cur':''}" style="--i:${i}"><span class="tw-n">${f}</span><div class="tw-w">${L.map(a=>{const cl=DB.clients.find(x=>x.apt===a.num);return `<button class="tw-a ${st(a)} ${cl&&me.role==='mgr'&&cl.mgr===me.m?'mine':''}" title="№${a.num} · ${a.rooms}-комн. · ${ar(a.area)} м²" onclick="closeM();aptClick(${a.num})"><b>${a.num}</b><small>${a.rooms}к · ${ar(a.area)}</small></button>`}).join('')}</div></div>`};
-  modal(`<div class="tw-head"><div style="flex:1"><h2>Блок ${b}</h2><div class="mute">${fl.length+1} ${[2,3,4].includes((fl.length+1)%10)&&![12,13,14].includes((fl.length+1)%100)?'этажа':'этажей'} · ${A.length} квартир · свободно ${c.free} · бронь ${c.reserved} · продано ${c.sold}</div></div><button class="ib" onclick="closeM()" title="Закрыть">✕</button></div>
-  <div class="tw-scroll"><div class="tower"><div class="tw-roof" style="--i:${n}"></div>${fl.map((f,k)=>row(f,n-1-k)).join('')}
+  modal(`<button class="tw-x" onclick="closeM()" title="Закрыть">✕</button><div class="tw-sign"><h2>Блок ${b}</h2><div>${fl.length+1} ${[2,3,4].includes((fl.length+1)%10)&&![12,13,14].includes((fl.length+1)%100)?'этажа':'этажей'} · ${A.length} квартир · свободно ${c.free} · бронь ${c.reserved} · продано ${c.sold}</div></div>
+  <div class="tw-scroll" onclick="if(event.target===this)closeM()"><div class="tower"><div class="tw-roof" style="--i:${n}"></div>${fl.map((f,k)=>row(f,n-1-k)).join('')}
   <div class="tw-fl tw-g ${cur===1?'cur':''}" style="--i:0"><span class="tw-n">1</span><div class="tw-w">${G.length?G.map(o=>`<button class="tw-a ${objStatus(o)}" onclick="objClick('${o.key}')"><b>${o.kind==='office'?'Офис':'Коммерция'} ${o.n}</b><small>${ar(o.area)} м²</small></button>`).join(''):`<div class="tw-a sold" style="cursor:default"><b>Подъезд</b><small>${b===4?'главный вход, холл':'холл'}</small></div>`}</div></div></div><div class="tw-base"></div></div>`);
-  const m=document.getElementById('modal');m.classList.add('tower-m');
-  const sc=m.querySelector('.tw-scroll'),cr=m.querySelector('.tw-fl.cur');sc.scrollTop=cr?cr.offsetTop-sc.clientHeight/2:sc.scrollHeight;
+  const m=document.getElementById('modal');m.classList.add('tower-m');document.getElementById('ov').classList.add('tw-ov');
+  const rh=Math.max(16,Math.min(40,Math.floor((innerHeight-96)/(n+1.3))));m.style.setProperty('--rh',rh+'px');m.querySelector('.tower').classList.toggle('tiny',rh<30);
+  const sc=m.querySelector('.tw-scroll');sc.scrollTop=sc.scrollHeight;
 }
 function objClick(key){
   const o=objByKey(key), st=objStatus(o), stN={free:'Свободно',reserved:'Бронь',sold:'Продано'}[st];
@@ -1578,7 +1582,7 @@ clientPage=function(id){const c=DB.clients.find(x=>x.id===id);let h=_clientPage(
 SVG.plus='<path d="M12 5v14M5 12h14"/>';
 
 /* ===== модалка / тост ===== */
-function modal(h){const m=document.getElementById('modal');m.className='modal glass';m.innerHTML=h;document.getElementById('ov').classList.add('on')}
+function modal(h){const m=document.getElementById('modal');m.className='modal glass';document.getElementById('ov').classList.remove('tw-ov');m.innerHTML=h;document.getElementById('ov').classList.add('on')}
 function closeM(){document.getElementById('ov').classList.remove('on')}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 
